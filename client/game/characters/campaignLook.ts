@@ -1,13 +1,21 @@
 import * as THREE from 'three';
+import type { RivalHair } from '../../../shared/config/rivalAppearance';
 
 export interface CampaignLook {
   shoes?: string;
   jersey?: string;
   hair?: string;
+  hairStyle?: RivalHair;
+  skin?: string;
+  trim?: string;
+  jerseyNumber?: number;
+  heightScale?: number;
 }
 
 export function sameLook(a: CampaignLook, b: CampaignLook): boolean {
-  return a.shoes === b.shoes && a.jersey === b.jersey && a.hair === b.hair;
+  return a.shoes === b.shoes && a.jersey === b.jersey && a.hair === b.hair
+    && a.hairStyle === b.hairStyle && a.skin === b.skin && a.trim === b.trim
+    && a.jerseyNumber === b.jerseyNumber && a.heightScale === b.heightScale;
 }
 
 /** Attach a new silhouette in the model's bind pose, then let the head bone carry it. */
@@ -33,6 +41,51 @@ export function addHairStyle(avatar: THREE.Object3D, colour: string): THREE.Mesh
     } else {
       strand.position.set(-.074 + t * .148, 1.852 + .022 * Math.sin(t * Math.PI), -.008);
       strand.scale.set(.031, .048, .10);
+    }
+    strand.updateMatrix();
+    hair.setMatrixAt(i, strand.matrix);
+  }
+  hair.castShadow = true;
+  avatar.add(hair);
+  avatar.updateWorldMatrix(true, true);
+  head.attach(hair);
+  return hair;
+}
+
+/** Shapes for the illustrated campaign rivals, projected onto the same rig as the selectable athletes. */
+export function addRosterHair(avatar: THREE.Object3D, colour: string, style: RivalHair): THREE.Mesh | null {
+  const head = avatar.getObjectByName('Head');
+  if (!head || style === 'bald') return null;
+
+  const curls = style === 'curl' || style === 'high';
+  const tied = style === 'braid' || style === 'tied';
+  const joints = curls ? 28 : tied ? 12 : style === 'swept' ? 8 : 6;
+  const geometry = new THREE.SphereGeometry(1, 12, 8);
+  const hair = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({ color: colour, roughness: .92 }), joints);
+  const strand = new THREE.Object3D();
+  strand.position.set(0, 1.775, -.010);
+  strand.scale.set(.114, style === 'crop' ? .050 : .090, .104);
+  strand.updateMatrix();
+  hair.setMatrixAt(0, strand.matrix);
+
+  for (let i = 1; i < joints; i++) {
+    if (curls) {
+      const angle = i * 2.4;
+      const r = .025 + .065 * Math.sqrt(i / joints);
+      const lift = style === 'high' ? .04 : 0;
+      strand.position.set(Math.cos(angle) * r, 1.836 + lift - r * .22, -.013 + Math.sin(angle) * r);
+      strand.scale.set(.038, .037, .036);
+    } else if (tied) {
+      const braid = (i - 1) % 2 === 0 ? -1 : 1;
+      const step = Math.floor((i - 1) / 2);
+      strand.position.set(style === 'braid' ? braid * (.081 - .006 * step) : braid * .014, 1.752 - step * .028, -.102 - step * .012);
+      strand.scale.set(.023, .035, .026);
+    } else {
+      const sweep = style === 'swept';
+      const x = (i / joints - .5) * .162;
+      strand.position.set(x, 1.809 + .022 * Math.cos(x * 12), sweep ? -.018 : .004);
+      strand.rotation.z = sweep ? -.32 : -.15;
+      strand.scale.set(.031, sweep ? .044 : .025, .078 - .2 * Math.abs(x));
     }
     strand.updateMatrix();
     hair.setMatrixAt(i, strand.matrix);

@@ -132,3 +132,63 @@
   .campaign-boss-marker { width: 26px; height: 30px; }
   .campaign-play { padding: 7px 10px; }
 }
+
+.course-picker { padding: 0; border: 0; margin: 0 0 14px; }
+.course-picker legend { margin-bottom: 6px; color: #beccd9; font-size: .8rem; font-weight: 700; }
+.course-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.course-choices button {
+  min-width: 0; min-height: 54px; padding: 7px 10px; text-align: left; border: 1px solid #35495f;
+  border-radius: 10px; color: #f0f5f8; background: #101e31; font: inherit; cursor: pointer;
+}
+.course-choices strong, .course-choices small { display: block; }
+.course-choices strong { font-size: .95rem; letter-spacing: .03em; }
+.course-choices small { margin-top: 3px; font-size: .72rem; line-height: 1.18; color: #c9d7e0; }
+.course-choices button[aria-pressed=true] { border-color: #eeb84c; background: #263044; }
+.course-choices [data-course="SPX100"][aria-pressed=true] { border-color: #47dfce; background: #15363e; }
+.campaign-action:disabled { cursor: default; color: #bac7d4; background: #27394a; }
+.campaign-signature { padding: .46rem .65rem; border: 1px solid #435a6f; border-radius: 8px; color: #d4e8f5; font-size: .82rem; }
+.campaign-signature.is-debut { border-color: #edbc57; color: #ffe29c; background: #372c19; }
+.campaign-matchup {
+  color: #f7f4ec; padding: clamp(10px, 3vw, 20px); border: 1px solid #506277; border-radius: 14px;
+  background: radial-gradient(ellipse at 60% 0%, #30516c, transparent 65%), #0c1929;
+}
+.matchup-heading, .matchup-actions { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.matchup-heading { padding-bottom: 14px; }
+.matchup-heading h3 { font-size: clamp(1.45rem, 4vw, 2.65rem); line-height: 1; letter-spacing: -.045em; }
+#campaign-matchup-court { color: #c0e2e7; font-size: .8rem; text-align: right; }
+.matchup-roster { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
+.matchup-athlete { min-width: 0; margin: 0; border: 1px solid #86a9b8; border-top: 3px solid #50dfce; border-radius: 8px; overflow: hidden; background: #122236; }
+.matchup-rival { border-top-color: #f1b758; }
+.matchup-portrait { aspect-ratio: 1; background: #16283a no-repeat; }
+.matchup-versus {
+  align-self: center; color: #ffe49d; font-size: clamp(1.2rem, 4vw, 2.3rem); font-weight: 950;
+  font-style: italic; letter-spacing: -.09em; transform: translateY(-14px);
+}
+.matchup-athlete figcaption { display: grid; gap: 3px; padding: 8px 10px 10px; overflow-wrap: anywhere; }
+.matchup-athlete strong { font-size: clamp(.96rem, 3vw, 1.5rem); line-height: 1.1; }
+.matchup-athlete small { color: #bacfdf; font-size: clamp(.7rem, 2.1vw, .86rem); }
+.matchup-actions { margin-top: 14px; }
+.matchup-actions .campaign-action { padding-inline: 20px; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .matchup-roster { width: min(100%, 480px); margin-inline: auto; }
+  .matchup-portrait { max-height: 24vh; width: auto; margin-inline: auto; }
+}
+
+.coach-defeat {
+  position: fixed; z-index: 23; bottom: max(17px, env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); width: min(650px, calc(100% - 24px)); pointer-events: none;
+  display: flex; gap: 8px 12px; align-items: end; justify-content: end; flex-wrap: wrap;
+}
+.coach-defeat p { flex: 1 1 245px; padding: 12px 14px; background: #0b1b2a; border: 1px solid #f2c35b; border-radius: 10px; color: #fffaf1; font-size: 1rem; font-weight: 700; }
+.coach-defeat button { pointer-events: auto; }
+.coach-completion {
+  display: grid; grid-template-columns: minmax(60px, 102px) minmax(0, 1fr); align-items: center;
+  gap: 12px; margin: 12px 0; padding: 13px; background: #153649; border: 2px solid #57d9ce; border-radius: 12px;
+  color: #f2fcfc; text-align: left;
+}
+.coach-completion-portrait { aspect-ratio: 1; border-radius: 7px; background: #16283a url("/assets/matchup/players.webp") no-repeat 100% 100% / 200% 200%; }
+.coach-completion h2 { font-size: 1.16rem; line-height: 1.1; }
+.coach-completion p, .coach-completion blockquote { margin: 6px 0; font-size: .89rem; }
+.coach-completion blockquote { margin-left: 0; color: #d0e8e8; }
+#coach-completion-code { color: #ffdf84; letter-spacing: .05em; }
+#coach-completion-email { display: inline-flex; align-items: center; text-decoration: none; }

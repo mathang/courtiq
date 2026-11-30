@@ -1,41 +1,19 @@
-name: Encode CourtIQ original portraits
+name: CourtIQ two-course release verification
 on:
   push:
     branches: [qa/courtiq-two-courses]
 permissions:
   contents: read
 jobs:
-  encode:
-    strategy:
-      fail-fast: false
-      matrix:
-        atlas: [players]
+  check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-      - run: pip install Pillow==11.0.0
-      - name: Resize and compress original portrait art
-        env:
-          ATLAS: ${{ matrix.atlas }}
-        run: |
-          python - <<'PY'
-          import base64
-          import io
-          import os
-          from PIL import Image
-          atlas = os.environ["ATLAS"]
-          image = Image.open(f"qa-art/{atlas}.png").convert("RGB")
-          # One pixel of bleed between cells is avoided by resizing the complete square grid.
-          side = 624 if atlas == "players" else 780
-          image = image.resize((side, side), Image.Resampling.LANCZOS)
-          out = io.BytesIO()
-          image.save(out, format="WEBP", quality=81, method=6)
-          encoded = base64.b64encode(out.getvalue()).decode()
-          print(f"ATLAS={atlas} BYTES={len(out.getvalue())}")
-          for offset in range(0, len(encoded), 1000):
-              print(f"ATLAS_CHUNK={encoded[offset:offset+1000]}")
-          PY
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test

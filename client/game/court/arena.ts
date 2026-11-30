@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { COURT_GEOMETRY } from '../../../shared/config/balance';
+import { buildAlexHeadland } from './alexHeadland';
+import type { CourseCode } from '../../../shared/content/courses';
 import type { MatchPhase } from '../../../shared/rules/matchStateMachine';
 
 /**
@@ -14,6 +16,11 @@ import type { MatchPhase } from '../../../shared/rules/matchStateMachine';
  */
 export class CourtIqArena3D {
   public readonly group = new THREE.Group();
+  private readonly campusSurround = new THREE.Group();
+  private beachSurround: THREE.Group | null = null;
+  private readonly campusFloor: THREE.CanvasTexture;
+  private beachFloor: THREE.CanvasTexture | null = null;
+  private readonly floorMaterial: THREE.MeshStandardMaterial;
 
   private backboardPivot = new THREE.Group();
   private rimPivot = new THREE.Group();
@@ -53,17 +60,18 @@ export class CourtIqArena3D {
 
   constructor(lowQuality = false) {
     // 0. Atmospheric twilight sky dome & distant campus skyline
+    this.group.add(this.campusSurround);
     this.buildSkyDomeAndSkyline();
 
     // 1. Hardwood court floor + apron
-    const courtTex = this.createCourtFloorTexture();
+    this.campusFloor = this.createCourtFloorTexture(false);
     const floorGeo = new THREE.PlaneGeometry(18.4, 16.8);
-    const floorMat = new THREE.MeshStandardMaterial({
-      map: courtTex,
+    this.floorMaterial = new THREE.MeshStandardMaterial({
+      map: this.campusFloor,
       roughness: 0.24,
       metalness: 0.08,
     });
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    const floorMesh = new THREE.Mesh(floorGeo, this.floorMaterial);
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.position.set(0, 0, 0.4);
     floorMesh.receiveShadow = true;
@@ -80,7 +88,7 @@ export class CourtIqArena3D {
     hallFloor.rotation.x = -Math.PI / 2;
     hallFloor.position.set(0, -0.02, 0);
     hallFloor.receiveShadow = true;
-    this.group.add(hallFloor);
+    this.campusSurround.add(hallFloor);
 
     // Raised court deck curb trim
     const curbMat = new THREE.MeshStandardMaterial({
@@ -93,7 +101,7 @@ export class CourtIqArena3D {
       curbMat
     );
     frontCurb.position.set(0, 0.005, 8.8);
-    this.group.add(frontCurb);
+    this.campusSurround.add(frontCurb);
 
     // 2. Pro Overhang Hoop Stanchion, LED Backboard, Breakaway Rim & Woven Net
     const hoopGroup = new THREE.Group();
@@ -321,14 +329,14 @@ export class CourtIqArena3D {
       })
     );
     jumbotronFrame.position.set(0, 3.72, -8.12);
-    this.group.add(jumbotronFrame);
+    this.campusSurround.add(jumbotronFrame);
 
     const jumbotronScreen = new THREE.Mesh(
       new THREE.PlaneGeometry(4.56, 1.26),
       new THREE.MeshBasicMaterial({ map: this.scoreboardTexture })
     );
     jumbotronScreen.position.set(0, 3.72, -7.99);
-    this.group.add(jumbotronScreen);
+    this.campusSurround.add(jumbotronScreen);
 
     this.updateScoreboard({
       p0Name: 'PLAYER 1',
@@ -342,9 +350,23 @@ export class CourtIqArena3D {
     });
 
     // 4. Bleachers & Articulated Multi-Part Instanced Crowd
-    this.group.add(this.crowdGroup);
+    this.campusSurround.add(this.crowdGroup);
     this.buildBleacherBenches();
     this.buildArticulatedCrowd(lowQuality ? 18 : 52);
+  }
+
+  public setCourse(course: CourseCode): void {
+    const beach = course === 'SPX100';
+    if (beach && !this.beachSurround) {
+      this.beachSurround = buildAlexHeadland();
+      this.beachFloor = this.createCourtFloorTexture(true);
+      this.group.add(this.beachSurround);
+    }
+    this.campusSurround.visible = !beach;
+    if (this.beachSurround) this.beachSurround.visible = beach;
+    this.floorMaterial.map = beach ? this.beachFloor : this.campusFloor;
+    this.floorMaterial.roughness = beach ? .96 : .24;
+    this.floorMaterial.metalness = beach ? 0 : .08;
   }
 
   public setBackboardVisible(visible: boolean): void {
@@ -653,7 +675,7 @@ export class CourtIqArena3D {
       new THREE.SphereGeometry(50, 24, 16),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
     );
-    this.group.add(skyDome);
+    this.campusSurround.add(skyDome);
 
     // Distant campus & urban skyline silhouettes around the perimeter
     const skylineMat = new THREE.MeshBasicMaterial({
@@ -678,7 +700,7 @@ export class CourtIqArena3D {
     for (const [bx, bz, bw, bh, bd] of blocks) {
       const bldg = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), skylineMat);
       bldg.position.set(bx, bh * 0.5 - 0.5, bz);
-      this.group.add(bldg);
+      this.campusSurround.add(bldg);
 
       const litStrip = new THREE.Mesh(
         new THREE.PlaneGeometry(bw * 0.62, 0.28),
@@ -693,7 +715,7 @@ export class CourtIqArena3D {
         );
         litStrip.rotation.y = bx < 0 ? Math.PI / 2 : -Math.PI / 2;
       }
-      this.group.add(litStrip);
+      this.campusSurround.add(litStrip);
     }
   }
 
@@ -715,7 +737,7 @@ export class CourtIqArena3D {
     );
     baseWall.position.set(0, 1.1, -8.35);
     baseWall.receiveShadow = true;
-    this.group.add(baseWall);
+    this.campusSurround.add(baseWall);
 
     const wallCap = new THREE.Mesh(
       new THREE.BoxGeometry(23.3, 0.09, 0.44),
@@ -726,7 +748,7 @@ export class CourtIqArena3D {
       })
     );
     wallCap.position.set(0, 2.22, -8.35);
-    this.group.add(wallCap);
+    this.campusSurround.add(wallCap);
 
     // Semi-transparent architectural chain-link mesh fence above wall (y = 2.25..5.25m)
     const fenceTex = this.createChainLinkTexture();
@@ -739,7 +761,7 @@ export class CourtIqArena3D {
     });
     const backFence = new THREE.Mesh(new THREE.PlaneGeometry(22.6, 3.1), fenceMat);
     backFence.position.set(0, 3.78, -8.32);
-    this.group.add(backFence);
+    this.campusSurround.add(backFence);
 
     // Vertical steel fence posts along back enclosure
     for (const px of [-11.2, -7.8, -3.6, 0, 3.6, 7.8, 11.2]) {
@@ -748,14 +770,14 @@ export class CourtIqArena3D {
         steelMat
       );
       post.position.set(px, 2.7, -8.32);
-      this.group.add(post);
+      this.campusSurround.add(post);
     }
     const topRail = new THREE.Mesh(
       new THREE.BoxGeometry(22.6, 0.09, 0.1),
       steelMat
     );
     topRail.position.set(0, 5.34, -8.32);
-    this.group.add(topRail);
+    this.campusSurround.add(topRail);
 
     // SPX101 Course Banners hung cleanly on the steel court fence at y = 3.55 (100% below #hud-top!)
     const bannerTitles = [
@@ -793,7 +815,7 @@ export class CourtIqArena3D {
         new THREE.MeshBasicMaterial({ map: bannerTex })
       );
       bannerMesh.position.set(b.x, 3.22, -8.14);
-      this.group.add(bannerMesh);
+      this.campusSurround.add(bannerMesh);
     }
 
     // 4 Stadium Floodlight Towers with volumetric glow sprites
@@ -850,7 +872,7 @@ export class CourtIqArena3D {
       halo.scale.set(5.4, 5.4, 1);
       tower.add(halo);
 
-      this.group.add(tower);
+      this.campusSurround.add(tower);
     }
   }
 
@@ -875,14 +897,14 @@ export class CourtIqArena3D {
         );
         bench.position.set(x, h * 0.5, -0.2);
         bench.receiveShadow = true;
-        this.group.add(bench);
+        this.campusSurround.add(bench);
 
         const plank = new THREE.Mesh(
           new THREE.BoxGeometry(0.76, 0.06, 11.82),
           seatWoodMat
         );
         plank.position.set(x, h + 0.02, -0.2);
-        this.group.add(plank);
+        this.campusSurround.add(plank);
       }
     }
   }
@@ -998,7 +1020,7 @@ export class CourtIqArena3D {
     }
   }
 
-  private createCourtFloorTexture(): THREE.CanvasTexture {
+  private createCourtFloorTexture(beach: boolean): THREE.CanvasTexture {
     const S = 2048;
     const canvas = document.createElement('canvas');
     canvas.width = S;
@@ -1006,7 +1028,7 @@ export class CourtIqArena3D {
     const ctx = canvas.getContext('2d')!;
 
     // Outer apron (Deep UniSC Navy with subtle architectural border)
-    ctx.fillStyle = '#091d36';
+    ctx.fillStyle = beach ? '#444b4b' : '#091d36';
     ctx.fillRect(0, 0, S, S);
 
     const toPxX = (wx: number) => ((wx + 9.2) / 18.4) * S;
@@ -1032,39 +1054,53 @@ export class CourtIqArena3D {
     ctx.rect(courtLeft, courtTop, courtW, courtH);
     ctx.clip();
 
-    ctx.fillStyle = '#d89b52';
-    ctx.fillRect(courtLeft, courtTop, courtW, courtH);
-
-    const plankCount = 68;
-    const plankW = courtW / plankCount;
-    const tones = [
-      '#dda45f',
-      '#d2944c',
-      '#e2ab68',
-      '#c98b44',
-      '#d99d56',
-      '#e5b271',
-      '#cf9049',
-    ];
-    for (let i = 0; i < plankCount; i++) {
-      const px = courtLeft + i * plankW;
-      ctx.fillStyle = tones[(i * 5 + (i % 3)) % tones.length];
-      ctx.fillRect(px, courtTop, plankW - 1.2, courtH);
-
-      // Subtle staggered horizontal board end-joints & woodgrain streaks
-      const segs = 5;
-      const offset = ((i * 37) % 100) / 100;
-      ctx.strokeStyle = 'rgba(84, 48, 16, 0.18)';
-      ctx.lineWidth = 1.5;
-      for (let s = 1; s < segs; s++) {
-        const jy = courtTop + (((s + offset) % segs) / segs) * courtH;
-        ctx.beginPath();
-        ctx.moveTo(px, jy);
-        ctx.lineTo(px + plankW, jy);
-        ctx.stroke();
+    if (beach) {
+      ctx.fillStyle = '#353b3e';
+      ctx.fillRect(courtLeft, courtTop, courtW, courtH);
+      let seed = 4180;
+      for (let i = 0; i < 45000; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const x = seed % S;
+        const y = (seed >>> 11) % S;
+        ctx.fillStyle = i % 3 === 0 ? '#d5d3bd22' : '#111a2026';
+        ctx.fillRect(x, y, 1 + i % 3, 1 + i % 2);
       }
-      ctx.fillStyle = 'rgba(255, 238, 205, 0.06)';
-      ctx.fillRect(px + plankW * 0.25, courtTop, plankW * 0.22, courtH);
+    } else {
+      ctx.fillStyle = '#d89b52';
+      ctx.fillRect(courtLeft, courtTop, courtW, courtH);
+
+      const plankCount = 68;
+      const plankW = courtW / plankCount;
+      const tones = [
+        '#dda45f',
+        '#d2944c',
+        '#e2ab68',
+        '#c98b44',
+        '#d99d56',
+        '#e5b271',
+        '#cf9049',
+      ];
+      for (let i = 0; i < plankCount; i++) {
+        const px = courtLeft + i * plankW;
+        ctx.fillStyle = tones[(i * 5 + (i % 3)) % tones.length];
+        ctx.fillRect(px, courtTop, plankW - 1.2, courtH);
+
+        // Subtle staggered horizontal board end-joints & woodgrain streaks
+        const segs = 5;
+        const offset = ((i * 37) % 100) / 100;
+        ctx.strokeStyle = 'rgba(84, 48, 16, 0.18)';
+        ctx.lineWidth = 1.5;
+        for (let s = 1; s < segs; s++) {
+          const jy = courtTop + (((s + offset) % segs) / segs) * courtH;
+          ctx.beginPath();
+          ctx.moveTo(px, jy);
+          ctx.lineTo(px + plankW, jy);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(255, 238, 205, 0.06)';
+        ctx.fillRect(px + plankW * 0.25, courtTop, plankW * 0.22, courtH);
+      }
+
     }
 
     // Subtle two-tone perimeter stain inside 3PT arc vs outside
@@ -1097,7 +1133,7 @@ export class CourtIqArena3D {
     ctx.fillText('COURTIQ', toPxX(0), crestZ - 14);
     ctx.font = '800 32px system-ui, sans-serif';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-    ctx.fillText('STREETBALL • SPX101', toPxX(0), crestZ + 44);
+    ctx.fillText(beach ? 'ALEX HEADLAND • SPX100' : 'STREETBALL • SPX101', toPxX(0), crestZ + 44);
 
     // Painted Key / Lane (4.9m wide, baseline z=-6.5 to free-throw line z=-0.65)
     const keyLeft = toPxX(COURT_GEOMETRY.paint.minX);
@@ -1105,8 +1141,8 @@ export class CourtIqArena3D {
     const keyTop = toPxZ(COURT_GEOMETRY.paint.minZ);
     const keyBottom = toPxZ(COURT_GEOMETRY.paint.maxZ);
     const keyGrad = ctx.createLinearGradient(0, keyTop, 0, keyBottom);
-    keyGrad.addColorStop(0, 'rgba(0, 62, 118, 0.92)');
-    keyGrad.addColorStop(1, 'rgba(0, 88, 158, 0.86)');
+    keyGrad.addColorStop(0, beach ? '#235b60' : 'rgba(0, 62, 118, 0.92)');
+    keyGrad.addColorStop(1, beach ? '#377577' : 'rgba(0, 88, 158, 0.86)');
     ctx.fillStyle = keyGrad;
     ctx.fillRect(keyLeft, keyTop, keyRight - keyLeft, keyBottom - keyTop);
 
@@ -1159,7 +1195,7 @@ export class CourtIqArena3D {
     ctx.font = '900 44px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('COURTIQ STREETBALL', S * 0.275, courtTop - 38);
-    ctx.fillText('SPX101 DUEL ARENA', S * 0.725, courtTop - 38);
+    ctx.fillText(beach ? 'ALEX HEADLAND BLACKTOP' : 'SPX101 DUEL ARENA', S * 0.725, courtTop - 38);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;

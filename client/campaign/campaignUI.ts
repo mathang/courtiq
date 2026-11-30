@@ -1,101 +1,264 @@
-import { CAMPAIGN_OPPONENTS, CAMPAIGN_DUNKS, COSMETICS, canChallenge, type CampaignProgress } from '../../shared/campaign/progression';
+import { characterForAppearance } from '../../shared/config/appearance';
+import { COURSE_INFO, COURSE_WEEKS, type CourseCode } from '../../shared/content/courses';
+import {
+  CAMPAIGN_OPPONENTS, CAMPAIGN_DUNKS, COSMETICS, canChallenge,
+  type CampaignBoss, type CampaignProgress,
+} from '../../shared/campaign/progression';
 
 interface Options {
+  course: () => CourseCode;
   getProgress: () => CampaignProgress;
+  getDunks: () => { unlocked: number; debut: number };
+  getAthlete: () => { pseudonym: string; appearancePreset: number };
   weekTitle: (week: number) => string;
   onPlay: (week: number, bossIndex: number) => void;
   onEquip: (itemId: string) => void;
-  onEquipDunk: (week: number) => void;
   onReturnToLobby: () => void;
 }
-interface Result {week:number;bossIndex:number;won:boolean;cosmeticName?:string;dunkName?:string}
-const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-function makeButton(text: string, action: () => void) {
-  const b=document.createElement('button');
-  b.type='button'; b.textContent=text; b.addEventListener('click',action);
-  return b;
+
+interface ChallengeResult {
+  week: number;
+  boss: CampaignBoss;
+  won: boolean;
+  cosmeticName?: string;
+  dunkName?: string;
 }
+
+const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const opponentsPerWeek = 3;
+const rivalsInAnAtlas = 9;
+const descriptions = { driver: 'Drives to the rim', shooter: 'Plays the perimeter', stopper: 'Defends closely', coach: 'No. 15 · Perfect from deep unless blocked' } as const;
+
+function makeButton(label: string, action: () => void): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', action);
+  return button;
+}
+
+function drawPortrait(portrait: HTMLElement, atlas: string, columns: number, tile: number): void {
+  portrait.style.backgroundImage = `url("/assets/matchup/${atlas}.webp")`;
+  portrait.style.backgroundSize = `${columns * 100}% ${columns * 100}%`;
+  const offset = 100 / (columns - 1);
+  portrait.style.backgroundPosition = `${tile % columns * offset}% ${Math.floor(tile / columns) * offset}%`;
+  portrait.dataset.portrait = `${atlas}-${tile}`;
+}
+
 export class CampaignUI {
   private week = 1;
-  private isLocker = false;
+  private view: 'map' | 'locker' | 'matchup' = 'map';
+  private rival: CampaignBoss | null = null;
+
   constructor(private options: Options) {
-    el('btn-open-campaign').onclick=()=>this.open();
-    el('btn-close-campaign').onclick=()=>el<HTMLDialogElement>('campaign-dialog').close();
-    el('btn-campaign-locker').onclick=()=>{this.isLocker=true;this.refresh();};
-    el('btn-campaign-map').onclick=()=>{this.isLocker=false;this.refresh();};
-    el<HTMLSelectElement>('campaign-week-select').onchange=e=>{this.week=Number((e.target as HTMLSelectElement).value);this.refresh();};
-    el('btn-result-campaign').onclick=()=>{this.options.onReturnToLobby();this.open();};
+    el('btn-open-campaign').onclick = () => this.open();
+    el('btn-close-campaign').onclick = () => el<HTMLDialogElement>('campaign-dialog').close();
+    el('btn-campaign-locker').onclick = () => this.showView('locker');
+    el('btn-campaign-map').onclick = () => this.showView('map');
+    el<HTMLSelectElement>('campaign-week-select').onchange = e => {
+      this.week = Number((e.target as HTMLSelectElement).value);
+      this.refresh();
+    };
+    el('btn-result-campaign').onclick = () => { this.options.onReturnToLobby(); this.open(); };
+    el('btn-matchup-back').onclick = () => {
+      const index = this.rival?.index;
+      this.showView('map');
+      el('campaign-opponents').querySelector<HTMLButtonElement>(`[data-boss-index="${index}"]`)?.focus();
+    };
+    el('btn-matchup-play').onclick = () => {
+      const rival = this.rival;
+      if (!rival || !canChallenge(this.options.getProgress(), rival)) return;
+      el<HTMLDialogElement>('campaign-dialog').close();
+      this.options.onPlay(rival.week, rival.index);
+    };
     this.refresh();
   }
-  open() {
-    const progress=this.options.getProgress();
-    this.week=Math.min(12,1+Math.floor(progress.items.length/3));this.isLocker=false;this.refresh();
-    const dialog=el<HTMLDialogElement>('campaign-dialog');if(!dialog.open)dialog.showModal();
+
+  open(): void {
+    this.selectCurrentWeek();
+    const dialog = el<HTMLDialogElement>('campaign-dialog');
+    if (!dialog.open) dialog.showModal();
   }
-  clearResult(){el('campaign-result').classList.add('hidden');}
-  showResult(result:Result) {
-    const boss=CAMPAIGN_OPPONENTS[(result.week-1)*3+result.bossIndex];
+
+  selectCurrentWeek(): void {
+    this.week = Math.min(COURSE_WEEKS, 1 + Math.floor(this.options.getProgress().items.length / opponentsPerWeek));
+    this.showView('map');
+  }
+
+  clearResult(): void {
+    el('campaign-result').classList.add('hidden');
+  }
+
+  showResult({ week, boss, won, cosmeticName, dunkName }: ChallengeResult): void {
     el('campaign-result').classList.remove('hidden');
-    el('campaign-result-week').textContent='Week '+result.week+' · '+boss.name;
-    el('campaign-result-title').textContent=result.won?'Victory against '+boss.name:'Rematch available';
-    el('campaign-result-detail').textContent=[result.cosmeticName&&'New gear: '+result.cosmeticName,result.dunkName&&'Signature unlocked: '+result.dunkName].filter(Boolean).join(' · ') ||
-      (result.won?'Replay complete. Your progress is saved.':'Review your answers, then challenge '+boss.name+' again.');
+    el('campaign-result-week').textContent = `${this.options.course()} · Week ${week} · ${boss.name}`;
+    el('campaign-result-title').textContent = won ? `Victory against ${boss.name}` : 'Rematch available';
+    const awards = [];
+    if (cosmeticName) awards.push(`New gear: ${cosmeticName}`);
+    if (dunkName) awards.push(`New dunk: ${dunkName}. It will be your next dunk.`);
+    el('campaign-result-detail').textContent = awards.join(' · ')
+      || (won ? 'Replay complete. Your progress is saved.' : `Review your answers, then challenge ${boss.name} again.`);
   }
-  refresh(){
-    const focus=document.activeElement as HTMLElement | null;
-    const focusAttr=['data-week','data-item-id','data-dunk-week'].find(a=>focus?.hasAttribute(a));
-    const focusValue=focusAttr ? focus?.getAttribute(focusAttr) : undefined;
-    const p=this.options.getProgress(), wins=p.items.length, nextWeek=Math.min(12,1+Math.floor(wins/3));
-    el('campaign-entry-status').textContent=wins===36?'Season complete':'Week '+nextWeek+' · '+wins+'/36 wins';
-    el('campaign-total').textContent=wins+' of 36';const bar=el<HTMLProgressElement>('campaign-progress');bar.max=36;bar.value=wins;
-    el('campaign-map').classList.toggle('hidden',this.isLocker);
-    el('campaign-locker').classList.toggle('hidden',!this.isLocker);
-    for(const key of ['map','locker']) el('btn-campaign-'+key).setAttribute('aria-pressed',String((key==='locker')===this.isLocker));
-    const select=el<HTMLSelectElement>('campaign-week-select'),nav=el('campaign-week-list'); select.replaceChildren();nav.replaceChildren();
-    for(let w=1;w<=12;w++){
-      const label='Week '+w+' · '+this.options.weekTitle(w);
-      const option=document.createElement('option');option.value=String(w);option.textContent=label;select.append(option);
-      const b=makeButton(label,()=>{this.week=w;this.refresh();});
-      b.dataset.week=String(w);b.setAttribute('aria-pressed',String(w===this.week));b.setAttribute('aria-current',w===this.week?'step':'false');nav.append(b);
+
+  private showView(view: 'map' | 'locker'): void {
+    this.view = view;
+    this.rival = null;
+    this.refresh();
+  }
+
+  private showMatchup(rival: CampaignBoss): void {
+    this.rival = rival;
+    this.view = 'matchup';
+    const course = this.options.course();
+    const athlete = this.options.getAthlete();
+    const character = characterForAppearance(athlete.appearancePreset);
+    const ordinal = (rival.week - 1) * opponentsPerWeek + rival.index;
+    el('campaign-matchup-week').textContent = `${course} · Week ${rival.week}`;
+    el('campaign-matchup-court').textContent = COURSE_INFO[course].court;
+    el('campaign-matchup-student').textContent = athlete.pseudonym;
+    el('campaign-matchup-character').textContent = character.label;
+    el('campaign-matchup-rival').textContent = rival.name;
+    el('campaign-matchup-style').textContent = descriptions[rival.style];
+    drawPortrait(el('campaign-portrait-student'), 'players', 2, character.id);
+    if (rival.style === 'coach') {
+      drawPortrait(el('campaign-portrait-rival'), 'players', 2, 2);
+    } else {
+      drawPortrait(el('campaign-portrait-rival'), `rivals-${Math.floor(ordinal / rivalsInAnAtlas) + 1}`, 3, ordinal % rivalsInAnAtlas);
     }
-    select.value=String(this.week);el('campaign-week-number').textContent='Week '+this.week;
-    el('campaign-week-title').textContent=this.options.weekTitle(this.week);
-    el('campaign-week-status').textContent=this.week>nextWeek?'Clear the previous week to challenge these opponents.':Math.min(3,Math.max(0,wins-(this.week-1)*3))+' of 3 opponents defeated';
-    const opponents=el('campaign-opponents');opponents.replaceChildren();
-    for(const boss of CAMPAIGN_OPPONENTS.filter(b=>b.week===this.week)){
-      const n=(this.week-1)*3+boss.index, ready=canChallenge(p,boss);
-      const li=document.createElement('li'), info=document.createElement('div');
-      li.className='campaign-opponent'+(n===wins?' is-next':'');
-      const mark=document.createElement('span');mark.className='campaign-boss-marker';mark.textContent=n<wins?'✓':String(boss.index+1);li.append(mark);
-      const name=document.createElement('strong');name.textContent=boss.name;
-      const hint=document.createElement('small');hint.textContent=boss.style+' · '+boss.difficulty;
-      info.append(name,hint);li.append(info);
-      const b=makeButton(!ready?'Locked':n<wins?'Replay':'Challenge',()=>{el<HTMLDialogElement>('campaign-dialog').close();this.options.onPlay(boss.week,boss.index);});
-      b.className='campaign-action';b.disabled=!ready;b.setAttribute('aria-label',(n<wins?'Replay against ':ready?'Challenge ':'Locked opponent ')+boss.name);b.dataset.bossIndex=String(boss.index);li.append(b);opponents.append(li);
+    this.refresh();
+    el('campaign-matchup-title').focus();
+  }
+
+  refresh(): void {
+    const focus = document.activeElement;
+    const focusAttr = ['data-week', 'data-item-id', 'data-boss-index'].find(attr => focus?.hasAttribute(attr));
+    const focusValue = focusAttr ? focus?.getAttribute(focusAttr) : undefined;
+    const progress = this.options.getProgress();
+    const wins = progress.items.length;
+    const total = CAMPAIGN_OPPONENTS.length;
+    const nextWeek = Math.min(COURSE_WEEKS, 1 + Math.floor(wins / opponentsPerWeek));
+    const course = this.options.course();
+    const title = `${course} campaign`;
+
+    el('campaign-entry-title').textContent = title;
+    el('campaign-heading').textContent = title;
+    el('campaign-entry-status').textContent = wins === total ? 'Season complete' : `Week ${nextWeek} · ${wins}/${total} wins`;
+    el('campaign-total').textContent = `${wins} of ${total}`;
+    const bar = el<HTMLProgressElement>('campaign-progress');
+    bar.max = total;
+    bar.value = wins;
+    el('campaign-view-tabs').classList.toggle('hidden', this.view === 'matchup');
+    for (const view of ['map', 'locker', 'matchup'] as const) {
+      el('campaign-' + view).classList.toggle('hidden', view !== this.view);
+      if (view !== 'matchup') el('btn-campaign-' + view).setAttribute('aria-pressed', String(view === this.view));
     }
-    const dunk=CAMPAIGN_DUNKS[this.week-1];el('campaign-dunk-name').textContent=dunk.name;
-    el('campaign-dunk-label').textContent=wins>=this.week*3?'Unlocked signature':'Win this week to unlock';
-    const list=el('campaign-locker-items');list.replaceChildren();
-    el('campaign-locker-summary').textContent=wins ? wins+' gear items earned':'Beat your first opponent to earn gear.';
-    for(const category of ['shoes','jersey','hair'] as const) {
-      const items=p.items.map(id=>COSMETICS.find(item=>item.id===id)!).filter(item=>item.slot===category);
-      if(!items.length)continue;
-      const section=document.createElement('section');section.className='campaign-gear-group';
-      const title=document.createElement('h4');title.textContent={shoes:'Shoes',jersey:'Jerseys',hair:'Hair'}[category];section.append(title);
-      const buttons=document.createElement('div');buttons.className='campaign-gear-list';section.append(buttons);list.append(section);
-      for(const id of items.map(item=>item.id)) {
-      const g=COSMETICS.find(c=>c.id===id)!;
-      const b=makeButton(g.name,()=>this.options.onEquip(id));b.dataset.itemId=id;
-      b.className='campaign-gear';const swatch=document.createElement('span');swatch.className='campaign-swatch';swatch.style.backgroundColor=g.colour;b.prepend(swatch);
-      b.setAttribute('aria-pressed',String(p.equipped[g.slot]===id));buttons.append(b);
+    if (this.view === 'map') this.renderMap(progress, nextWeek);
+    if (this.view === 'locker') this.renderLocker(progress);
+    if (focusAttr && focusValue && focus && !focus.isConnected) {
+      el('campaign-' + this.view).querySelector<HTMLElement>(`[${focusAttr}="${CSS.escape(focusValue)}"]`)?.focus({ preventScroll: true });
+    }
+  }
+
+  private renderMap(progress: CampaignProgress, nextWeek: number): void {
+    const select = el<HTMLSelectElement>('campaign-week-select');
+    const nav = el('campaign-week-list');
+    select.replaceChildren();
+    nav.replaceChildren();
+    for (let week = 1; week <= COURSE_WEEKS; week++) {
+      const label = `Week ${week} · ${this.options.weekTitle(week)}`;
+      select.add(new Option(label, String(week)));
+      const button = makeButton(`Week ${week}`, () => { this.week = week; this.refresh(); });
+      button.dataset.week = String(week);
+      button.title = label;
+      button.setAttribute('aria-current', week === this.week ? 'step' : 'false');
+      button.setAttribute('aria-pressed', String(week === this.week));
+      nav.append(button);
+    }
+    select.value = String(this.week);
+    el('campaign-week-number').textContent = `Week ${this.week}`;
+    el('campaign-week-title').textContent = this.options.weekTitle(this.week);
+    const weekStart = (this.week - 1) * opponentsPerWeek;
+    const wins = progress.items.length;
+    const won = Math.min(opponentsPerWeek, Math.max(0, wins - weekStart));
+    el('campaign-week-status').textContent = this.week > nextWeek
+      ? 'Clear the previous week to challenge these opponents.'
+      : `${won} of ${opponentsPerWeek} opponents defeated`;
+    const opponents = el('campaign-opponents');
+    opponents.replaceChildren();
+    for (const boss of CAMPAIGN_OPPONENTS.slice(weekStart, weekStart + opponentsPerWeek)) {
+      const overallIndex = weekStart + boss.index;
+      const ready = canChallenge(progress, boss);
+      const row = document.createElement('li');
+      row.className = 'campaign-opponent' + (overallIndex === wins ? ' is-next' : '');
+      const mark = document.createElement('span');
+      mark.className = 'campaign-boss-marker';
+      mark.textContent = overallIndex < wins ? '✓' : String(boss.index + 1);
+      mark.setAttribute('aria-hidden', 'true');
+      const info = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = boss.name;
+      const hint = document.createElement('small');
+      hint.textContent = descriptions[boss.style] + ' · ' + boss.difficulty;
+      info.append(name, hint);
+      const action = !ready ? 'Locked' : overallIndex < wins ? 'Replay' : 'Challenge';
+      const button = makeButton(action, () => this.showMatchup(boss));
+      button.className = 'campaign-action';
+      button.disabled = !ready;
+      button.dataset.bossIndex = String(boss.index);
+      button.setAttribute('aria-label', `${action} · ${boss.name}`);
+      row.append(mark, info, button);
+      opponents.append(row);
+    }
+    const dunk = CAMPAIGN_DUNKS[this.week - 1];
+    el('campaign-dunk-name').textContent = dunk.name;
+    el('campaign-dunk-label').textContent = this.options.getDunks().unlocked >= this.week
+      ? 'In your dunk rotation' : 'Win this week to unlock';
+  }
+
+  private renderLocker(progress: CampaignProgress): void {
+    const list = el('campaign-locker-items');
+    list.replaceChildren();
+    el('campaign-locker-summary').textContent = progress.items.length
+      ? `${progress.items.length} gear items earned in ${this.options.course()}`
+      : 'Beat your first opponent to earn gear.';
+    const gear = progress.items.map(id => COSMETICS.find(item => item.id === id)!);
+    for (const [category, label] of [['shoes', 'Shoes'], ['jersey', 'Jerseys'], ['hair', 'Hair']] as const) {
+      const items = gear.filter(item => item.slot === category);
+      if (!items.length) continue;
+      const buttons = this.addLockerGroup(list, label);
+      for (const item of items) {
+        const button = makeButton(item.name, () => this.options.onEquip(item.id));
+        button.dataset.itemId = item.id;
+        button.className = 'campaign-gear';
+        const swatch = document.createElement('span');
+        swatch.className = 'campaign-swatch';
+        swatch.style.backgroundColor = item.colour;
+        button.prepend(swatch);
+        button.setAttribute('aria-pressed', String(progress.equipped[category] === item.id));
+        buttons.append(button);
       }
     }
-    const signatureGroup=document.createElement('section');signatureGroup.className='campaign-gear-group';
-    if(wins>=3) {const title=document.createElement('h4');title.textContent='Signature dunks';signatureGroup.append(title);list.append(signatureGroup);}
-    for(const d of CAMPAIGN_DUNKS.slice(0,Math.floor(wins/3))){
-      const b=makeButton(d.name,()=>this.options.onEquipDunk(d.week));b.dataset.dunkWeek=String(d.week);
-      b.className='campaign-gear';b.setAttribute('aria-pressed',String(p.equippedDunkWeek===d.week));signatureGroup.append(b);
+    const { unlocked, debut } = this.options.getDunks();
+    if (!unlocked) return;
+    const signatures = this.addLockerGroup(list, 'Signature dunks · Shared across courses');
+    for (const dunk of CAMPAIGN_DUNKS.slice(0, unlocked)) {
+      const chip = document.createElement('span');
+      chip.className = 'campaign-signature' + (dunk.week === debut ? ' is-debut' : '');
+      chip.dataset.dunkWeek = String(dunk.week);
+      chip.textContent = dunk.name + (dunk.week === debut ? ' · Up next' : '');
+      signatures.append(chip);
     }
-    if(focusAttr && focusValue) el('campaign-dialog').querySelector<HTMLElement>('['+focusAttr+'="'+CSS.escape(focusValue)+'"]')?.focus({preventScroll:true});
+  }
+
+  private addLockerGroup(list: HTMLElement, label: string): HTMLDivElement {
+    const section = document.createElement('section');
+    section.className = 'campaign-gear-group';
+    const heading = document.createElement('h4');
+    heading.textContent = label;
+    const body = document.createElement('div');
+    body.className = 'campaign-gear-list';
+    section.append(heading, body);
+    list.append(section);
+    return body;
   }
 }
