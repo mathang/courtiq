@@ -14,7 +14,7 @@ jobs:
       - name: Verify production campaign, course packs and broadcast assets
         run: |
           python - <<'PY'
-          import urllib.request, json, re
+          import urllib.request, json, re, hashlib
           from urllib.parse import urljoin
           base = 'https://courtiq-spx101.netlify.app/'
           def read(path):
@@ -24,14 +24,16 @@ jobs:
           html = read('').decode()
           for mark in ['btn-open-campaign','campaign-dialog','campaign-result','campaign-locker']:
               assert mark in html, mark
-          assets = re.findall(r'<script[^>]*src="([^"]+)"',html)
-          assert assets
-          script = read(assets[0]).decode()
+          assets = set(re.findall(r'(?:src|href)="([^"]*assets/[^"]+\.js)"', html))
+          assert assets, 'Missing built application scripts'
+          script = '\n'.join(read(path).decode() for path in assets)
+          print('Live application scripts:', sorted(assets))
           data = json.loads(read('api/health'))
           assert data['status']=='ok' and len(data['packs'])==12, data
           print('Live:',[(p.get('packId',p.get('id')), p.get('approvedQuestionCount',p.get('questionCount'))) for p in data['packs']])
           assert all(value in script for value in ['spx101-w01','spx101-w12'])
           sprite = read('assets/audio/courtiq-broadcast.mp3')
-          assert len(sprite)>30000 and (sprite[:3]==b'ID3' or sprite[0]==255)
+          digest = hashlib.sha1(b'blob ' + str(len(sprite)).encode() + b'\x00' + sprite).hexdigest()
+          assert digest == 'c4440becbf8c08a79333ea0cc7102897d60a54a9', digest
           print('Live broadcast recording bytes:',len(sprite))
           PY
