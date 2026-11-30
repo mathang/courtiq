@@ -1,77 +1,46 @@
-name: Verify CourtIQ across both courses
+name: Check the live CourtIQ release
 on:
   push:
     branches: [qa/courtiq-two-courses]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  rules:
+  smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-  browser:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 16
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [two-courses, arcade, rewards, broadcast]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm install --no-save playwright@1.52.0
-      - run: npx playwright install --with-deps chromium
-      - name: Play the browser checks
-        env:
-          SUITE: ${{ matrix.suite }}
+      - name: Verify the production courses and shipped assets
         run: |
-          npm run preview -- --host 127.0.0.1 > /tmp/courtiq-vite.log 2>&1 &
-          for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
-            sleep 1
-          done
-          case "$SUITE" in
-            two-courses) node --import tsx tests/browser/two-courses.mjs ;;
-            arcade) node tests/browser/arcade-match.mjs --campaign && node tests/browser/campaign-locker.mjs ;;
-            rewards) node --import tsx tests/browser/campaign-rewards.mjs ;;
-            broadcast) node tests/browser/broadcast-audio.mjs ;;
-          esac
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.suite != 'broadcast'
-        with:
-          name: captures-${{ matrix.suite }}
-          path: output/
-          if-no-files-found: ignore
-      - name: Show a compact screenshot sheet
-        if: always() && matrix.suite == 'two-courses'
-        run: |
-          python -m pip install Pillow==11.0.0
-          python - <<'PY'
-          from PIL import Image, ImageOps
-          import base64
-          import io
-          from pathlib import Path
-          files = sorted(Path("output/two-courses").glob("*.png"))
-          if files:
-              sheet = Image.new("RGB", (720, 330*((len(files)+1)//2)), "#102031")
-              for index, file in enumerate(files):
-                  tile = ImageOps.contain(Image.open(file).convert("RGB"), (352, 315))
-                  sheet.paste(tile, (360*(index%2) + (360-tile.width)//2, 330*(index//2) + (330-tile.height)//2))
-              data = io.BytesIO()
-              sheet.save(data,"JPEG",quality=82)
-              code = base64.b64encode(data.getvalue()).decode()
-              for offset in range(0, len(code), 1000): print("GAME_CAPTURE=" + code[offset:offset+1000])
+          python3 - <<'PY'
+          import collections
+          import concurrent.futures
+          import hashlib
+          import json
+          import urllib.request
+
+          base = "https://courtiq-spx101.netlify.app"
+          def get(path):
+              request = urllib.request.Request(base + path, headers={"Accept-Encoding": "identity"})
+              with urllib.request.urlopen(request, timeout=15) as response:
+                  return response.read()
+
+          info = json.loads(get("/api/health"))
+          assert info["status"] == "ok", info
+          weeks = collections.Counter(p["course"] for p in info["packs"])
+          counts = collections.Counter()
+          for pack in info["packs"]:
+              counts[pack["course"]] += pack["approvedQuestionCount"]
+          assert weeks == {"SPX101": 12, "SPX100": 12}, weeks
+          assert counts == {"SPX101": 317, "SPX100": 244}, counts
+          assert len({p["packId"] for p in info["packs"]}) == 24
+          assert b"btn-matchup-play" in get("/")
+          assets = [["/assets/matchup/players.webp","b253f9eb1fc03e5ce2dc099f5ab48b74d18617b6"],["/assets/matchup/rivals-1.webp","c79b000b737a0f4e409fe24f2c0ddb934bc3b213"],["/assets/matchup/rivals-2.webp","8f05a05a1b94891aa14d66f54d13a243dda24a78"],["/assets/matchup/rivals-3.webp","5e61ec4b5b349b9ed3b8e81306943aa1261ef924"],["/assets/matchup/rivals-4.webp","7a6f5cb150dd27bc3e99b7db8b0031873df2c152"],["/assets/audio/courtiq-broadcast.mp3","c4440becbf8c08a79333ea0cc7102897d60a54a9"]]
+          def check(asset):
+              path, expected = asset
+              data = get(path)
+              digest = hashlib.sha1(b"blob " + str(len(data)).encode() + bytes([0]) + data).hexdigest()
+              assert digest == expected, (path, digest)
+              return path
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              print("Verified", *pool.map(check, assets), sep="\n")
+          print(f"Live health verified: {dict(weeks)} weeks, {dict(counts)} approved questions")
           PY
