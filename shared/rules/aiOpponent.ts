@@ -71,7 +71,7 @@ export function createAiQuestionPlanAtDuelStart(params: {
 // Computer Basketball Behaviour State Machine (Section 12)
 // ============================================================================
 
-export type CampaignRivalStyle = 'driver' | 'shooter' | 'stopper';
+export type CampaignRivalStyle = 'driver' | 'shooter' | 'stopper' | 'coach';
 
 export interface AiBasketballBrainState {
   rivalStyle?: CampaignRivalStyle;
@@ -96,7 +96,7 @@ export function createAiBasketballBrainState(
   rng: () => number = Math.random,
   rivalStyle?: CampaignRivalStyle,
 ): AiBasketballBrainState {
-  const driveChance = rivalStyle === 'driver' ? 0.9 : rivalStyle === 'shooter' ? 0.15 : 0.68;
+  const driveChance = rivalStyle === 'driver' ? 0.9 : rivalStyle === 'shooter' ? 0.15 : rivalStyle === 'coach' ? .36 : 0.68;
   const wantsDunk = rng() < driveChance;
   const driveSide = rng() < 0.5 ? -1 : 1;
   const targetSpot = wantsDunk ? { x: driveSide * 1.4, z: -3.4 } : pickOffensiveTargetSpot(rng, rivalStyle);
@@ -121,7 +121,7 @@ export function createAiBasketballBrainState(
 }
 
 function pickOffensiveTargetSpot(rng: () => number, style?: CampaignRivalStyle): CourtPoint2D {
-  const spots = style === 'shooter' ? [
+  const spots = style === 'shooter' || style === 'coach' ? [
     { x: -4.9, z: -0.1 }, { x: 4.9, z: -0.1 }, { x: 0, z: 1.95 },
   ] : [
     { x: -2.7, z: -2.1 }, { x: 2.7, z: -2.1 }, { x: 0, z: -1.6 },
@@ -244,12 +244,13 @@ export function stepAiBasketballDecision(params: BasketballDecisionParams): AiMo
       self?.lastTrick === 'stepback' &&
       defenderDistance > 1.65 &&
       hoopDistance <= 7.2;
+    const fromDeep = brain.rivalStyle !== 'coach' || brain.wantsDunk || hoopDistance >= COURT_GEOMETRY.threePointRadiusM;
     const plannedShot =
-      settled &&
+      fromDeep && settled &&
       frontOfRim &&
       hoopDistance <= (brain.wantsDunk ? maxDunkRange - 0.1 : 7.4) &&
       (open || stepbackCreatedSpace || (nearTarget && brain.possessionElapsedSec > 1.5));
-    const decisiveShot = frontOfRim && hoopDistance <= 7.4 && brain.possessionElapsedSec >= brain.shotDecisionDeadlineSec;
+    const decisiveShot = fromDeep && frontOfRim && hoopDistance <= 7.4 && brain.possessionElapsedSec >= brain.shotDecisionDeadlineSec;
     if (!recovering && (rimFinish || plannedShot || decisiveShot || clockUrgent)) {
       const driveToFinish = frontOfRim && hoopDistance <= maxDunkRange;
       return {

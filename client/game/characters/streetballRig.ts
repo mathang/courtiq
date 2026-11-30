@@ -108,6 +108,19 @@ export class StreetballRig {
       });
     });
   }
+  public poseDefeat(progress: number): void {
+    const settle = smoothMotion(progress);
+    this.body.position.y -= .59 * settle;
+    this.body.rotation.x += .48 * settle;
+    this.body.rotation.z += .16 * settle;
+    this.bone("Head").bone.rotateX(.44 * settle);
+    for (const side of ['l', 'r']) {
+      this.bone("thigh_" + side).bone.rotateX(-1.19 * settle);
+      this.bone("calf_" + side).bone.rotateX(1.62 * settle);
+      this.bone("upperarm_" + side).bone.rotateX(.26 * settle);
+    }
+  }
+
   public animationState() {
     return this.animator.snapshot();
   }

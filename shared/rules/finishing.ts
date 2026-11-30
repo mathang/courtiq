@@ -23,8 +23,16 @@ function isInsideThreePointLine(p: { x: number; z: number }): boolean {
     && Math.hypot(dx, dz) < COURT_GEOMETRY.threePointRadiusM;
 }
 
-export function canAutoDunk(p: {
-  x: number; z: number; vx: number; vz: number; campaignDunkLevel?: number;
-}): boolean {
-  return isDrivingInPaint(p) || (p.campaignDunkLevel === FINAL_DUNK_LEVEL && isInsideThreePointLine(p));
+type DunkPosition = {
+  x: number; z: number; vx: number; vz: number;
+  campaignDunkUnlocked?: number; campaignDunkDebut?: number;
+};
+
+export function hasMeteorRange(p: DunkPosition): boolean {
+  return p.campaignDunkUnlocked === FINAL_DUNK_LEVEL
+    && (!p.campaignDunkDebut || p.campaignDunkDebut === FINAL_DUNK_LEVEL);
+}
+
+export function canAutoDunk(p: DunkPosition): boolean {
+  return isDrivingInPaint(p) || (hasMeteorRange(p) && isInsideThreePointLine(p));
 }

@@ -71,18 +71,18 @@ export class LegacyPlayerCharacter3D {
   private readonly nameTexture: THREE.CanvasTexture;
   private readonly nameColour: string;
 
-  constructor(slot: PlayerSlot, appearancePreset = 0, look: CampaignLook = {}) {
+  constructor(slot: PlayerSlot, appearancePreset = 0, private look: CampaignLook = {}) {
     this.nameCanvas.width = 512; this.nameCanvas.height = 96;
     this.nameTexture = new THREE.CanvasTexture(this.nameCanvas);
     this.nameTexture.colorSpace = THREE.SRGBColorSpace;
     this.nameColour = slot === 0 ? '#082a48' : '#ffffff';
     const preset = APPEARANCE_PRESETS[appearancePreset % 4] ?? APPEARANCE_PRESETS[0];
     const isSky = characterForAppearance(appearancePreset).key === 'sky';
-    const skin = new THREE.MeshStandardMaterial({ color: preset.skinHex, roughness: 0.65 });
+    const skin = new THREE.MeshStandardMaterial({ color: look.skin ?? preset.skinHex, roughness: 0.65 });
     const jersey = new THREE.MeshStandardMaterial({ color: look.jersey ?? (slot === 0 ? 0xfdb913 : 0x00a8e8), roughness: 0.75 });
     const shorts = new THREE.MeshStandardMaterial({ color: slot === 0 ? 0x082a48 : 0x082f49, roughness: 0.8 });
     const shoes = new THREE.MeshStandardMaterial({ color: look.shoes ?? (slot === 0 ? 0xf8fafc : 0x183147), roughness: 0.5 });
-    const band = new THREE.MeshStandardMaterial({ color: preset.headbandHex });
+    const band = new THREE.MeshStandardMaterial({ color: look.trim ?? preset.headbandHex });
     const hair = new THREE.MeshStandardMaterial({ color: look.hair ?? preset.hairHex, roughness: 1 });
     const torso = this.mesh(new THREE.CylinderGeometry(isSky ? 0.26 : 0.285, 0.21, 0.50, 20), jersey, this.body, 0, 1.23, 0);
     torso.scale.z = 0.64;
@@ -91,6 +91,7 @@ export class LegacyPlayerCharacter3D {
     this.ellipsoid(this.body, skin, 0, 1.73, 0, 0.16, 0.20, 0.155);
     const cap = this.ellipsoid(this.body, hair, 0, 1.86, -0.015, preset.hairStyle === 'afro' ? 0.205 : 0.16,
       preset.hairStyle === 'afro' ? 0.18 : 0.09, preset.hairStyle === 'afro' ? 0.19 : 0.15);
+    cap.visible = look.hairStyle !== 'bald';
     if (isSky || preset.hairStyle === 'ponytail') this.ellipsoid(this.body, hair, 0, 1.79, -0.20, 0.065, 0.14, 0.065);
     const headband = this.mesh(new THREE.CylinderGeometry(0.163, 0.163, 0.045, 20), band, this.body, 0, 1.82, 0);
     headband.scale.z = 0.96;
@@ -98,7 +99,7 @@ export class LegacyPlayerCharacter3D {
     const eyes = new THREE.MeshStandardMaterial({ color: 0x111827 });
     for (const side of [-1, 1]) this.ellipsoid(this.body, eyes, side * 0.055, 1.75, 0.146, 0.018, 0.013, 0.012);
     this.ellipsoid(this.body, skin, 0, 1.70, 0.154, 0.027, 0.035, 0.028);
-    const texture = this.numberTexture(slot === 0 ? '9' : '5', slot === 0 ? '#082a48' : '#ffffff');
+    const texture = this.numberTexture(String(look.jerseyNumber ?? (slot === 0 ? 9 : 5)), look.trim ?? (slot === 0 ? '#082a48' : '#ffffff'));
     for (const front of [1, -1]) {
       const number = this.mesh(new THREE.PlaneGeometry(0.18, 0.25), new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide }), this.body, 0, 1.24, front * 0.177);
       if (front < 0) number.rotation.y = Math.PI;
@@ -109,6 +110,7 @@ export class LegacyPlayerCharacter3D {
     this.rightArm = this.arm(0.28, skin, jersey);
     this.leftLeg = this.leg(-0.125, skin, shorts, shoes);
     this.rightLeg = this.leg(0.125, skin, shorts, shoes);
+    this.body.scale.setScalar(this.look.heightScale ?? 1);
     this.root.add(this.body);
     this.ring = this.mesh(new THREE.RingGeometry(0.39, 0.43, 48), new THREE.MeshBasicMaterial({ color: slot === 0 ? 0xfdb913 : 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.8 }), this.root, 0, 0.014, 0);
     this.ring.rotation.x = -Math.PI / 2;

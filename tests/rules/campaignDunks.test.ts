@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
 import { COURT_GEOMETRY } from '../../shared/config/balance';
 import { createAiBasketballBrainState, stepAiBasketballDecision } from '../../shared/rules/aiOpponent';
+import { chooseDunkFinish } from '../../shared/rules/dunkRotation';
+import { evaluateQuestionDuel } from '../../shared/rules/timing';
+import { resolveAuthoritativeShot } from '../../shared/rules/shot';
 import { canAutoDunk } from '../../shared/rules/finishing';
 import { AuthoritativeMatchEngine, type MatchEngineOptions } from '../../shared/rules/matchStateMachine';
 
 function createMatch(campaignDunkLevel: number, mode: MatchEngineOptions['mode'] = 'solo', priorQuestionIds: string[] = []) {
   const match = new AuthoritativeMatchEngine({
-    matchId: 'campaign-dunk', mode, campaignDunkLevel, priorQuestionIds, seed: 33,
+    matchId: 'campaign-dunk', mode, campaignDunkUnlocked: campaignDunkLevel,
+    campaignDunkDebut: campaignDunkLevel, priorQuestionIds, seed: 33,
     pack: BUNDLED_QUESTION_PACKS[0], roomPresetId: 'standard', sessionLengthId: 'quick',
     player0: { id: 'home', pseudonym: 'Home' },
     player1: { id: 'away', pseudonym: 'Away', isAi: true },
@@ -35,16 +39,45 @@ describe('earned solo finishes', () => {
     [0, COURT_GEOMETRY.hoopZ + 7, false], [6.59, -5.9, true], [-6.59, -5.9, true],
     [6.6, -5.9, false], [-6.65, -5.9, false], [5, 0, false],
   ] as const)('the final unlock respects the arc and corners at (%s, %s)', (x, z, inside) => {
-    expect(canAutoDunk({ x, z, vx: 0, vz: 0, campaignDunkLevel: 12 })).toBe(inside);
+    expect(canAutoDunk({ x, z, vx: 0, vz: 0, campaignDunkUnlocked: 12 })).toBe(inside);
   });
 
-  it('uses the unlocked windmill base on paint drives throughout the campaign', () => {
+  it('debuts the new signature exactly once on a paint drive', () => {
     for (const level of [1, 6, 12]) {
       const match = createMatch(level);
       Object.assign(match.players[0], { x: 0, z: -2, vz: -2 });
       match.initiateShotAttempt();
-      expect(match.players[0]).toMatchObject({ finishKind: 'dunk', dunkStyle: 'windmill', campaignDunkLevel: level });
+      expect(match.players[0]).toMatchObject({ finishKind: 'dunk', dunkStyle: 'windmill', campaignDunkLevel: level, campaignDunkDebut: 0 });
+      match.phase = 'Possession';
+      Object.assign(match.players[0], { x: 0, z: -2, vz: -2 });
+      match.initiateShotAttempt();
+      expect(match.players[0].finishKind).toBe('dunk');
+      expect(match.players[0].campaignDunkLevel).not.toBe(level);
     }
+  });
+
+  it('draws ordinary and earned finishes together and limits Ross to levels eight through twelve', () => {
+    const simulate = (unlocked: number, coach = false) => Array.from({length: 120}, (_, i) =>
+      chooseDunkFinish(unlocked, 0, false, null, () => i / 120, coach));
+    expect(new Set(simulate(6).map(finish => finish.level))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6]));
+    expect(new Set(simulate(12, true).map(finish => finish.level))).toEqual(new Set([8, 9, 10, 11, 12]));
+    expect(chooseDunkFinish(12, 0, true, null, () => 0).level).toBe(12);
+  });
+
+  it('resolves the coach’s deep shot as a make even when his coursework answer was wrong', () => {
+    const match = createMatch(0);
+    match.scoreState = { ...match.scoreState, currentAttacker: 1 };
+    Object.assign(match.players[1], { x: 0, z: 2.5, vx: 0, vz: 0 });
+    match.initiateShotAttempt();
+    const { config, releaseSnapshot } = match.activeDuel!;
+    expect(releaseSnapshot.pointValue).toBe(3);
+    const unanswered = evaluateQuestionDuel(config, null, null);
+    const params = { release: releaseSnapshot, duel: unanswered, randomDraw: .999, perfectThree: true };
+    expect(resolveAuthoritativeShot(params)).toMatchObject({ outcome: 'basket', pointsAwarded: 3, finalProbability: 1 });
+    expect(resolveAuthoritativeShot({ ...params, duel: { ...unanswered, shotBlocked: true } })).toMatchObject({
+      outcome: 'block', pointsAwarded: 0, finalProbability: 0,
+    });
+    expect(resolveAuthoritativeShot({ ...params, perfectThree: false }).outcome).toBe('miss');
   });
 
   it('keeps CPU and online players on regular finishing rules', () => {
@@ -74,6 +107,7 @@ describe('campaign question rotation', () => {
     second.initiateShotAttempt();
     expect(second.getQuestionCycle()).toEqual([second.activeDuel?.question.id]);
     expect(ids).toContain(second.activeDuel?.question.id);
+    expect(second.activeDuel?.question.id).not.toBe(remaining);
   });
 });
 

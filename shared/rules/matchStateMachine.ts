@@ -1,8 +1,9 @@
-import { getCampaignDunk } from '../campaign/progression';
+import { FINAL_DUNK_LEVEL, getCampaignDunk } from '../campaign/progression';
 import { buildQuestionAnswerReview, buildStudentQuestionFeedback, QuestionAnswerReview, StudentQuestionFeedback } from './learningFeedback';
 import { adaptiveQuestionWindowMs, createAdaptiveQuestionTimingState, updateAdaptiveQuestionTiming, type TimingAdjustment } from './adaptiveQuestionTiming';
 import { normaliseAppearancePreset } from '../config/appearance';
-import { canAutoDunk } from './finishing';
+import { canAutoDunk, isDrivingInPaint } from './finishing';
+import { chooseDunkFinish, type DunkFinish } from './dunkRotation';
 import {
   computeBasketballFacingAngle,
   dribbleBallPosition,
@@ -12,7 +13,7 @@ import {
 } from './dribble';
 import { DefenseAction, DEFENSE_CONFIG, canStealBall, isDefenseAction, isFullAnkleBreak, isStealRecovery, trickWrongFootSec, ANKLE_BREAK_CONFIG } from './defense';
 import { stepPlayerMotion, MotionTarget } from './contact';
-import { DunkStyle, DUNK_STYLES, DUNK_TAKEOFF_SEC, DUNK_LABELS, isDunkStyle, dunkBallPosition, dunkReboundPosition } from './dunks';
+import { DunkStyle, DUNK_TAKEOFF_SEC, DUNK_LABELS, isDunkStyle, dunkBallPosition, dunkReboundPosition } from './dunks';
 import { canTriggerOrChainTrick, getAirPose, isStreetMove, STREET_MOVES, StreetMove } from './streetMoves';
 import {
   AI_DIFFICULTY_PRESETS,
@@ -129,6 +130,8 @@ export interface PlayerSimState {
   finishOutcome: 'basket' | 'miss' | 'block' | null;
   dunkStyle: DunkStyle;
   campaignDunkLevel?: number;
+  campaignDunkUnlocked?: number;
+  campaignDunkDebut?: number;
   dunkBallStart: Vector3D | null;
   defenseAction: DefenseAction | null;
   defenseElapsedSec: number;
@@ -224,8 +227,10 @@ export interface MatchEngineOptions {
   aiDifficulty?: AiDifficultyId;
   customMaxPossessions?: number;
   campaignRivalStyle?: CampaignRivalStyle;
-  /** Earned finish equipped by the local solo player. Zero uses ordinary finishes. */
-  campaignDunkLevel?: number;
+  /** All signature finishes up to this week join the solo player's rotation. */
+  campaignDunkUnlocked?: number;
+  campaignDunkDebut?: number;
+  onDunkDebut?: (week: number) => void;
   /** Questions already drawn in this week's current cycle. */
   priorQuestionIds?: readonly string[];
   adaptiveQuestionTiming?: boolean;
@@ -270,7 +275,8 @@ export class AuthoritativeMatchEngine {
   private readonly dunkRng: () => number;
   /** Separate stream so CourtBot steal rolls never shift question/option selection. */
   private readonly stealRng: () => number;
-  private lastDunkStyle: DunkStyle | null = null;
+  private lastDunkFinish: DunkFinish | null = null;
+  private readonly onDunkDebut?: (week: number) => void;
   public readonly campaignRivalStyle?: CampaignRivalStyle;
   private aiBrain: AiBasketballBrainState;
   private questionReadyTimerMs = 0;
@@ -314,9 +320,9 @@ export class AuthoritativeMatchEngine {
     }
 
     if (options.priorQuestionIds?.length) {
-      const previous = new Set(options.priorQuestionIds);
-      for (const question of this.approvedQuestions) {
-        if (previous.has(question.id)) this.usedQuestionIds.add(question.id);
+      const validIds = new Set(this.approvedQuestions.map(question => question.id));
+      for (const id of options.priorQuestionIds) {
+        if (validIds.has(id)) this.usedQuestionIds.add(id);
       }
     }
 
@@ -332,14 +338,20 @@ export class AuthoritativeMatchEngine {
     this.scoreState = createInitialPossessionScoreState(0);
     this.movementClockRemainingMs = this.rules.movementClockMs;
 
+    const localSolo = options.mode === 'solo' && options.player1.isAi;
+    const unlocked = localSolo ? (getCampaignDunk(options.campaignDunkUnlocked ?? 0)?.week ?? 0) : 0;
+    const debut = getCampaignDunk(options.campaignDunkDebut ?? 0)?.week ?? 0;
+    this.onDunkDebut = localSolo ? options.onDunkDebut : undefined;
+
     this.players = [
       {
         slot: 0,
         id: options.player0.id,
         pseudonym: options.player0.pseudonym,
         isAi: false,
-        campaignDunkLevel: options.mode === 'solo' && options.player1.isAi
-          && getCampaignDunk(options.campaignDunkLevel ?? 0) ? options.campaignDunkLevel : 0,
+        campaignDunkLevel: 0,
+        campaignDunkUnlocked: unlocked,
+        campaignDunkDebut: debut <= unlocked ? debut : 0,
         x: COURT_GEOMETRY.attackerStart.x,
         z: COURT_GEOMETRY.attackerStart.z,
         vx: 0,
@@ -480,8 +492,11 @@ export class AuthoritativeMatchEngine {
       (q) => !this.usedQuestionIds.has(q.id)
     );
     if (pool.length === 0) {
+      const cooldownCount = Math.min(4, this.approvedQuestions.length - 1);
+      const recent = new Set(cooldownCount ? [...this.usedQuestionIds].slice(-cooldownCount) : []);
       this.usedQuestionIds.clear();
-      pool = this.approvedQuestions;
+      const fresh = this.approvedQuestions.filter(q => !recent.has(q.id));
+      pool = fresh.length ? fresh : this.approvedQuestions;
     }
     const idx = Math.floor(this.rng() * pool.length);
     const chosen = pool[idx] ?? pool[0];
@@ -851,14 +866,11 @@ export class AuthoritativeMatchEngine {
         p.plantDirZ = -p.vz / currentSpeed;
       }
 
+      const coachBurst = slot === 1 && this.campaignRivalStyle === 'coach' ? 1.3 : 1;
+      const response = (isMoving || p.streetMove) && !isHardCut ? MOVEMENT_CONFIG.acceleration : MOVEMENT_CONFIG.braking;
       motionTargets[slot] = {
-        x: targetX, z: targetZ,
-        response:
-          isMoving || p.streetMove
-            ? isHardCut
-              ? MOVEMENT_CONFIG.braking
-              : MOVEMENT_CONFIG.acceleration
-            : MOVEMENT_CONFIG.braking,
+        x: targetX * coachBurst, z: targetZ * coachBurst,
+        response: response * coachBurst,
       };
     }
 
@@ -959,7 +971,10 @@ export class AuthoritativeMatchEngine {
     const defender = this.players[def];
 
     const ballAtGather = this.getBallPosition3D();
-    const useDunk = canAutoDunk(attacker);
+    const coachShot = att === 1 && this.campaignRivalStyle === 'coach';
+    const inPaintDrive = isDrivingInPaint(attacker);
+    const useDunk = coachShot ? inPaintDrive : canAutoDunk(attacker);
+    const meteorOnly = useDunk && !inPaintDrive;
     // Freeze the same positioning and setup the player saw in the floor forecast.
     const blockEligibility = this.getLiveBlockEligibility();
     const releaseSnapshot = capturePlayerShotRelease(attacker, defender, blockEligibility);
@@ -975,12 +990,20 @@ export class AuthoritativeMatchEngine {
     defender.vz = 0;
     attacker.animState = 'shoot';
     attacker.finishKind = useDunk ? 'dunk' : 'jump';
-    if (useDunk && attacker.campaignDunkLevel) {
-      attacker.dunkStyle = 'windmill';
-    } else if (useDunk) {
-      const styles = DUNK_STYLES.filter(style => style !== this.lastDunkStyle);
-      attacker.dunkStyle = styles[Math.floor(this.dunkRng() * styles.length)];
-      this.lastDunkStyle = attacker.dunkStyle;
+    attacker.campaignDunkLevel = 0;
+    if (useDunk) {
+      const debut = attacker.campaignDunkDebut ?? 0;
+      const finish = chooseDunkFinish(
+        coachShot ? FINAL_DUNK_LEVEL : (attacker.campaignDunkUnlocked ?? 0),
+        debut, meteorOnly, this.lastDunkFinish, this.dunkRng, coachShot,
+      );
+      attacker.dunkStyle = finish.style;
+      attacker.campaignDunkLevel = finish.level;
+      this.lastDunkFinish = finish;
+      if (debut) {
+        attacker.campaignDunkDebut = 0;
+        this.onDunkDebut?.(debut);
+      }
     }
     attacker.dunkBallStart = ballAtGather;
     attacker.finishElapsedSec = 0; attacker.finishResolutionSec = -1; attacker.finishOutcome = null;
@@ -1221,6 +1244,7 @@ export class AuthoritativeMatchEngine {
       randomDraw: this.rng(),
       correctBaseBonus: roomPreset.correctBaseBonus,
       speedBonusWeight: roomPreset.speedBonusWeight,
+      perfectThree: att === 1 && this.campaignRivalStyle === 'coach',
     });
 
     this.activeDuel.resolvedOutcome = resolvedOutcome;

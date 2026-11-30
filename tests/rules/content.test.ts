@@ -8,22 +8,34 @@ import {
 } from '../../shared/content/question-schema';
 
 describe('Question pack validation & option shuffling (Sections 10 & 15)', () => {
-  it('covers all twelve weeks and preserves the original assessment banks', () => {
-    expect(BUNDLED_QUESTION_PACKS).toHaveLength(12);
-    const weeks = new Set<number>();
+  it('covers twelve weeks per course and preserves the original assessment banks', () => {
+    expect(BUNDLED_QUESTION_PACKS).toHaveLength(24);
+    const weeks = new Map<string, Set<number>>();
     const ids = new Set<string>();
     for (const pack of BUNDLED_QUESTION_PACKS) {
       expect(validateQuestionPack(pack).errors).toEqual([]);
       const week = pack.questions[0].week;
-      weeks.add(week);
+      const courseWeeks = weeks.get(pack.course) ?? new Set<number>();
+      courseWeeks.add(week);
+      weeks.set(pack.course, courseWeeks);
+      expect(pack.questions.length).toBeGreaterThanOrEqual(20);
+      const stems = new Set<string>();
       for (const question of pack.questions) {
+        expect(question.course).toBe(pack.course);
+        const stem = question.stem.trim().toLowerCase();
+        expect(stems.has(stem)).toBe(false);
+        stems.add(stem);
         expect(question.week).toBe(week);
         expect(question.sourceRef.trim().length).toBeGreaterThan(0);
         expect(ids.has(question.id)).toBe(false);
         ids.add(question.id);
       }
     }
-    expect([...weeks].sort((a, b) => a - b)).toEqual(Array.from({length: 12}, (_, i) => i + 1));
+    expect([...weeks.keys()].sort()).toEqual(['SPX100', 'SPX101']);
+    for (const courseWeeks of weeks.values()) {
+      expect([...courseWeeks].sort((a, b) => a - b)).toEqual(Array.from({length: 12}, (_, i) => i + 1));
+    }
+    expect(BUNDLED_QUESTION_PACKS.find(pack => pack.packId === 'spx101-w02-apss-screening')?.questions).toHaveLength(52);
 
     const w09 = BUNDLED_QUESTION_PACKS[0];
     const w09Val = validateQuestionPack(w09);

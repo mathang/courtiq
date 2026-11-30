@@ -9,7 +9,7 @@ import {
   LegacyPlayerCharacter3D,
 } from "./legacyPlayerCharacter";
 import { poseCampaignBody, type CampaignStunt } from '../animation/campaignDunk';
-import { addHairStyle, type CampaignLook } from './campaignLook';
+import { addHairStyle, addRosterHair, type CampaignLook } from './campaignLook';
 import { StreetballRig } from "./streetballRig";
 import { smoothMotion } from "../../../shared/rules/motionCurves";
 import { characterForAppearance, normaliseAppearancePreset, paletteForAppearance } from "../../../shared/config/appearance";
@@ -37,6 +37,7 @@ export interface PlayerRenderParams {
   realDeltaSec: number;
   ballPosition?: { x: number; y: number; z: number };
   inPlace?: boolean;
+  slump?: number;
 }
 
 /** Each athlete is loaded once; skeletons, materials and jersey artwork stay independent. */
@@ -85,7 +86,7 @@ export class PlayerCharacter3D {
       .then((gltf) => {
         if (this.disposed) return;
         const avatar = clone(gltf.scene);
-        avatar.scale.setScalar(1.05);
+        avatar.scale.setScalar(1.05 * (this.look.heightScale ?? 1));
         const preset =
           APPEARANCE_PRESETS[paletteForAppearance(this.presetId)];
         avatar.traverse((o) => {
@@ -97,16 +98,19 @@ export class PlayerCharacter3D {
           const m = source.clone();
           this.ownedMaterials.push(m);
           o.material = m;
-          if (m.name === "Skin")
-            m.color
-              .setHex(preset.skinHex)
-              .lerp(new THREE.Color(0xbc815b), 0.18);
-          if (m.name === "Hair") m.color.set(this.look.hair ?? preset.hairHex);
+          if (m.name === "Skin") {
+            if (this.look.skin) m.color.set(this.look.skin);
+            else m.color.setHex(preset.skinHex).lerp(new THREE.Color(0xbc815b), 0.18);
+          }
+          if (m.name === "Hair") {
+            m.color.set(this.look.hair ?? preset.hairHex);
+            if (this.look.hairStyle && o.name.startsWith('Detail_Hair')) o.visible = false;
+          }
           if (this.look.jersey && m.name === "KitNavy") {
-            m.color.set(this.look.jersey).multiplyScalar(.30);
+            m.color.set(this.look.trim ?? this.look.jersey).multiplyScalar(this.look.trim ? 1 : .30);
           }
           if (m.name === "TeamAccent") {
-            m.color.set(this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de));
+            m.color.set(this.look.trim ?? this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de));
             this.accentMaterial = m;
           }
           if (this.look.shoes && /^Shoe_(Upper|Accent|Sole)/i.test(o.name)) {
@@ -122,7 +126,11 @@ export class PlayerCharacter3D {
         this.body.add(avatar);
         this.root.add(this.body);
         this.rig = new StreetballRig(avatar, this.body, gltf.animations);
-        if (this.look.hair) this.campaignHair = addHairStyle(avatar, this.look.hair);
+        if (this.look.hairStyle && this.look.hair) {
+          this.campaignHair = addRosterHair(avatar, this.look.hair, this.look.hairStyle);
+        } else if (this.look.hair) {
+          this.campaignHair = addHairStyle(avatar, this.look.hair);
+        }
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 64;
         const context = canvas.getContext("2d")!,
@@ -188,10 +196,23 @@ export class PlayerCharacter3D {
     for (let y = 0; y < 1024; y += 6) ctx.fillRect(0, y, 1024, 1);
     ctx.fillStyle = "rgba(10,26,45,.035)";
     for (let x = 0; x < 1024; x += 6) ctx.fillRect(x, 0, 1, 1024);
-    const ink = this.look.jersey
+    const ink = this.look.trim ?? (this.look.jersey
       ? new THREE.Color(this.look.jersey).getHSL({ h: 0, s: 0, l: 0 }).l > .35 ? "#111e36" : "#ffffff"
-      : this.slot === 0 ? "#111e36" : "#ffffff";
-    if (this.look.jersey) {
+      : this.slot === 0 ? "#111e36" : "#ffffff");
+    if (this.look.trim) {
+      for (const center of [256, 768]) {
+        ctx.strokeStyle = this.look.trim;
+        ctx.lineWidth = 19;
+        ctx.beginPath();
+        ctx.arc(center, 570, 205, .18 * Math.PI, .82 * Math.PI);
+        ctx.stroke();
+        ctx.strokeStyle = '#faf2d9';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(center, 570, 220, .18 * Math.PI, .82 * Math.PI);
+        ctx.stroke();
+      }
+    } else if (this.look.jersey) {
       ctx.fillStyle = "rgba(255,255,255,.17)";
       for (let y = 75; y < 1024; y += 180) {
         ctx.beginPath();
@@ -213,11 +234,12 @@ export class PlayerCharacter3D {
         size -= 2;
       } while (ctx.measureText(label).width > 290 && size > 16);
       ctx.fillText(label, x, back ? 215 : 255, 290);
-      ctx.font = '900 340px "Arial",sans-serif';
+      const number = String(this.look.jerseyNumber ?? (this.slot === 0 ? 9 : 5));
+      ctx.font = `900 ${number.length > 1 ? 236 : 340}px "Arial",sans-serif`;
       ctx.lineWidth = 8;
-      ctx.strokeStyle = this.slot === 0 ? "#fff5db" : "#12213b";
-      ctx.strokeText(this.slot === 0 ? "9" : "5", x, 570);
-      ctx.fillText(this.slot === 0 ? "9" : "5", x, 570);
+      ctx.strokeStyle = this.look.trim ? '#fff5db' : this.slot === 0 ? "#fff5db" : "#12213b";
+      ctx.strokeText(number, x, 570);
+      ctx.fillText(number, x, 570);
       ctx.font = '700 20px "Arial",sans-serif';
       ctx.fillText(back ? "STREETBALL" : "SPX  •  ATHLETICS", x, 845, 290);
     }
@@ -266,7 +288,8 @@ export class PlayerCharacter3D {
         : this.rotation,
       0,
     );
-    this.body.position.set(0, air.y, 0);
+    const tuck = dunk ? (1 - (this.look.heightScale ?? 1)) * 1.5 : 0;
+    this.body.position.set(0, air.y + tuck, 0);
     this.rig?.update(
       p,
       params.isAttacker,
@@ -277,6 +300,7 @@ export class PlayerCharacter3D {
     this.visualYaw = this.body.rotation.y;
     this.wasDunk = dunk;
     poseCampaignBody(this.body, params.stunt);
+    if (params.slump) this.rig?.poseDefeat(params.slump);
     this.contest.visible = !params.isAttacker && params.showBlockEligibleRing;
     this.auraPulse += params.presentationDeltaSec * 7.5;
     const comboGlow = p.onFire || p.trickCombo >= 2;

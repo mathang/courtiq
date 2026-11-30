@@ -1,3 +1,4 @@
+import type { CourseCode } from '../../shared/content/courses';
 import * as THREE from 'three';
 import { COURT_GEOMETRY } from '../../shared/config/balance';
 import { MatchPhase, PlayerSimState } from '../../shared/rules/matchStateMachine';
@@ -17,6 +18,7 @@ export type RenderQualityMode = 'high' | 'low' | 'fallback2d';
 
 export interface RenderFrameState {
   phase: MatchPhase;
+  coachDefeatSeconds?: number;
   players: [PlayerSimState, PlayerSimState];
   attackerSlot: 0 | 1;
   scores: readonly [number, number];
@@ -37,6 +39,8 @@ export class CourtIqRenderer {
   private keyLight: THREE.DirectionalLight | null = null;
   private cameraCtrl: CourtCameraController | null = null;
   private arena: CourtIqArena3D | null = null;
+  private course: CourseCode = 'SPX101';
+  private hemisphere: THREE.HemisphereLight | null = null;
   private chars: [PlayerCharacter3D, PlayerCharacter3D] | null = null;
   private ballCtrl: BallVisualController | null = null;
   private forecastDecal: ShotForecastDecal | null = null;
@@ -47,6 +51,8 @@ export class CourtIqRenderer {
   private fireworkTime = 0;
   private finaleInFlight = false;
   private meteorScale = 0;
+  private coachSlump = 0;
+  private victoryFireworks = false;
   private activeSignature = 0;
   private campaignEffects: CampaignEffects | null = null;
   private readonly displayedBall = new THREE.Vector3();
@@ -95,6 +101,7 @@ export class CourtIqRenderer {
 
       // Floodlit streetball stadium lighting + real directional shadow map in High quality
       const hemi = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.55);
+      this.hemisphere = hemi;
       this.scene.add(hemi);
 
       const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.75);
@@ -134,6 +141,7 @@ export class CourtIqRenderer {
         if (element) observer.observe(element);
       }
       this.scene.add(this.arena.group);
+      this.applyCourse();
       this.forecastDecal = new ShotForecastDecal();
       this.scene.add(this.forecastDecal.mesh);
 
@@ -198,6 +206,26 @@ export class CourtIqRenderer {
     this.arena?.setQualityMode(mode === 'low');
   }
 
+  public setCourse(course: CourseCode): void {
+    if (this.course === course) return;
+    this.course = course;
+    this.applyCourse();
+  }
+
+  private applyCourse(): void {
+    const beach = this.course === 'SPX100';
+    this.arena?.setCourse(this.course);
+    if (this.scene) {
+      this.scene.background = new THREE.Color(beach ? 0x88c6e0 : 0x091324);
+      this.scene.fog = beach ? new THREE.Fog(0xd7eff3, 22, 87) : new THREE.FogExp2(0x0d1d35, .013);
+    }
+    if (this.hemisphere) {
+      this.hemisphere.groundColor.setHex(beach ? 0x9e8761 : 0x1e293b);
+      this.hemisphere.intensity = beach ? 1.9 : 1.55;
+    }
+    this.keyLight?.position.set(beach ? -8 : 5.8, 14.5, 8.2);
+  }
+
   public setCampaignLook(human: CampaignLook, boss: CampaignLook, dunkTier = 0, finaleTier = 12): void {
     this.dunkTier = dunkTier;
     this.finaleTier = finaleTier;
@@ -253,7 +281,7 @@ export class CourtIqRenderer {
   }
   public getPresentationState() {
     return {
-      campaign: { looks: this.campaignLooks, dunkTier: this.dunkTier, activeSignature: this.activeSignature, meteor: this.meteorScale, fireworks: this.fireworkTime > 0 },
+      campaign: { looks: this.campaignLooks, dunkTier: this.dunkTier, activeSignature: this.activeSignature, meteor: this.meteorScale, fireworks: this.fireworkTime > 0, coachSlump: this.coachSlump, victoryFireworks: this.victoryFireworks },
       camera: this.cameraCtrl?.snapshot(),
       shotForecast: this.currentForecast,
       shotForecastBounds: this.forecastDecal?.screenBounds ?? null,
@@ -307,7 +335,10 @@ export class CourtIqRenderer {
   ): void {
     this.currentForecast = state.shotForecast ?? null;
     const attacker = state.players[state.attackerSlot];
-    const tier = state.attackerSlot === 0 ? (attacker.campaignDunkLevel ?? this.dunkTier) : 0;
+    const seconds = state.coachDefeatSeconds ?? 0;
+    this.coachSlump = Math.min(1, seconds / .88);
+    this.victoryFireworks = seconds > 1.45 && seconds < 3.87;
+    const tier = attacker.campaignDunkLevel ?? 0;
     this.finaleInFlight = tier === this.finaleTier && attacker.finishKind === 'dunk';
     const stunt = campaignStunt(attacker, tier, this.finaleTier, state.reducedMotion);
     this.meteorScale = stunt?.fireball ?? 0;
@@ -375,6 +406,8 @@ export class CourtIqRenderer {
     });
     this.chars[1].update({
       sim: state.players[1],
+      stunt: state.attackerSlot === 1 ? stunt : undefined,
+      slump: this.coachSlump,
       isAttacker: state.attackerSlot === 1,
       showBlockEligibleRing: state.blockEligible,
       presentationDeltaSec,
@@ -384,6 +417,7 @@ export class CourtIqRenderer {
 
     if (stunt) moveHeldBall(this.displayedBall, stunt, this.chars[state.attackerSlot].root.position);
     this.arena.setBackboardVisible(this.fireworkTime <= .52);
+    this.campaignEffects?.updateVictory(seconds);
     this.campaignEffects?.update(this.fireworkTime, this.meteorScale, this.displayedBall, state.reducedMotion ? 0 : nowSec);
     this.ballCtrl.ballMesh.visible = this.meteorScale < .28;
     this.ballCtrl.update({
@@ -419,14 +453,20 @@ export class CourtIqRenderer {
     const w = this.fallbackCanvas.width;
     const h = this.fallbackCanvas.height;
 
-    ctx.fillStyle = '#091324';
+    const beach = this.course === 'SPX100';
+    const coast = ctx.createLinearGradient(0, 0, 0, h);
+    coast.addColorStop(0, '#57a7bc');
+    coast.addColorStop(.16, '#408d97');
+    coast.addColorStop(.17, '#bbaa87');
+    coast.addColorStop(1, '#746f59');
+    ctx.fillStyle = beach ? coast : '#091324';
     ctx.fillRect(0, 0, w, h);
 
     const courtSize = Math.min(w * 0.85, h * 0.65);
     const ox = (w - courtSize) * 0.5;
     const oy = h * 0.1;
 
-    ctx.fillStyle = '#c88d48';
+    ctx.fillStyle = beach ? '#353b3e' : '#c88d48';
     ctx.fillRect(ox, oy, courtSize, courtSize * 0.88);
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 3;
@@ -550,6 +590,19 @@ export class CourtIqRenderer {
     ctx.fill();
 
     ctx.restore();
+    if (this.victoryFireworks) {
+      const time = (state.coachDefeatSeconds ?? 0) - 1.45;
+      for (const [index, position] of [[-5, -4], [5, -4], [-4, 1], [4, 1], [0, -5]].entries()) {
+        const age = time - index * .2;
+        if (age < 0 || age > 1.4) continue;
+        for (let spark = 0; spark < 24; spark++) {
+          const angle = spark * 2.39996;
+          ctx.fillStyle = ['#fff1a0', '#ff83a0', '#56e5ff', '#c6ff9a', '#d6abff'][index];
+          ctx.fillRect(toX(position[0]) + Math.cos(angle) * age * courtSize / 7,
+            toY(position[1]) + Math.sin(angle) * age * courtSize / 7, 4, 4);
+        }
+      }
+    }
     if (this.fireworkTime > 0) {
       const age = FIREWORKS_SECONDS - this.fireworkTime;
       ctx.save();

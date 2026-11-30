@@ -1,4 +1,4 @@
-import { canAutoDunk } from '../shared/rules/finishing';
+import { canAutoDunk, hasMeteorRange } from '../shared/rules/finishing';
 import { MULTIPLAYER_ENABLED } from '../shared/config/features';
 import { appearanceFor, characterForAppearance, opponentAppearance, paletteForAppearance, type CharacterId } from '../shared/config/appearance';
 import { DUNK_LABELS } from '../shared/rules/dunks';
@@ -53,13 +53,23 @@ import {
 
 import { CampaignUI } from './campaign/campaignUI';
 import { readQuestionCycle, saveQuestionCycle } from './campaign/questionCycle';
-import { CAMPAIGN_KEY, loadCampaign, saveCampaign, campaignOpponent, canChallenge, equipItem, equipDunk, getCampaignDunk, recordWin, campaignLook, bossLook, type CampaignBoss } from '../shared/campaign/progression';
+import {
+  campaignStorageKey, loadCampaign, saveCampaign, campaignOpponent, canChallenge, equipItem,
+  clearDunkDebut, unlockedDunkWeek, getCampaignDunk, recordWin, campaignLook, bossLook, type CampaignBoss,
+  completionCode, COACH_CONCESSION, COACH_EMAIL,
+} from '../shared/campaign/progression';
+import { COURSE_CODES, COURSE_INFO, isCourseCode, type CourseCode } from '../shared/content/courses';
 
 class CourtIqApp {
   private campaignUI: CampaignUI;
-  private campaignProgress = loadCampaign();
+  private selectedCourse: CourseCode = 'SPX101';
+  private campaignSaves = { SPX101: loadCampaign(), SPX100: loadCampaign(undefined, 'SPX100') };
+  private get campaignProgress() { return this.campaignSaves[this.selectedCourse]; }
+  private trackQuestionRotation = false;
   private campaignBoss: CampaignBoss | null = null;
   private campaignResultSaved = false;
+  private coachDefeatSeconds = 0;
+  private skipCoachDefeat = false;
   private lastCampaignDuelId: string | null = null;
   private matchPack: QuestionPack | null = null;
 
@@ -118,26 +128,25 @@ class CourtIqApp {
     this.loadPreferences();
     this.configureMultiplayerAvailability();
     window.addEventListener('storage', (event) => {
-      if (event.key !== CAMPAIGN_KEY) return;
-      this.campaignProgress = this.latestCampaignProgress();
+      const course = COURSE_CODES.find(code => event.key === campaignStorageKey(code));
+      if (!course) return;
+      this.latestCampaignProgress(course);
       this.campaignUI.refresh();
     });
     window.addEventListener('pointerdown', () => this.sound.unlock(), { once: true, capture: true });
     window.addEventListener('keydown', () => this.sound.unlock(), { once: true, capture: true });
     this.campaignUI = new CampaignUI({
+      course: () => this.selectedCourse,
       getProgress: () => this.campaignProgress,
-      weekTitle: week => getCampaignWeekPack(week).title.replace(/^SPX101\s*/i, '').replace(/^Week\s+\d+\s*[:·-]?\s*/i, ''),
+      getDunks: () => this.dunkCollection(),
+      getAthlete: () => ({ ...this.getSelectedConfig(), look: campaignLook(this.campaignProgress) }),
+      weekTitle: week => getCampaignWeekPack(week, this.selectedCourse).title.replace(/^SPX10[01]\s+Week\s+\d+\s*[:·-]?\s*/i, ''),
       onPlay: (week, bossIndex) => this.startCampaignMatch(week, bossIndex),
       onEquip: itemId => this.equipCampaignItem(itemId),
-      onEquipDunk: week => {
-        this.campaignProgress = equipDunk(this.latestCampaignProgress(), week);
-        saveCampaign(this.campaignProgress);
-        this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
-        this.campaignUI.refresh();
-      },
       onReturnToLobby: () => this.returnToLobby(),
     });
-    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
+    this.syncCourseSelection();
+    this.updateCampaignLook();
     this.populatePackDropdown();
     this.bindUiEvents();
     this.renderRemapGrid();
@@ -165,6 +174,10 @@ class CourtIqApp {
       return JSON.stringify({
         coordinates: 'metres; x right, z towards camera, y up; hoop (0,3.05,-5.25)',
         phase: online?.phase ?? eng?.phase,
+        course: this.selectedCourse,
+        court: COURSE_INFO[this.selectedCourse].court,
+        packId: eng?.packId,
+        questionId: eng?.activeDuel?.publicQuestionsBySlot[0].id,
         features: { multiplayer: MULTIPLAYER_ENABLED },
         questionTiming: eng?.getQuestionTimingState(),
         possessionCountdownMs: eng?.possessionCountdownRemainingMs ?? 0,
@@ -206,7 +219,7 @@ class CourtIqApp {
     this.soloEngine = new AuthoritativeMatchEngine({
       matchId: 'lobby-preview',
       mode: 'solo',
-      pack: this.packs[0],
+      pack: getCampaignWeekPack(1, this.selectedCourse),
       roomPresetId: 'standard',
       sessionLengthId: 'standard',
       aiDifficulty: 'intermediate',
@@ -247,18 +260,19 @@ class CourtIqApp {
     if (!sel) return;
     const currentVal = sel.value;
     sel.innerHTML = '';
-    const byWeek = [...this.packs].sort((a, b) => a.questions[0].week - b.questions[0].week);
+    const byWeek = this.packs.filter(pack => pack.course === this.selectedCourse || !isCourseCode(pack.course))
+      .sort((a, b) => a.questions[0].week - b.questions[0].week);
     for (const p of byWeek) {
       const approvedCount = p.questions.filter(
         (q) => q.status === 'approved'
       ).length;
       const opt = document.createElement('option');
       opt.value = p.packId;
-      opt.textContent = p.title.replace(/^SPX101\s+/, '').replace(/\s*\(.*/, '');
+      opt.textContent = p.title.replace(/^SPX10[01]\s+/, '').replace(/\s*\(.*/, '');
       opt.title = `${p.title} · ${approvedCount} practice questions · v${p.packVersion}`;
       sel.appendChild(opt);
     }
-    if (currentVal && this.packs.some((p) => p.packId === currentVal)) {
+    if (currentVal && byWeek.some(p => p.packId === currentVal)) {
       sel.value = currentVal;
     }
   }
@@ -325,6 +339,13 @@ class CourtIqApp {
     });
     document.getElementById('btn-leave-room')?.addEventListener('click', () => this.sendWsMessage({ type: 'LEAVE_ROOM' }));
 
+    for (const button of document.querySelectorAll<HTMLButtonElement>('#lobby-course-picker [data-course]')) {
+      button.addEventListener('click', () => {
+        const course = button.dataset.course;
+        if (isCourseCode(course)) this.selectCourse(course);
+      });
+    }
+
     for (const button of document.querySelectorAll<HTMLButtonElement>('#lobby-character-picker [data-character]')) {
       button.addEventListener('click', () => {
         this.selectedCharacter = Number(button.dataset.character) as CharacterId;
@@ -374,6 +395,8 @@ class CourtIqApp {
     document
       .getElementById('btn-return-lobby')
       ?.addEventListener('click', () => this.returnToLobby());
+
+    document.getElementById('btn-skip-coach-defeat')?.addEventListener('click', () => { this.skipCoachDefeat = true; });
 
     // Results screen buttons
     document
@@ -588,7 +611,7 @@ class CourtIqApp {
     const appearancePreset = this.getSelectedAppearance();
     const packId =
       (document.getElementById('select-pack') as HTMLSelectElement)?.value ||
-      this.packs[0].packId;
+      getCampaignWeekPack(1, this.selectedCourse).packId;
     const roomPresetId = ((
       document.getElementById('select-room-preset') as HTMLSelectElement
     )?.value || 'standard') as RoomPresetId;
@@ -600,7 +623,7 @@ class CourtIqApp {
     )?.value || 'intermediate') as AiDifficultyId;
 
     const pack =
-      this.packs.find((p) => p.packId === packId) ?? this.packs[0];
+      this.packs.find(p => p.packId === packId) ?? getCampaignWeekPack(1, this.selectedCourse);
     return {
       pseudonym,
       appearancePreset,
@@ -612,41 +635,85 @@ class CourtIqApp {
     };
   }
 
-  private latestCampaignProgress() {
-    const stored = loadCampaign();
-    return stored.items.length >= this.campaignProgress.items.length ? stored : this.campaignProgress;
+  private syncCourseSelection(): void {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('#lobby-course-picker [data-course]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.course === this.selectedCourse));
+    }
+    this.renderer.setCourse(this.selectedCourse);
+    document.getElementById('viewport-container')?.setAttribute('aria-label', COURSE_INFO[this.selectedCourse].court);
+  }
+
+  private selectCourse(course: CourseCode): void {
+    if (course === this.selectedCourse || this.soloEngine?.phase !== 'Lobby' || this.onlineLobby) return;
+    this.selectedCourse = course;
+    this.latestCampaignProgress(course);
+    this.syncCourseSelection();
+    this.populatePackDropdown();
+    this.updateCampaignLook();
+    this.initLobbyPreviewEngine();
+    this.campaignUI.selectCurrentWeek();
+    this.savePreferences();
+  }
+
+  private latestCampaignProgress(course: CourseCode = this.selectedCourse) {
+    const stored = loadCampaign(undefined, course);
+    if (stored.items.length >= this.campaignSaves[course].items.length) this.campaignSaves[course] = stored;
+    return this.campaignSaves[course];
+  }
+
+  private dunkCollection() {
+    const saves = COURSE_CODES.map(course => this.campaignSaves[course]);
+    return {
+      unlocked: Math.max(...saves.map(unlockedDunkWeek)),
+      debut: Math.max(...saves.map(save => save.nextDunkWeek)),
+    };
+  }
+
+  private consumeDunkDebut(week: number): void {
+    for (const course of COURSE_CODES) {
+      const before = this.latestCampaignProgress(course);
+      const after = clearDunkDebut(before, week);
+      if (after === before) continue;
+      this.campaignSaves[course] = after;
+      saveCampaign(after, undefined, course);
+    }
+  }
+
+  private updateCampaignLook(boss: CampaignBoss | null = null): void {
+    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), boss ? bossLook(boss) : {}, this.dunkCollection().unlocked);
   }
 
   private startCampaignMatch(week: number, bossIndex: number): void {
-    this.campaignProgress = this.latestCampaignProgress();
+    this.latestCampaignProgress();
     const boss = campaignOpponent(week, bossIndex);
     if (!boss || !canChallenge(this.campaignProgress, boss)) return;
-    this.startSoloMatch(false, getCampaignWeekPack(week), boss);
+    this.startSoloMatch(false, getCampaignWeekPack(week, this.selectedCourse), boss);
   }
 
   private equipCampaignItem(itemId: string): void {
-    this.campaignProgress = equipItem(this.latestCampaignProgress(), itemId);
-    saveCampaign(this.campaignProgress);
-    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
+    this.campaignSaves[this.selectedCourse] = equipItem(this.latestCampaignProgress(), itemId);
+    saveCampaign(this.campaignProgress, undefined, this.selectedCourse);
+    this.updateCampaignLook();
     this.campaignUI.refresh();
   }
 
   private rememberQuestionCycle(): void {
     const eng = this.soloEngine;
-    if (this.campaignBoss && eng) saveQuestionCycle(eng.packId, eng.packVersion, eng.getQuestionCycle());
+    if (this.trackQuestionRotation && eng) saveQuestionCycle(eng.packId, eng.packVersion, eng.getQuestionCycle());
   }
 
   private finishCampaignMatch(eng: AuthoritativeMatchEngine): void {
     const boss = this.campaignBoss;
     if (!boss) return;
-    this.rememberQuestionCycle();
     const won = eng.scoreState.winner === 0;
     const progress = this.latestCampaignProgress();
-    const result = recordWin(progress, boss, won);
-    this.campaignProgress = result.progress;
-    if (progress !== result.progress) saveCampaign(this.campaignProgress);
+    const otherCourse = this.selectedCourse === 'SPX101' ? 'SPX100' : 'SPX101';
+    this.latestCampaignProgress(otherCourse);
+    const result = recordWin(progress, boss, won, Math.random, this.dunkCollection().unlocked);
+    this.campaignSaves[this.selectedCourse] = result.progress;
+    if (progress !== result.progress) saveCampaign(this.campaignProgress, undefined, this.selectedCourse);
     this.campaignUI.showResult({
-      week: boss.week, bossIndex: boss.index, won,
+      week: boss.week, boss, won,
       cosmeticName: result.cosmetic?.name, dunkName: result.dunk?.name,
     });
     this.campaignUI.refresh();
@@ -655,6 +722,8 @@ class CourtIqApp {
   private startSoloMatch(previewPossession = false, overridePack?: QuestionPack, boss: CampaignBoss | null = null): void {
     this.campaignBoss = boss;
     this.campaignResultSaved = false;
+    this.coachDefeatSeconds = 0;
+    this.skipCoachDefeat = false;
     this.lastCampaignDuelId = null;
     this.campaignUI.clearResult();
     this.lastRenderedMatchId = null;
@@ -671,17 +740,21 @@ class CourtIqApp {
     const cfg = this.getSelectedConfig();
     const activePack = overridePack ?? cfg.pack;
     this.matchPack = activePack;
-    const tier = this.campaignProgress.equippedDunkWeek;
-    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), boss ? bossLook(boss) : {}, tier, 12);
+    this.trackQuestionRotation = !previewPossession && !activePack.packId.endsWith('-missed-review');
+    for (const course of COURSE_CODES) this.latestCampaignProgress(course);
+    const dunks = this.dunkCollection();
+    this.updateCampaignLook(boss);
 
     this.soloEngine = new AuthoritativeMatchEngine({
       matchId: `solo-${Date.now()}`,
       mode: 'solo',
       ...(previewPossession ? { seed: 42 } : {}),
       pack: activePack,
-      campaignDunkLevel: tier,
+      campaignDunkUnlocked: previewPossession ? 0 : dunks.unlocked,
+      campaignDunkDebut: previewPossession ? 0 : dunks.debut,
+      onDunkDebut: week => this.consumeDunkDebut(week),
       campaignRivalStyle: boss?.style,
-      priorQuestionIds: boss ? readQuestionCycle(activePack.packId, activePack.packVersion) : undefined,
+      priorQuestionIds: this.trackQuestionRotation ? readQuestionCycle(activePack.packId, activePack.packVersion) : undefined,
       roomPresetId: cfg.roomPresetId,
       sessionLengthId: boss ? 'quick' : cfg.sessionLengthId,
       aiDifficulty: boss?.difficulty ?? (previewPossession ? 'beginner' : cfg.aiDifficulty),
@@ -727,11 +800,14 @@ class CourtIqApp {
   }
 
   private returnToLobby(): void {
-    this.rememberQuestionCycle();
+    this.trackQuestionRotation = false;
     this.campaignBoss = null;
+    this.coachDefeatSeconds = 0;
+    this.skipCoachDefeat = false;
     this.matchPack = null;
+    this.updateCoachDefeat(false);
     this.campaignUI.clearResult();
-    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
+    this.updateCampaignLook();
     this.commentary.reset();
     this.showcase = null;
     this.input.reset();
@@ -839,16 +915,14 @@ class CourtIqApp {
       eng.step(realDeltaMs, [moveInput0, neutralInput]);
     }
 
-    if (this.campaignBoss) {
-      const activeId = eng.activeDuel?.duelId;
-      if (activeId && activeId !== this.lastCampaignDuelId) {
-        this.lastCampaignDuelId = activeId;
-        this.rememberQuestionCycle();
-      }
-      if (eng.scoreState.isMatchOver && !this.campaignResultSaved) {
-        this.finishCampaignMatch(eng);
-        this.campaignResultSaved = true;
-      }
+    const activeId = eng.activeDuel?.duelId;
+    if (this.trackQuestionRotation && activeId && activeId !== this.lastCampaignDuelId) {
+      this.lastCampaignDuelId = activeId;
+      this.rememberQuestionCycle();
+    }
+    if (this.campaignBoss && eng.scoreState.isMatchOver && !this.campaignResultSaved) {
+      this.finishCampaignMatch(eng);
+      this.campaignResultSaved = true;
     }
     this.updateArcadeCommentary(eng, realDeltaMs, paused);
 
@@ -865,13 +939,15 @@ class CourtIqApp {
     const att = eng.scoreState.currentAttacker;
     const attacker = eng.players[att];
     const defender = eng.players[att === 0 ? 1 : 0];
-    const forecast = eng.phase === 'Possession' && eng.possessionCountdownRemainingMs <= 0
-      ? estimateCorrectShotPercentage(
-        capturePlayerShotRelease(attacker, defender, liveBlock),
-        attacker.correctAnswerStreak,
-        ROOM_PRESETS[eng.roomPresetId],
-      )
-      : null;
+    let forecast: number | null = null;
+    if (eng.phase === 'Possession' && eng.possessionCountdownRemainingMs <= 0) {
+      const release = capturePlayerShotRelease(attacker, defender, liveBlock);
+      forecast = att === 1 && this.campaignBoss?.style === 'coach' && release.pointValue === 3
+        ? 100 : estimateCorrectShotPercentage(release, attacker.correctAnswerStreak, ROOM_PRESETS[eng.roomPresetId]);
+    }
+    const coachLost = this.campaignBoss?.style === 'coach' && eng.phase === 'MatchEnd' && eng.scoreState.winner === 0;
+    if (coachLost) this.coachDefeatSeconds += paused ? 0 : realDeltaSec;
+    this.updateCoachDefeat(coachLost);
     this.updateDomOverlaysForSolo(eng, liveBlock.eligible);
     const zone = document.getElementById('hud-zone-badge');
     if (zone) {
@@ -890,6 +966,7 @@ class CourtIqApp {
         blockEligible: liveBlock.eligible,
         reducedMotion: this.reducedMotion,
         shotForecast: forecast,
+        coachDefeatSeconds: coachLost && !this.reducedMotion && !this.skipCoachDefeat ? this.coachDefeatSeconds : 0,
       },
       realDeltaSec,
       nowSec,
@@ -1020,6 +1097,34 @@ class CourtIqApp {
     }
   }
 
+  private isCoachDefeatPlaying(): boolean {
+    return this.campaignBoss?.style === 'coach' && this.soloEngine?.phase === 'MatchEnd'
+      && this.soloEngine.scoreState.winner === 0 && this.coachDefeatSeconds < 3.9
+      && !this.reducedMotion && !this.skipCoachDefeat;
+  }
+
+  private updateCoachDefeat(coachLost: boolean): void {
+    const showing = coachLost && this.isCoachDefeatPlaying();
+    document.getElementById('coach-defeat-overlay')?.classList.toggle('hidden', !showing);
+    const line = document.getElementById('coach-defeat-line');
+    if (line) {
+      const speech = showing && this.coachDefeatSeconds >= .72;
+      if (speech && !line.textContent) line.textContent = `Ross Clark: “${COACH_CONCESSION}”`;
+      line.classList.toggle('hidden', !speech);
+    }
+    const completion = document.getElementById('coach-completion');
+    if (!completion) return;
+    const visible = coachLost && !showing;
+    if (visible && completion.classList.contains('hidden')) {
+      const code = completionCode(this.selectedCourse);
+      document.getElementById('coach-completion-quote')!.textContent = `“${COACH_CONCESSION}”`;
+      document.getElementById('coach-completion-code')!.textContent = code;
+      const email = document.getElementById('coach-completion-email') as HTMLAnchorElement;
+      email.href = `mailto:${COACH_EMAIL}?subject=${code}&body=${encodeURIComponent('Hi Ross, I defeated you in CourtIQ. My code is ' + code + '.')}`;
+    }
+    completion.classList.toggle('hidden', !visible);
+  }
+
   private updateDomOverlaysForSolo(
     eng: AuthoritativeMatchEngine,
     blockEligible: boolean
@@ -1122,7 +1227,7 @@ class CourtIqApp {
     }
 
     // Results overlay
-    const inResults = eng.phase === 'MatchEnd';
+    const inResults = eng.phase === 'MatchEnd' && !this.isCoachDefeatPlaying();
     document
       .getElementById('results-overlay')
       ?.classList.toggle('hidden', !inResults);
@@ -1160,7 +1265,7 @@ class CourtIqApp {
       const label = primary.querySelector('#touch-primary-label');
       const text = defending ? 'BLOCK' : dunkRange ? 'DUNK' : 'SHOOT';
       if (label && label.textContent !== text) label.textContent = text;
-      primary.setAttribute('aria-label', defending ? 'Jump to block; hold during take-off' : attacker.campaignDunkLevel === 12 ? 'Shoot or dunk from inside the three-point line' : 'Shoot or dunk when driving towards the basket in the blue paint');
+      primary.setAttribute('aria-label', defending ? 'Jump to block; hold during take-off' : hasMeteorRange(attacker) ? 'Shoot or dunk from inside the three-point line' : 'Shoot or dunk when driving towards the basket in the painted lane');
     }
     const trickButton = document.getElementById('btn-touch-trick');
     if (trickButton) {
@@ -2211,6 +2316,7 @@ class CourtIqApp {
       } else {
         this.packs.push(validPack);
       }
+      if (isCourseCode(validPack.course)) this.selectCourse(validPack.course);
       this.populatePackDropdown();
       this.selectLobbyMode('solo');
       const sel = document.getElementById('select-pack') as HTMLSelectElement;
@@ -2334,6 +2440,7 @@ class CourtIqApp {
       const raw = localStorage.getItem('courtiq_prefs_v1');
       if (!raw) return;
       const p = JSON.parse(raw);
+      if (isCourseCode(p.course)) this.selectedCourse = p.course;
       this.reducedMotion = Boolean(p.reducedMotion);
       this.touchOverlayEnabled = Boolean(p.touchOverlayEnabled);
       this.sound.setMuted(Boolean(p.muted));
@@ -2359,6 +2466,7 @@ class CourtIqApp {
       localStorage.setItem(
         'courtiq_prefs_v1',
         JSON.stringify({
+          course: this.selectedCourse,
           reducedMotion: this.reducedMotion,
           touchOverlayEnabled: this.touchOverlayEnabled,
           muted: this.sound.muted,

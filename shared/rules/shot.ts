@@ -204,6 +204,7 @@ export function resolveAuthoritativeShot(params: {
   randomDraw: number;
   correctBaseBonus?: number;
   speedBonusWeight?: number;
+  perfectThree?: boolean;
 }): ResolvedShotOutcome {
   if (params.duel.shotBlocked) {
     return Object.freeze({
@@ -226,12 +227,13 @@ export function resolveAuthoritativeShot(params: {
     speedBonusWeight: params.speedBonusWeight,
   });
 
-  const isBasket = params.randomDraw < finalProbability;
+  const perfectThree = params.perfectThree === true && params.release.pointValue === 3;
+  const isBasket = perfectThree || params.randomDraw < finalProbability;
 
   return Object.freeze({
     outcome: isBasket ? 'basket' : 'miss',
     pointsAwarded: isBasket ? params.release.pointValue : 0,
-    finalProbability,
+    finalProbability: perfectThree ? 1 : finalProbability,
     baseProbability: params.release.baseProbability,
     accuracyBonus,
     randomDraw: params.randomDraw,

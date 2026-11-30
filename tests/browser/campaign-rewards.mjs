@@ -49,15 +49,14 @@ try {
       assert.equal(await page.locator('[data-dunk-week]').count(), 12);
       const item = await page.locator('[data-item-id][aria-pressed="false"]').first().getAttribute('data-item-id');
       await page.locator('[data-item-id="' + item + '"]').click();
-      await page.locator('[data-dunk-week="6"]').click();
+      assert.match(await page.locator('[data-dunk-week="12"]').innerText(), /Up next/);
       await page.locator('#btn-close-campaign').click();
       // Keep the user's selected save through reload; the init script seeds an empty browser only.
       await page.reload();
       await page.locator('#btn-open-campaign').click();
       await page.locator('#btn-campaign-locker').click();
       assert.equal(await page.locator('[data-item-id="' + item + '"]').getAttribute('aria-pressed'), 'true');
-      assert.equal(await page.locator('[data-dunk-week="6"]').getAttribute('aria-pressed'), 'true');
-      await page.locator('[data-dunk-week="12"]').click();
+      assert.match(await page.locator('[data-dunk-week="12"]').innerText(), /Up next/);
       await page.screenshot({path: out + '/earned-locker.png'});
       await page.locator('#btn-close-campaign').click();
       await page.waitForFunction(() => JSON.parse(window.render_game_to_text()).playerModels.every(m => m === 'ready'));
@@ -66,7 +65,8 @@ try {
     await page.locator('#btn-start-solo').click();
     await step(30);
     const first = await state();
-    assert.equal(first.players[0].campaignDunkLevel, 12);
+    assert.equal(first.players[0].campaignDunkUnlocked, 12);
+    assert.equal(first.players[0].campaignDunkDebut, 12);
     if (first.possessionCountdownMs > 0) await step(first.possessionCountdownMs + 25);
     await page.keyboard.down('KeyW');
     await page.keyboard.down('KeyL');
@@ -86,6 +86,8 @@ try {
     const live = await state();
     assert.equal(live.phase, 'Duel');
     assert.equal(live.presentation.campaign.activeSignature, 12);
+    assert.equal(live.players[0].campaignDunkDebut, 0);
+    assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).nextDunkWeek, save.key), 0);
     assert.ok(live.presentation.campaign.meteor > 0.65, 'Signature must visibly transform the player');
     await page.screenshot({path: out + '/meteor.png'});
     const stem = (await page.locator('#q-stem-text').innerText()).trim();

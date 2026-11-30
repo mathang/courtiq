@@ -1,11 +1,11 @@
 {
   "packId": "spx101-w10-training-principles",
   "course": "SPX101",
-  "packVersion": 1,
+  "packVersion": 2,
   "title": "SPX101 Week 10: Training Principles",
-  "description": "Original formative practice based on published SPX101 teaching materials.",
+  "description": "20 original formative practice questions based on the published SPX101 teaching material.",
   "approvedBy": "CourtIQ source check (AI-authored practice)",
-  "approvedAtIso": "2026-11-30T00:00:00Z",
+  "approvedAtIso": "2026-12-01T00:00:00.000Z",
   "questions": [
     {
       "id": "spx101-w10-integration-case",
@@ -357,6 +357,435 @@
       "readingMs": 3500,
       "answerWindowMs": 16000,
       "status": "approved"
+    },
+    {
+      "id": "spx101-w10-practice-010",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Frequency",
+      "learningOutcome": "Apply frequency to the course content.",
+      "stem": "A programme adds a fourth identical session each week. If all sessions are performed, what effect follows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Session intensity and session time both rise"
+        },
+        {
+          "id": "b",
+          "text": "The activity type necessarily changes"
+        },
+        {
+          "id": "c",
+          "text": "Weekly frequency and weekly volume both rise"
+        },
+        {
+          "id": "d",
+          "text": "The weekly dose remains the same because session duration is fixed"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Increasing how often an otherwise unchanged session is performed adds to total weekly exposure.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Increasing how often an otherwise unchanged session is performed adds to total weekly exposure.",
+        "b": "Check which response addresses the situation described. Increasing how often an otherwise unchanged session is performed adds to total weekly exposure.",
+        "d": "Check which response addresses the situation described. Increasing how often an otherwise unchanged session is performed adds to total weekly exposure."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-011",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Intensity",
+      "learningOutcome": "Apply intensity to the course content.",
+      "stem": "Which modification most directly changes intended intensity in a walk programme?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the session from Tuesday to Wednesday with the same effort"
+        },
+        {
+          "id": "b",
+          "text": "Ask the participant to walk at a higher agreed relative effort for the same time"
+        },
+        {
+          "id": "c",
+          "text": "Add exercise notes after the session without changing the task"
+        },
+        {
+          "id": "d",
+          "text": "Change the name of the programme without a change in demand"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Intensity refers to how hard the work is. A schedule or documentation change alone does not set a new effort.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Intensity refers to how hard the work is. A schedule or documentation change alone does not set a new effort.",
+        "c": "Check which response addresses the situation described. Intensity refers to how hard the work is. A schedule or documentation change alone does not set a new effort.",
+        "d": "Check which response addresses the situation described. Intensity refers to how hard the work is. A schedule or documentation change alone does not set a new effort."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-012",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Specificity",
+      "learningOutcome": "Apply specificity to the course content.",
+      "stem": "A person can comfortably cycle but wants to improve stair-climbing ability. Which principle guides plans to practise stairs or similar tasks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Specificity of the training demand"
+        },
+        {
+          "id": "b",
+          "text": "Oversampling in a movement test"
+        },
+        {
+          "id": "c",
+          "text": "Selection bias from a survey"
+        },
+        {
+          "id": "d",
+          "text": "Numerical calibration of a timer"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Activities that share relevant force, range and coordination demands may support transfer to the target.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Activities that share relevant force, range and coordination demands may support transfer to the target.",
+        "c": "Check which response addresses the situation described. Activities that share relevant force, range and coordination demands may support transfer to the target.",
+        "d": "Check which response addresses the situation described. Activities that share relevant force, range and coordination demands may support transfer to the target."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-013",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Progressive overload",
+      "learningOutcome": "Apply progressive overload to the course content.",
+      "stem": "Why might a beginner repeat a manageable exercise before increasing the demand?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Progression can only occur if every session is changed"
+        },
+        {
+          "id": "b",
+          "text": "A participant must improve on every repetition"
+        },
+        {
+          "id": "c",
+          "text": "Adaptation requires unpredictable workload changes"
+        },
+        {
+          "id": "d",
+          "text": "The coach can monitor tolerance and technique at the current workload"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Monitoring the response helps decide when a progression is appropriate.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Monitoring the response helps decide when a progression is appropriate.",
+        "b": "That conclusion is too broad for the evidence given. Monitoring the response helps decide when a progression is appropriate.",
+        "c": "Check which response addresses the situation described. Monitoring the response helps decide when a progression is appropriate."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-014",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Recovery",
+      "learningOutcome": "Apply recovery to the course content.",
+      "stem": "A player wants to add hard sessions on consecutive days after a demanding block. What should guide the decision?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prescribe more sessions solely because the calendar has space"
+        },
+        {
+          "id": "b",
+          "text": "Assume current fatigue means maximal improvement has already occurred"
+        },
+        {
+          "id": "c",
+          "text": "Use the colour of equipment as a proxy for readiness"
+        },
+        {
+          "id": "d",
+          "text": "Consider the total load, planned recovery and current readiness"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Recovery is part of the training process and can affect the quality of later work.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "advanced",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Recovery is part of the training process and can affect the quality of later work.",
+        "b": "That approach loses information needed for the decision. Recovery is part of the training process and can affect the quality of later work.",
+        "c": "Check which response addresses the situation described. Recovery is part of the training process and can affect the quality of later work."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-015",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Individualisation",
+      "learningOutcome": "Apply individualisation to the course content.",
+      "stem": "Two clients use the same speed but report different effort. What programming distinction matters?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Relative intensity is the same as the recorded speed"
+        },
+        {
+          "id": "b",
+          "text": "Programme responses are identical for anyone using the same pace"
+        },
+        {
+          "id": "c",
+          "text": "The same absolute workload can produce different relative intensities"
+        },
+        {
+          "id": "d",
+          "text": "Reported effort establishes the total duration for every session"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Capacity and context influence the internal demand of the same external task.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Capacity and context influence the internal demand of the same external task.",
+        "b": "That conclusion is too broad for the evidence given. Capacity and context influence the internal demand of the same external task.",
+        "d": "That conclusion is too broad for the evidence given. Capacity and context influence the internal demand of the same external task."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-016",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Exercise selection",
+      "learningOutcome": "Apply exercise selection to the course content.",
+      "stem": "A limited-equipment plan is needed for someone who cannot attend the gym. What is the best starting point?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep the equipment-dependent plan and count absence as completed work"
+        },
+        {
+          "id": "b",
+          "text": "Select feasible tasks that target the intended adaptation with available equipment"
+        },
+        {
+          "id": "c",
+          "text": "Ignore the intended outcome to preserve the same exercise name"
+        },
+        {
+          "id": "d",
+          "text": "Choose a new activity each day without a progression aim"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Effective prescription links the physiological target to a feasible delivery context.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Effective prescription links the physiological target to a feasible delivery context.",
+        "c": "That approach loses information needed for the decision. Effective prescription links the physiological target to a feasible delivery context.",
+        "d": "Check which response addresses the situation described. Effective prescription links the physiological target to a feasible delivery context."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-017",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Monitoring",
+      "learningOutcome": "Apply monitoring to the course content.",
+      "stem": "Which record is most useful for adjusting a programme after a month?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Planned and completed workload, reported effort and relevant change over time"
+        },
+        {
+          "id": "b",
+          "text": "Only the date the programme was first printed"
+        },
+        {
+          "id": "c",
+          "text": "Only the total pages in the exercise manual"
+        },
+        {
+          "id": "d",
+          "text": "A record of goals without any information on how training went"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Knowing what happened and how the person responded supports rational changes.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Knowing what happened and how the person responded supports rational changes.",
+        "c": "That would leave part of the question unanswered. Knowing what happened and how the person responded supports rational changes.",
+        "d": "Check which response addresses the situation described. Knowing what happened and how the person responded supports rational changes."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-018",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Chester Step Test",
+      "learningOutcome": "Apply chester step test to the course content.",
+      "stem": "A student varies the stepping rhythm without recording it. Why can this affect interpretation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cadence helps define workload at each stage"
+        },
+        {
+          "id": "b",
+          "text": "Cadence changes only the pitch of the metronome"
+        },
+        {
+          "id": "c",
+          "text": "Cadence does not affect demand when step height is the same"
+        },
+        {
+          "id": "d",
+          "text": "Varying rhythm makes the test a direct measurement of oxygen uptake"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Stepping rate and height contribute to work rate. Protocol consistency matters.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Stepping rate and height contribute to work rate. Protocol consistency matters.",
+        "c": "Check which response addresses the situation described. Stepping rate and height contribute to work rate. Protocol consistency matters.",
+        "d": "Check which response addresses the situation described. Stepping rate and height contribute to work rate. Protocol consistency matters."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-019",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Chester Step Test",
+      "learningOutcome": "Apply chester step test to the course content.",
+      "stem": "One trainee calls the result of a submaximal step test a direct measurement of maximal oxygen uptake. What is the appropriate correction?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every step test directly collects respiratory gas exchange"
+        },
+        {
+          "id": "b",
+          "text": "All submaximal tests use the same prediction method"
+        },
+        {
+          "id": "c",
+          "text": "The test estimates upper-body maximal strength"
+        },
+        {
+          "id": "d",
+          "text": "The protocol estimates aerobic capacity under assumptions"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A prediction from submaximal measures is distinct from directly measuring gas exchange during a maximal test.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "advanced",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. A prediction from submaximal measures is distinct from directly measuring gas exchange during a maximal test.",
+        "b": "Check which response addresses the situation described. A prediction from submaximal measures is distinct from directly measuring gas exchange during a maximal test.",
+        "c": "Check which response addresses the situation described. A prediction from submaximal measures is distinct from directly measuring gas exchange during a maximal test."
+      }
+    },
+    {
+      "id": "spx101-w10-practice-020",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Programming rationale",
+      "learningOutcome": "Apply programming rationale to the course content.",
+      "stem": "Which example shows deliberate application of training principles?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose the longest session because it sounds challenging"
+        },
+        {
+          "id": "b",
+          "text": "Select exercises with no relation to the goal"
+        },
+        {
+          "id": "c",
+          "text": "Describe the goal, choose a dose suited to the starting point and review the response before progressing"
+        },
+        {
+          "id": "d",
+          "text": "Treat missing sessions as evidence the dose was completed"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A defensible programme links the aim, specific demands, feasibility and ongoing adjustment.",
+      "sourceRef": "SPX101 Week 10 tutor knowledge base",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A defensible programme links the aim, specific demands, feasibility and ongoing adjustment.",
+        "b": "Check which response addresses the situation described. A defensible programme links the aim, specific demands, feasibility and ongoing adjustment.",
+        "d": "Check which response addresses the situation described. A defensible programme links the aim, specific demands, feasibility and ongoing adjustment."
+      }
     }
   ]
 }

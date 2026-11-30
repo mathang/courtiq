@@ -75,6 +75,9 @@ try {
       await page.locator('#campaign-dialog').waitFor({ state: 'visible' });
       await photo('campaign-map');
       await click('#campaign-opponents [data-boss-index="0"]');
+      await page.locator('#campaign-matchup').waitFor({ state: 'visible' });
+      await photo('matchup');
+      await click('#btn-matchup-play');
     } else {
       await click('#btn-start-solo');
     }
