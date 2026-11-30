@@ -53,12 +53,14 @@ import {
 
 import { CampaignUI } from './campaign/campaignUI';
 import { readQuestionCycle, saveQuestionCycle } from './campaign/questionCycle';
-import { loadCampaign, saveCampaign, campaignOpponent, canChallenge, equipItem, equipDunk, getCampaignDunk, recordWin, campaignLook, bossLook, type CampaignBoss } from '../shared/campaign/progression';
+import { CAMPAIGN_KEY, loadCampaign, saveCampaign, campaignOpponent, canChallenge, equipItem, equipDunk, getCampaignDunk, recordWin, campaignLook, bossLook, type CampaignBoss } from '../shared/campaign/progression';
 
 class CourtIqApp {
   private campaignUI: CampaignUI;
   private campaignProgress = loadCampaign();
   private campaignBoss: CampaignBoss | null = null;
+  private campaignResultSaved = false;
+  private lastCampaignDuelId: string | null = null;
   private matchPack: QuestionPack | null = null;
 
   private renderer: CourtIqRenderer;
@@ -115,6 +117,11 @@ class CourtIqApp {
 
     this.loadPreferences();
     this.configureMultiplayerAvailability();
+    window.addEventListener('storage', (event) => {
+      if (event.key !== CAMPAIGN_KEY) return;
+      this.campaignProgress = this.latestCampaignProgress();
+      this.campaignUI.refresh();
+    });
     window.addEventListener('pointerdown', () => this.sound.unlock(), { once: true, capture: true });
     window.addEventListener('keydown', () => this.sound.unlock(), { once: true, capture: true });
     this.campaignUI = new CampaignUI({
@@ -123,7 +130,7 @@ class CourtIqApp {
       onPlay: (week, bossIndex) => this.startCampaignMatch(week, bossIndex),
       onEquip: itemId => this.equipCampaignItem(itemId),
       onEquipDunk: week => {
-        this.campaignProgress = equipDunk(this.campaignProgress, week);
+        this.campaignProgress = equipDunk(this.latestCampaignProgress(), week);
         saveCampaign(this.campaignProgress);
         this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
         this.campaignUI.refresh();
@@ -162,6 +169,7 @@ class CourtIqApp {
         questionTiming: eng?.getQuestionTimingState(),
         possessionCountdownMs: eng?.possessionCountdownRemainingMs ?? 0,
         score: online?.scoreState.scores ?? eng?.scoreState.scores,
+        matchDecided: online?.scoreState.isMatchOver ?? eng?.scoreState.isMatchOver ?? false,
         attacker: online?.scoreState.currentAttacker ?? eng?.scoreState.currentAttacker,
         clockMs: online?.movementClockRemainingMs ?? eng?.movementClockRemainingMs,
         players, ball: online?.ballPosition ?? eng?.getBallPosition3D(),
@@ -604,14 +612,20 @@ class CourtIqApp {
     };
   }
 
+  private latestCampaignProgress() {
+    const stored = loadCampaign();
+    return stored.items.length >= this.campaignProgress.items.length ? stored : this.campaignProgress;
+  }
+
   private startCampaignMatch(week: number, bossIndex: number): void {
+    this.campaignProgress = this.latestCampaignProgress();
     const boss = campaignOpponent(week, bossIndex);
     if (!boss || !canChallenge(this.campaignProgress, boss)) return;
     this.startSoloMatch(false, getCampaignWeekPack(week), boss);
   }
 
   private equipCampaignItem(itemId: string): void {
-    this.campaignProgress = equipItem(this.campaignProgress, itemId);
+    this.campaignProgress = equipItem(this.latestCampaignProgress(), itemId);
     saveCampaign(this.campaignProgress);
     this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
     this.campaignUI.refresh();
@@ -627,9 +641,10 @@ class CourtIqApp {
     if (!boss) return;
     this.rememberQuestionCycle();
     const won = eng.scoreState.winner === 0;
-    const result = recordWin(this.campaignProgress, boss, won);
+    const progress = this.latestCampaignProgress();
+    const result = recordWin(progress, boss, won);
     this.campaignProgress = result.progress;
-    saveCampaign(this.campaignProgress);
+    if (progress !== result.progress) saveCampaign(this.campaignProgress);
     this.campaignUI.showResult({
       week: boss.week, bossIndex: boss.index, won,
       cosmeticName: result.cosmetic?.name, dunkName: result.dunk?.name,
@@ -639,6 +654,8 @@ class CourtIqApp {
 
   private startSoloMatch(previewPossession = false, overridePack?: QuestionPack, boss: CampaignBoss | null = null): void {
     this.campaignBoss = boss;
+    this.campaignResultSaved = false;
+    this.lastCampaignDuelId = null;
     this.campaignUI.clearResult();
     this.lastRenderedMatchId = null;
     this.closeOnlineConnection();
@@ -822,6 +839,17 @@ class CourtIqApp {
       eng.step(realDeltaMs, [moveInput0, neutralInput]);
     }
 
+    if (this.campaignBoss) {
+      const activeId = eng.activeDuel?.duelId;
+      if (activeId && activeId !== this.lastCampaignDuelId) {
+        this.lastCampaignDuelId = activeId;
+        this.rememberQuestionCycle();
+      }
+      if (eng.scoreState.isMatchOver && !this.campaignResultSaved) {
+        this.finishCampaignMatch(eng);
+        this.campaignResultSaved = true;
+      }
+    }
     this.updateArcadeCommentary(eng, realDeltaMs, paused);
 
     // Trigger sound effects on phase/outcome transitions
@@ -1099,7 +1127,6 @@ class CourtIqApp {
       .getElementById('results-overlay')
       ?.classList.toggle('hidden', !inResults);
     if (inResults) {
-      if (this.campaignBoss && this.lastRenderedMatchId === null) this.finishCampaignMatch(eng);
       const summaries = eng.getLearningSummaries();
       this.renderResultsScreen(
         0,

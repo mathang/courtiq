@@ -102,6 +102,7 @@ try {
         await point('#btn-touch-' + id, .5, .5, 1);
       }
     }
+    let finalFeedbackSaveChecked = false;
     const rounds = [];
     let attacked = 0;
     let defended = 0;
@@ -182,7 +183,13 @@ try {
         assert.ok(q, 'Question comes from the approved packs');
         await step(Math.max(0, live.duel.readingMs - live.duel.elapsedMs) + 35);
         const options = await page.locator('#q-options-grid .opt-text').allTextContents();
-        if (campaign) assert.equal(q.week, 1, 'Opening campaign match must train Week 1');
+        if (campaign) {
+          assert.equal(q.week, 1, 'Opening campaign match must train Week 1');
+          const cycle = await page.evaluate(() => Object.keys(localStorage)
+            .filter(key => key.startsWith('courtiq.question-cycle.'))
+            .flatMap(key => JSON.parse(localStorage.getItem(key))));
+          assert.ok(cycle.includes(q.id), 'Active question must already be saved to its weekly rotation');
+        }
         const selected = q.options.find(option => !campaign && rounds.length === 1 ? option.id !== q.correctOptionId : option.id === q.correctOptionId);
         const index = options.findIndex(option => option.trim() === selected.text.trim());
         assert.ok(index >= 0);
@@ -193,6 +200,11 @@ try {
       for (let i = 0; i < 30 && (await state()).phase !== 'Feedback'; i++) await step(600);
       current = await state();
       assert.equal(current.phase, 'Feedback');
+      if (campaign && current.matchDecided && current.score[0] > current.score[1]) {
+        const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('courtiq.campaign.v1')));
+        assert.equal(saved.items.length, 1, 'An earned win should already be saved during final feedback');
+        finalFeedbackSaveChecked = true;
+      }
       const status = current.learningReview?.status;
       assert.ok(['correct', 'incorrect', 'unanswered'].includes(status), 'Learning verdict missing');
       assert.ok(['basket','three','dunk','miss','block','clock','steal','fire'].includes(current.commentary));
@@ -218,6 +230,7 @@ try {
       await photo('campaign-locker');
       if (end.score[0] > end.score[1]) {
         assert.ok(await page.locator('#campaign-locker-items [data-item-id]').count() >= 1);
+        if (rounds.at(-1)?.status) assert.ok(finalFeedbackSaveChecked);
       }
     }
     report.push({ name, viewport: [width, height], score: end.score, attacking: attacked, defending: defended, stepbackDistance, rounds });
