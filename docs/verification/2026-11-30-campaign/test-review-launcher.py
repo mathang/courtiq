@@ -12,6 +12,7 @@ MODELS = ("claude-opus-5-5-high", "gemini-4-neon-xhigh")
 STAND_IN = r'''
 import os
 from pathlib import Path
+import json
 import subprocess
 import sys
 
@@ -36,6 +37,17 @@ else:
     assert "exec" in args, args
     prompt = sys.stdin.read()
     assert prompt.strip(), "Maintainer requires its prompt on stdin"
+    if "read-only" in args:
+        assert "Assess whether" in prompt
+        if "SUBSTANTIVE EXISTING FINDING" in prompt:
+            verdict = {"status":"complete","source":0,"evidence":"SUBSTANTIVE EXISTING FINDING","reason":"grounded review"}
+        elif "LINKED REPORT EVIDENCE" in prompt:
+            verdict = {"status":"complete","source":1,"evidence":"LINKED REPORT EVIDENCE","reason":"linked report"}
+        else:
+            status = "blocked" if "quota exceeded" in prompt else "incomplete"
+            verdict = {"status":status,"reason":"review unavailable"}
+        Path(args[args.index("-o")+1]).write_text(json.dumps(verdict))
+        sys.exit(0)
     for model in models:
         assert "Fixture evidence from "+model in (reports/(model+".md")).read_text(), model
     assert all("Fixture evidence from " + model in prompt for model in models), prompt
@@ -102,6 +114,56 @@ def main():
             runner.main()
             later = (root / "events").read_text().splitlines()
             assert later == events, later
+
+            claude, gemini = [report_dir / (model + ".md") for model in MODELS]
+            preserved_claude = claude.read_bytes()
+            partial, log = gemini.with_suffix(".partial"), gemini.with_suffix(".log")
+            # The failing legacy launcher produced this pair before exiting with no decision.
+            for old in report_dir.glob(MODELS[1] + ".attempt-*.partial"):
+                old.unlink()
+            decision = report_dir / "REVIEW-DECISIONS.md"
+            decision.unlink()
+            gemini.unlink()
+            original = ("# **CourtIQ review**\nSUBSTANTIVE EXISTING FINDING\n" +
+                        "Fixture evidence from " + MODELS[1] + ".").encode()
+            partial.write_bytes(original)
+            log.write_text("original log")
+            runner.main()
+            assert claude.read_bytes() == preserved_claude
+            assert gemini.read_bytes() == partial.read_bytes() == original
+            assert log.read_text() == "original log"
+            after_recovery = (root / "events").read_text().splitlines()
+            assert after_recovery == events + ["codex"]
+
+            decision.unlink()
+            gemini.unlink()
+            partial.write_text("COURTIQ-REVIEW " + release + "\nquota exceeded")
+            try:
+                runner.main()
+            except SystemExit as exc:
+                assert "blocked" in str(exc).lower(), exc
+            else:
+                raise AssertionError("A quota notice was used as a review")
+            assert not decision.exists() and not gemini.exists()
+            assert (root / "events").read_text().splitlines() == after_recovery
+
+            artifact = report_dir / ("checkout-" + MODELS[1]) / "actual-review.md"
+            artifact.write_text("LINKED REPORT EVIDENCE. Fixture evidence from " + MODELS[1])
+            partial.write_text("Saved to [my report](actual-review.md)")
+            runner.main()
+            assert gemini.read_bytes() == artifact.read_bytes()
+            assert partial.read_text() == "Saved to [my report](actual-review.md)"
+            assert log.read_text() == "original log"
+            artifact.unlink()
+            decision.unlink()
+            gemini.unlink()
+            partial.write_text("I will inspect the source.")
+            runner.main()
+            final_events = (root / "events").read_text().splitlines()
+            assert final_events == after_recovery + ["codex", MODELS[1], "codex"], final_events
+            assert partial.read_text() == "I will inspect the source."
+            assert claude.read_bytes() == preserved_claude and log.read_text() == "original log"
+            assert len(list(report_dir.glob(MODELS[1] + ".attempt-*.partial"))) == 1
     print("Lower tier rejected, exact models reviewed pinned checkout, both reports preceded maintainer, rerun reused reviews.")
 
 if __name__ == "__main__":
