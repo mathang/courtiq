@@ -37,7 +37,9 @@ jobs:
       - name: Review campaign screenshots
         if: always()
         run: |
-          python - <<'PY'
+          python -m venv /tmp/courtiq-image-check
+          /tmp/courtiq-image-check/bin/pip install --disable-pip-version-check Pillow
+          /tmp/courtiq-image-check/bin/python - <<'PY'
           import base64, glob, io
           from PIL import Image, ImageOps
           paths = []

@@ -45,6 +45,318 @@
       "readingMs": 3500,
       "answerWindowMs": 16000,
       "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-01",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Career exploration",
+      "learningOutcome": "Apply career exploration to a practical scenario.",
+      "stem": "A student enjoys both supporting community exercise and analysing team performance. Which early step keeps both paths open while gathering evidence?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Arrange short conversations with practitioners in both settings and reflect on the work involved"
+        },
+        {
+          "id": "b",
+          "text": "Choose the path with the most impressive title immediately"
+        },
+        {
+          "id": "c",
+          "text": "Assume one positive class means only one career is possible"
+        },
+        {
+          "id": "d",
+          "text": "Wait for a perfect job description to appear before asking questions"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Exploring contrasting settings helps the student compare actual tasks with their interests.",
+      "optionFeedback": {
+        "b": "A title alone gives little information about daily work.",
+        "c": "An enjoyable class is evidence of interest rather than a binding decision.",
+        "d": "Small exploratory actions can generate information now."
+      },
+      "sourceRef": "[CANVAS-W12-P422] Careers & Thinking Ahead",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-02",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Pathways",
+      "learningOutcome": "Apply pathways to a practical scenario.",
+      "stem": "A student wants a career involving clinical exercise management of people with chronic conditions. What should they investigate first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether any role with exercise in the title has the same scope"
+        },
+        {
+          "id": "b",
+          "text": "The relevant accredited exercise physiology pathway and its entry requirements"
+        },
+        {
+          "id": "c",
+          "text": "Whether owning gym equipment confers a clinical credential"
+        },
+        {
+          "id": "d",
+          "text": "Whether playing elite sport automatically qualifies them to prescribe clinically"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The intended scope should guide the student's research into qualifications, accreditation and supervised experience.",
+      "optionFeedback": {
+        "a": "Roles can differ substantially in competence and scope.",
+        "c": "Ownership does not establish professional qualifications.",
+        "d": "Sport participation does not replace education and accreditation."
+      },
+      "sourceRef": "[CANVAS-W12-P421] Careers & Thinking Ahead",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-03",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Career evidence",
+      "learningOutcome": "Apply career evidence to a practical scenario.",
+      "stem": "Which account best demonstrates how a student used feedback to improve a practical skill?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A list of workshops attended with no example"
+        },
+        {
+          "id": "b",
+          "text": "A statement that feedback is unnecessary once a test is passed"
+        },
+        {
+          "id": "c",
+          "text": "A specific description of a testing error, the correction and what the next observed attempt showed"
+        },
+        {
+          "id": "d",
+          "text": "A claim that they are always accurate"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A specific before-and-after example shows reflection and the ability to act on feedback.",
+      "optionFeedback": {
+        "a": "Attendance alone does not show how feedback changed performance.",
+        "b": "Feedback can support continued professional development.",
+        "d": "A broad claim gives no evidence of change."
+      },
+      "sourceRef": "[CANVAS-W12-P424] Careers & Thinking Ahead",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-04",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Professional reputation",
+      "learningOutcome": "Apply professional reputation to a practical scenario.",
+      "stem": "Two students attend the same placement. Which behaviour best builds a reputation a supervisor can describe with evidence?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Claim sole ownership of the team's outputs"
+        },
+        {
+          "id": "b",
+          "text": "Disclose client details to prove involvement"
+        },
+        {
+          "id": "c",
+          "text": "Contact the supervisor only when a reference is urgently needed"
+        },
+        {
+          "id": "d",
+          "text": "Prepare for assigned tasks, follow through and ask for feedback on completed work"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A reputation develops through observable, reliable conduct over time.",
+      "optionFeedback": {
+        "a": "Misrepresenting contributions damages credibility.",
+        "b": "Professional examples must respect confidentiality.",
+        "c": "That offers little opportunity to observe consistent practice."
+      },
+      "sourceRef": "[CANVAS-W12-P422] Careers & Thinking Ahead",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-05",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Serendipity",
+      "learningOutcome": "Apply serendipity to a practical scenario.",
+      "stem": "A chance conversation alerts a student to a research volunteer opportunity. What turns that chance event into a practical career step?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Follow up appropriately and check what the role involves and whether it fits"
+        },
+        {
+          "id": "b",
+          "text": "Assume meeting someone guarantees a position"
+        },
+        {
+          "id": "c",
+          "text": "Accept without asking about duties or supervision"
+        },
+        {
+          "id": "d",
+          "text": "Ignore opportunities outside the student's original job list"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Unexpected opportunities are more useful when a student follows them up thoughtfully.",
+      "optionFeedback": {
+        "b": "An introduction is an opportunity rather than a guarantee.",
+        "c": "Informed decisions require understanding expectations.",
+        "d": "Exploration can reveal related pathways worth assessing."
+      },
+      "sourceRef": "[CANVAS-W12-P422] Careers & Thinking Ahead",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-06",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Research careers",
+      "learningOutcome": "Apply research careers to a practical scenario.",
+      "stem": "A student particularly enjoys forming questions, analysing data and evaluating what a result supports. Which exploratory activity best tests that interest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume an interest in analysis removes the need to learn methods"
+        },
+        {
+          "id": "b",
+          "text": "Ask about a supervised research project with defined tasks and feedback"
+        },
+        {
+          "id": "c",
+          "text": "Choose any role with a sports logo"
+        },
+        {
+          "id": "d",
+          "text": "Conclude research is open only to elite performers"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A supervised project helps the student sample research tasks and identify further development needs.",
+      "optionFeedback": {
+        "a": "Research competence still requires methodological skills.",
+        "c": "Branding does not show whether a role involves research.",
+        "d": "Research work is based on appropriate training and methods."
+      },
+      "sourceRef": "[CANVAS-W12-P421] Careers & Thinking Ahead",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-07",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Networking",
+      "learningOutcome": "Apply networking to a practical scenario.",
+      "stem": "At a career event a student has time for one question. Which question is most likely to reveal what an unfamiliar role actually involves?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Is your entire profession identical to this one job?"
+        },
+        {
+          "id": "b",
+          "text": "Will the job title alone explain every entry requirement?"
+        },
+        {
+          "id": "c",
+          "text": "What tasks take most of a typical week and what skills do you use for them?"
+        },
+        {
+          "id": "d",
+          "text": "Can you guarantee I will get your job?"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Asking about routine tasks and required skills provides concrete information for comparing pathways.",
+      "optionFeedback": {
+        "a": "One practitioner can describe their experience but cannot represent every role.",
+        "b": "Requirements need to be checked for the specific role and pathway.",
+        "d": "A guarantee gives little insight into the role and is unlikely to be possible."
+      },
+      "sourceRef": "[CANVAS-W12-P423] Careers & Thinking Ahead",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w12-applied-08",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Development planning",
+      "learningOutcome": "Apply development planning to a practical scenario.",
+      "stem": "A student wants to improve their skills in explaining test results. Which plan gives them the clearest way to check progress?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Write down that communication is important and take no further action"
+        },
+        {
+          "id": "b",
+          "text": "Wait until graduation to receive feedback"
+        },
+        {
+          "id": "c",
+          "text": "Measure success only by the number of contacts in their phone"
+        },
+        {
+          "id": "d",
+          "text": "Practise one explanation with a peer, obtain specific feedback and repeat it next week"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A specific task, feedback and a planned repeat connect a career goal to observable improvement.",
+      "optionFeedback": {
+        "a": "A value statement does not create practice or evidence.",
+        "b": "Delayed feedback limits opportunities to refine the skill.",
+        "c": "That count does not assess explanations of test results."
+      },
+      "sourceRef": "[CANVAS-W12-P424] Careers & Thinking Ahead",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
     }
   ]
 }

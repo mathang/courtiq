@@ -45,6 +45,318 @@
       "readingMs": 3500,
       "answerWindowMs": 16000,
       "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-01",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "FITT",
+      "learningOutcome": "Apply fitt to a practical scenario.",
+      "stem": "A beginner changes from two cycle sessions per week to three, keeping the route, pace and duration of each session constant. Which FITT component changed directly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Time per session"
+        },
+        {
+          "id": "b",
+          "text": "Type"
+        },
+        {
+          "id": "c",
+          "text": "Frequency"
+        },
+        {
+          "id": "d",
+          "text": "Intensity"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Frequency describes how often sessions occur. Increasing it also changes the total weekly dose.",
+      "optionFeedback": {
+        "a": "Each session still has the same duration.",
+        "b": "Cycling remains the activity.",
+        "d": "The prescribed pace is unchanged."
+      },
+      "sourceRef": "[CANVAS-W10-P413] Training Principles",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-02",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "FITT",
+      "learningOutcome": "Apply fitt to a practical scenario.",
+      "stem": "A coach keeps three weekly sessions but extends each walk from 20 to 25 minutes at the same effort. Which component changed most directly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Frequency"
+        },
+        {
+          "id": "b",
+          "text": "Type"
+        },
+        {
+          "id": "c",
+          "text": "Prescribed intensity"
+        },
+        {
+          "id": "d",
+          "text": "Time per session"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Duration is the time component of FITT.",
+      "optionFeedback": {
+        "a": "The number of sessions per week is unchanged.",
+        "b": "Walking is still the activity.",
+        "c": "The intended effort stays the same."
+      },
+      "sourceRef": "[CANVAS-W10-P413] Training Principles",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-03",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Specificity",
+      "learningOutcome": "Apply specificity to a practical scenario.",
+      "stem": "A recreational runner wants to improve their ability to hold a steady running pace over five kilometres. Which training choice best reflects specificity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Include progression of running that targets the demands of that event"
+        },
+        {
+          "id": "b",
+          "text": "Practise only isolated wrist movements"
+        },
+        {
+          "id": "c",
+          "text": "Choose an activity solely because it has the highest equipment cost"
+        },
+        {
+          "id": "d",
+          "text": "Maintain complete rest for several weeks to practise pacing"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Adaptation is influenced by the muscles, movement, intensity and duration involved in training.",
+      "optionFeedback": {
+        "b": "These place little demand on sustained running.",
+        "c": "Cost does not determine transfer to the task.",
+        "d": "Rest alone does not provide a running stimulus."
+      },
+      "sourceRef": "[CANVAS-W10-P414] Training Principles",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-04",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Individualisation",
+      "learningOutcome": "Apply individualisation to a practical scenario.",
+      "stem": "Two students have the same goal. One currently walks twice a week and the other runs most days. How should the starting plan differ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give the newer participant the highest weekly dose first"
+        },
+        {
+          "id": "b",
+          "text": "Set the starting dose relative to each person's current capacity and experience"
+        },
+        {
+          "id": "c",
+          "text": "Give both the longest session the runner can finish"
+        },
+        {
+          "id": "d",
+          "text": "Set all sessions by age alone"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The same absolute workload may represent very different relative demands.",
+      "optionFeedback": {
+        "a": "Training history and tolerance should guide the starting dose.",
+        "c": "That could impose a very different relative load on the walker.",
+        "d": "Age cannot capture differences in current activity or capacity."
+      },
+      "sourceRef": "[CANVAS-W10-P416] Training Principles",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-05",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Recovery",
+      "learningOutcome": "Apply recovery to a practical scenario.",
+      "stem": "An athlete has performed several demanding sessions, reports unusually poor recovery and is struggling at their usual loads. Which response fits the training principles?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume the student has permanently lost all fitness"
+        },
+        {
+          "id": "b",
+          "text": "Use session attendance alone as proof of adequate recovery"
+        },
+        {
+          "id": "c",
+          "text": "Review total load and recovery before progressing the programme"
+        },
+        {
+          "id": "d",
+          "text": "Increase every workload immediately"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Monitoring helps adjust planned overload to the individual's current response.",
+      "optionFeedback": {
+        "a": "A short-term change in performance cannot establish permanent loss.",
+        "b": "Attendance does not show how the athlete is responding.",
+        "d": "Worsening tolerance calls for reviewing load and recovery."
+      },
+      "sourceRef": "[CANVAS-W10-P414] Training Principles",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-06",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Programme feasibility",
+      "learningOutcome": "Apply programme feasibility to a practical scenario.",
+      "stem": "A participant can reliably attend two 30-minute sessions each week. Which plan gives them the strongest starting point?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A six-day plan dependent on time they have said is unavailable"
+        },
+        {
+          "id": "b",
+          "text": "A plan selected solely because it suited an elite athlete"
+        },
+        {
+          "id": "c",
+          "text": "A plan that changes randomly before every session"
+        },
+        {
+          "id": "d",
+          "text": "An achievable two-session plan with a way to review their response"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A feasible programme can be implemented consistently and adjusted using evidence from the participant's response.",
+      "optionFeedback": {
+        "a": "An impractical schedule undermines adherence.",
+        "b": "Another athlete's demands may not match this person's capacity or life.",
+        "c": "Unstructured changes make progression difficult to evaluate."
+      },
+      "sourceRef": "[CANVAS-W10-P414] Training Principles",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-07",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Chester Step Test",
+      "learningOutcome": "Apply chester step test to a practical scenario.",
+      "stem": "On a repeat Chester Step Test, the tester changes the step height between sessions. What is the main concern?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The physical demand of a nominally similar stage may have changed"
+        },
+        {
+          "id": "b",
+          "text": "The participant's age prediction has automatically changed"
+        },
+        {
+          "id": "c",
+          "text": "Changing height has no effect if the metronome sounds identical"
+        },
+        {
+          "id": "d",
+          "text": "A different step converts the test into a direct oxygen uptake measure"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The stage workload depends on how the protocol is performed, including the step used and the stepping rate.",
+      "optionFeedback": {
+        "b": "Step height does not alter chronological age.",
+        "c": "A different rise per step changes work at a given cadence.",
+        "d": "The test is still a prediction protocol."
+      },
+      "sourceRef": "[CANVAS-W10-P415] Training Principles",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w10-applied-08",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Training response",
+      "learningOutcome": "Apply training response to a practical scenario.",
+      "stem": "A trainee's programme lists planned sets and sessions. What additional information best helps decide whether that plan is working?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the equipment brand"
+        },
+        {
+          "id": "b",
+          "text": "What they actually completed and how performance and recovery responded"
+        },
+        {
+          "id": "c",
+          "text": "Only the programme title"
+        },
+        {
+          "id": "d",
+          "text": "Only the starting date"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Monitoring both the delivered dose and the participant's response informs adjustments.",
+      "optionFeedback": {
+        "a": "Equipment branding does not show training response.",
+        "c": "A name provides no evidence about exposure or adaptation.",
+        "d": "Elapsed time does not establish that sessions were completed."
+      },
+      "sourceRef": "[CANVAS-W10-P416] Training Principles",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
     }
   ]
 }

@@ -45,6 +45,318 @@
       "readingMs": 3500,
       "answerWindowMs": 16000,
       "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-01",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "ATP supply",
+      "learningOutcome": "Apply atp supply to a practical scenario.",
+      "stem": "Which fuel system can replace ATP fastest during the opening strides of a maximal acceleration?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fat oxidation"
+        },
+        {
+          "id": "b",
+          "text": "New glycogen synthesis"
+        },
+        {
+          "id": "c",
+          "text": "Protein synthesis"
+        },
+        {
+          "id": "d",
+          "text": "Phosphocreatine breakdown"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Phosphocreatine transfers phosphate rapidly to ADP. Its limited supply makes this especially important at the onset of intense work.",
+      "optionFeedback": {
+        "a": "Fat is an important aerobic fuel, but its rate of ATP supply is lower.",
+        "b": "Synthesis stores carbohydrate rather than rapidly releasing energy for contraction.",
+        "c": "Building proteins is not the immediate means of restoring ATP during a sprint."
+      },
+      "sourceRef": "[CANVAS-W07-P462] Physiology Part 2",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-02",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Changing energy demand",
+      "learningOutcome": "Apply changing energy demand to a practical scenario.",
+      "stem": "A learner says aerobic metabolism switches on only after the first two minutes of a run. Which observation best revises that claim?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Oxygen use rises from the start while faster pathways cover part of the initial demand"
+        },
+        {
+          "id": "b",
+          "text": "Breathing increases only when glycogen is gone"
+        },
+        {
+          "id": "c",
+          "text": "All three pathways produce ATP at identical rates"
+        },
+        {
+          "id": "d",
+          "text": "Phosphocreatine is unnecessary in any event lasting over two minutes"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The pathways operate together. The rate of aerobic ATP production increases as oxygen uptake responds to the new workload.",
+      "optionFeedback": {
+        "b": "Ventilation can rise well before glycogen is depleted.",
+        "c": "The relative rates change with exercise intensity and duration.",
+        "d": "The early changes in demand still recruit rapid pathways."
+      },
+      "sourceRef": "[CANVAS-W07-P463] Physiology Part 2",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-03",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Lactate turnover",
+      "learningOutcome": "Apply lactate turnover to a practical scenario.",
+      "stem": "Two runners have the same blood lactate concentration at one point during a run. What can be inferred from that single reading?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They must have identical endurance capacity"
+        },
+        {
+          "id": "b",
+          "text": "Their measured concentrations match, while individual rates of production and removal may differ"
+        },
+        {
+          "id": "c",
+          "text": "Both are producing lactate at the same rate"
+        },
+        {
+          "id": "d",
+          "text": "Neither is removing lactate"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A blood value reflects the balance between lactate entering and leaving the measured compartment.",
+      "optionFeedback": {
+        "a": "One concentration does not establish a performance capacity.",
+        "c": "Production cannot be inferred separately from removal using one concentration.",
+        "d": "Removal can occur while blood concentration is stable or rising."
+      },
+      "sourceRef": "[CANVAS-W07-P462] Physiology Part 2",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-04",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Lactate as fuel",
+      "learningOutcome": "Apply lactate as fuel to a practical scenario.",
+      "stem": "During an easier interval after a hard effort, what can happen to lactate released from working muscle?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It must all be excreted before exercise resumes"
+        },
+        {
+          "id": "b",
+          "text": "It becomes a permanent waste product at any intensity"
+        },
+        {
+          "id": "c",
+          "text": "It can be transported and oxidised as a fuel"
+        },
+        {
+          "id": "d",
+          "text": "It remains trapped in the original muscle for days"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Lactate is an energy substrate that other muscle fibres and tissues can use.",
+      "optionFeedback": {
+        "a": "The body can reuse lactate without first excreting it.",
+        "b": "Its carbon can contribute to ongoing metabolism.",
+        "d": "Lactate can move between tissues during exercise and recovery."
+      },
+      "sourceRef": "[CANVAS-W07-P462] Physiology Part 2",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-05",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Fatigue",
+      "learningOutcome": "Apply fatigue to a practical scenario.",
+      "stem": "Late in a task, a muscle produces less force even when its motor nerve receives the same external stimulation. Which interpretation best fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Motivation alone explains the decline"
+        },
+        {
+          "id": "b",
+          "text": "Central drive has necessarily increased"
+        },
+        {
+          "id": "c",
+          "text": "It proves lactate caused the entire decline"
+        },
+        {
+          "id": "d",
+          "text": "There is evidence of a peripheral contribution to fatigue"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A decline in the stimulated response is consistent with changes at or beyond the site of stimulation.",
+      "optionFeedback": {
+        "a": "Stimulation tests force production without requiring the same voluntary effort.",
+        "b": "This comparison does not measure the person's voluntary neural drive.",
+        "c": "A reduction in force does not isolate one metabolite as the cause."
+      },
+      "sourceRef": "[CANVAS-W07-P465] Physiology Part 2",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-06",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Fatigue",
+      "learningOutcome": "Apply fatigue to a practical scenario.",
+      "stem": "Which observation would most directly suggest reduced voluntary activation during a sustained effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An external stimulus produces extra force during the attempted maximal contraction"
+        },
+        {
+          "id": "b",
+          "text": "An athlete reports heavy legs the following morning"
+        },
+        {
+          "id": "c",
+          "text": "The athlete's heart rate rises"
+        },
+        {
+          "id": "d",
+          "text": "The athlete has eaten a high-carbohydrate meal"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Extra evoked force indicates that voluntary drive did not activate all available force-producing capacity at that moment.",
+      "optionFeedback": {
+        "b": "Perceived heaviness alone does not localise fatigue.",
+        "c": "Heart rate is a cardiovascular response and does not isolate voluntary activation.",
+        "d": "Meal composition does not directly measure force recruitment."
+      },
+      "sourceRef": "[CANVAS-W07-P465] Physiology Part 2",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-07",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Monitoring intensity",
+      "learningOutcome": "Apply monitoring intensity to a practical scenario.",
+      "stem": "A coach wants to compare how hard a lifter found sets of five. Which record most directly captures the lifter’s perceived effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The duration of the trip to the gym"
+        },
+        {
+          "id": "b",
+          "text": "A rating of perceived exertion obtained consistently after each set"
+        },
+        {
+          "id": "c",
+          "text": "The average heart rate over the entire afternoon"
+        },
+        {
+          "id": "d",
+          "text": "The colour of the resistance plates"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Effort ratings reflect the participant's response. Consistent instructions and timing make comparisons more interpretable.",
+      "optionFeedback": {
+        "a": "Travel time does not measure the set's perceived effort.",
+        "c": "A long average mixes work, rest and unrelated activities.",
+        "d": "Plate colour does not indicate the effort experienced by a particular lifter."
+      },
+      "sourceRef": "[CANVAS-W07-P464] Physiology Part 2",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w07-applied-08",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Substrate availability",
+      "learningOutcome": "Apply substrate availability to a practical scenario.",
+      "stem": "A rider opens a long event far faster than planned, then struggles to maintain the target pace. Which response best uses course physiology?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume the ATP systems worked one at a time"
+        },
+        {
+          "id": "b",
+          "text": "Exclude pacing because the event is predominantly aerobic"
+        },
+        {
+          "id": "c",
+          "text": "Review the opening pace and carbohydrate demands alongside other causes of fatigue"
+        },
+        {
+          "id": "d",
+          "text": "Assume a single blood lactate value explains the entire event"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Higher early demand can accelerate carbohydrate use. Performance reflects interacting physiological and pacing factors.",
+      "optionFeedback": {
+        "a": "Metabolic pathways overlap throughout exercise.",
+        "b": "Pacing still affects fuel use and sustainable intensity.",
+        "d": "One value cannot establish the cause of prolonged fatigue."
+      },
+      "sourceRef": "[CANVAS-W07-P462] Physiology Part 2",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
     }
   ]
 }

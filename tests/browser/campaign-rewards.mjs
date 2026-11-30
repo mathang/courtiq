@@ -31,7 +31,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(({ save, attempt }) => {
-      localStorage.setItem(save.key, save.value);
+      if (localStorage.getItem(save.key) === null) localStorage.setItem(save.key, save.value);
       let seed = 991 + attempt * 113;
       Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
     }, { save, attempt });
@@ -41,6 +41,28 @@ try {
     const step = ms => page.evaluate(n => window.advanceTime(n), ms);
     const state = () => page.evaluate(() => JSON.parse(window.render_game_to_text()));
     await step(0);
+    if (attempt === 0) {
+      await page.locator('#btn-open-campaign').click();
+      await page.locator('#btn-campaign-locker').click();
+      const gear = page.locator('#campaign-locker-items [data-item-id]');
+      assert.equal(await gear.count(), 36);
+      assert.equal(await page.locator('[data-dunk-week]').count(), 12);
+      const item = await page.locator('[data-item-id][aria-pressed="false"]').first().getAttribute('data-item-id');
+      await page.locator('[data-item-id="' + item + '"]').click();
+      await page.locator('[data-dunk-week="6"]').click();
+      await page.locator('#btn-close-campaign').click();
+      // Keep the user's selected save through reload; the init script seeds an empty browser only.
+      await page.reload();
+      await page.locator('#btn-open-campaign').click();
+      await page.locator('#btn-campaign-locker').click();
+      assert.equal(await page.locator('[data-item-id="' + item + '"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('[data-dunk-week="6"]').getAttribute('aria-pressed'), 'true');
+      await page.locator('[data-dunk-week="12"]').click();
+      await page.screenshot({path: out + '/earned-locker.png'});
+      await page.locator('#btn-close-campaign').click();
+      await page.waitForFunction(() => JSON.parse(window.render_game_to_text()).playerModels.every(m => m === 'ready'));
+      await step(0);
+    }
     await page.locator('#btn-start-solo').click();
     await step(30);
     const first = await state();

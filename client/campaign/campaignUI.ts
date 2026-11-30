@@ -42,6 +42,9 @@ export class CampaignUI {
       (result.won?'Replay complete. Your progress is saved.':'Review your answers, then challenge '+boss.name+' again.');
   }
   refresh(){
+    const focus=document.activeElement as HTMLElement | null;
+    const focusAttr=['data-week','data-item-id','data-dunk-week'].find(a=>focus?.hasAttribute(a));
+    const focusValue=focusAttr ? focus?.getAttribute(focusAttr) : undefined;
     const p=this.options.getProgress(), wins=p.items.length, nextWeek=Math.min(12,1+Math.floor(wins/3));
     el('campaign-entry-status').textContent=wins===36?'Season complete':'Week '+nextWeek+' · '+wins+'/36 wins';
     el('campaign-total').textContent=wins+' of 36';const bar=el<HTMLProgressElement>('campaign-progress');bar.max=36;bar.value=wins;
@@ -68,21 +71,31 @@ export class CampaignUI {
       const hint=document.createElement('small');hint.textContent=boss.style+' · '+boss.difficulty;
       info.append(name,hint);li.append(info);
       const b=makeButton(!ready?'Locked':n<wins?'Replay':'Challenge',()=>{el<HTMLDialogElement>('campaign-dialog').close();this.options.onPlay(boss.week,boss.index);});
-      b.className='campaign-action';b.disabled=!ready;b.dataset.bossIndex=String(boss.index);li.append(b);opponents.append(li);
+      b.className='campaign-action';b.disabled=!ready;b.setAttribute('aria-label',(n<wins?'Replay against ':ready?'Challenge ':'Locked opponent ')+boss.name);b.dataset.bossIndex=String(boss.index);li.append(b);opponents.append(li);
     }
     const dunk=CAMPAIGN_DUNKS[this.week-1];el('campaign-dunk-name').textContent=dunk.name;
     el('campaign-dunk-label').textContent=wins>=this.week*3?'Unlocked signature':'Win this week to unlock';
     const list=el('campaign-locker-items');list.replaceChildren();
     el('campaign-locker-summary').textContent=wins ? wins+' gear items earned':'Beat your first opponent to earn gear.';
-    for(const id of p.items) {
+    for(const category of ['shoes','jersey','hair'] as const) {
+      const items=p.items.map(id=>COSMETICS.find(item=>item.id===id)!).filter(item=>item.slot===category);
+      if(!items.length)continue;
+      const section=document.createElement('section');section.className='campaign-gear-group';
+      const title=document.createElement('h4');title.textContent={shoes:'Shoes',jersey:'Jerseys',hair:'Hair'}[category];section.append(title);
+      const buttons=document.createElement('div');buttons.className='campaign-gear-list';section.append(buttons);list.append(section);
+      for(const id of items.map(item=>item.id)) {
       const g=COSMETICS.find(c=>c.id===id)!;
       const b=makeButton(g.name,()=>this.options.onEquip(id));b.dataset.itemId=id;
       b.className='campaign-gear';const swatch=document.createElement('span');swatch.className='campaign-swatch';swatch.style.backgroundColor=g.colour;b.prepend(swatch);
-      b.setAttribute('aria-pressed',String(p.equipped[g.slot]===id));list.append(b);
+      b.setAttribute('aria-pressed',String(p.equipped[g.slot]===id));buttons.append(b);
+      }
     }
+    const signatureGroup=document.createElement('section');signatureGroup.className='campaign-gear-group';
+    if(wins>=3) {const title=document.createElement('h4');title.textContent='Signature dunks';signatureGroup.append(title);list.append(signatureGroup);}
     for(const d of CAMPAIGN_DUNKS.slice(0,Math.floor(wins/3))){
       const b=makeButton(d.name,()=>this.options.onEquipDunk(d.week));b.dataset.dunkWeek=String(d.week);
-      b.className='campaign-gear';b.setAttribute('aria-pressed',String(p.equippedDunkWeek===d.week));list.append(b);
+      b.className='campaign-gear';b.setAttribute('aria-pressed',String(p.equippedDunkWeek===d.week));signatureGroup.append(b);
     }
+    if(focusAttr && focusValue) el('campaign-dialog').querySelector<HTMLElement>('['+focusAttr+'="'+CSS.escape(focusValue)+'"]')?.focus({preventScroll:true});
   }
 }

@@ -189,12 +189,12 @@ Campaign progress and wardrobe choices are stored in the current browser. The re
 | 4 | Biomechanics | 20 |
 | 5 | Measurement Quality (Validity, Reliability & Error) | 40 |
 | 6 | Cardiorespiratory physiology | 20 |
-| 7 | Physiology Part 2 | 1 |
-| 8 | Practice + Reflection = Mastery | 1 |
+| 7 | Physiology Part 2 | 9 |
+| 8 | Practice + Reflection = Mastery | 9 |
 | 9 | Performance Analysis & Applied Testing | 45 |
-| 10 | Training Principles | 1 |
-| 11 | Sport & Exercise Psychology | 1 |
-| 12 | Careers & Thinking Ahead | 1 |
+| 10 | Training Principles | 9 |
+| 11 | Sport & Exercise Psychology | 9 |
+| 12 | Careers & Thinking Ahead | 9 |
 
 The ten new weekly banks contain original AI-authored formative questions checked against the published SPX101 teaching materials. Each item includes a course reference and feedback for each distractor.
 

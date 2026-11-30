@@ -45,6 +45,318 @@
       "readingMs": 3500,
       "answerWindowMs": 16000,
       "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-01",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Grip protocol",
+      "learningOutcome": "Apply grip protocol to a practical scenario.",
+      "stem": "A student changes the dynamometer handle setting between a participant’s grip sessions. What belongs in the interpretation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The change in setting may have influenced the score"
+        },
+        {
+          "id": "b",
+          "text": "The later value is automatically the true value"
+        },
+        {
+          "id": "c",
+          "text": "A different handle setting only affects people who are left-handed"
+        },
+        {
+          "id": "d",
+          "text": "Handle setting matters only if the device is new"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Handle position affects the task. Use a consistent setting or document the difference when interpreting repeat measurements.",
+      "optionFeedback": {
+        "b": "Changing a test condition does not make the later result definitive.",
+        "c": "Grip position can affect force production in either hand.",
+        "d": "It remains part of the protocol throughout testing."
+      },
+      "sourceRef": "[CANVAS-W08-P468] Practice + Reflection = Mastery",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-02",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Walking speed",
+      "learningOutcome": "Apply walking speed to a practical scenario.",
+      "stem": "A student gives a rolling start on Monday and asks the same walker to start from still on Friday. Why is comparison difficult?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only footwear can change a walking-speed score"
+        },
+        {
+          "id": "b",
+          "text": "The static start includes acceleration in the timed task"
+        },
+        {
+          "id": "c",
+          "text": "Both scores measure exactly the same movement because the distance is fixed"
+        },
+        {
+          "id": "d",
+          "text": "A rolling start always makes a timed walkway longer"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Starting from rest and entering at walking speed place different demands within the measured section.",
+      "optionFeedback": {
+        "a": "Instructions, timing and procedure can also alter a result.",
+        "c": "Timing the same distance can still capture different portions of gait.",
+        "d": "Starting procedure and measured distance are separate features."
+      },
+      "sourceRef": "[CANVAS-W08-P466] Practice + Reflection = Mastery",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-03",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Walking speed",
+      "learningOutcome": "Apply walking speed to a practical scenario.",
+      "stem": "A participant covers the timed four metres in 3.2 seconds. Which calculation gives mean speed for that section?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 multiplied by 3.2, giving 12.8 metres per second"
+        },
+        {
+          "id": "b",
+          "text": "4 minus 3.2, giving 0.8 metres per second"
+        },
+        {
+          "id": "c",
+          "text": "4 divided by 3.2, giving 1.25 metres per second"
+        },
+        {
+          "id": "d",
+          "text": "3.2 divided by 4, giving 0.8 metres per second"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Mean walking speed is the timed distance divided by elapsed time.",
+      "optionFeedback": {
+        "a": "Speed is distance divided by time.",
+        "b": "Subtracting time from distance does not give speed.",
+        "d": "Time divided by distance gives pace in seconds per metre."
+      },
+      "sourceRef": "[CANVAS-W08-P467] Practice + Reflection = Mastery",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-04",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Grip testing",
+      "learningOutcome": "Apply grip testing to a practical scenario.",
+      "stem": "A partner changes from a neutral cue to loud encouragement halfway through repeated grip testing. What should the student do next time?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Encourage only on the final trial to obtain the highest number"
+        },
+        {
+          "id": "b",
+          "text": "Hide all performance instructions from the participant"
+        },
+        {
+          "id": "c",
+          "text": "Assume encouragement can affect only the timing device"
+        },
+        {
+          "id": "d",
+          "text": "Use the same agreed cue and encouragement on every trial"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Consistent instructions help repeat performances reflect the same test procedure.",
+      "optionFeedback": {
+        "a": "Selective encouragement changes conditions across attempts.",
+        "b": "Participants still need consistent instructions to perform the task.",
+        "c": "Verbal cues can affect voluntary effort."
+      },
+      "sourceRef": "[CANVAS-W08-P468] Practice + Reflection = Mastery",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-05",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Submaximal testing",
+      "learningOutcome": "Apply submaximal testing to a practical scenario.",
+      "stem": "Two participants complete the same stage of a submaximal aerobic test. One takes medication that blunts heart-rate response. What interpretation fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An estimate based on the usual heart-rate response may be less applicable to that person"
+        },
+        {
+          "id": "b",
+          "text": "The lower heart rate proves the person has better aerobic fitness"
+        },
+        {
+          "id": "c",
+          "text": "The estimate directly measures maximal oxygen uptake in both people"
+        },
+        {
+          "id": "d",
+          "text": "Repeat the stage until both heart rates match"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Prediction relies on assumptions about heart rate and workload. Factors affecting that relationship can affect the estimate.",
+      "optionFeedback": {
+        "b": "Medication can change heart rate independently of fitness.",
+        "c": "A submaximal heart-rate protocol estimates rather than directly measures maximal uptake.",
+        "d": "Matching heart rates does not remove an altered physiological response."
+      },
+      "sourceRef": "[CANVAS-W08-P466] Practice + Reflection = Mastery",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-06",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Reflection",
+      "learningOutcome": "Apply reflection to a practical scenario.",
+      "stem": "A student writes, ‘My instructions were poor’. Which addition best makes that reflection actionable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Describe only how confident the student felt"
+        },
+        {
+          "id": "b",
+          "text": "Identify the missing cue, show the moment on video and rehearse a revised instruction"
+        },
+        {
+          "id": "c",
+          "text": "Say the next test will definitely be perfect"
+        },
+        {
+          "id": "d",
+          "text": "Copy the final score without further detail"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "An observed example plus a specific adjustment connects feedback to the next attempt.",
+      "optionFeedback": {
+        "a": "Confidence does not replace evidence of the performance.",
+        "c": "A prediction does not identify a concrete change.",
+        "d": "The score alone does not show which instruction was missing."
+      },
+      "sourceRef": "[CANVAS-W08-P469] Practice + Reflection = Mastery",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-07",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Grip protocol",
+      "learningOutcome": "Apply grip protocol to a practical scenario.",
+      "stem": "A partner records the highest grip trial, while another tester reports the mean of three. What should a comparison document?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the device colour"
+        },
+        {
+          "id": "b",
+          "text": "That both final numbers mean exactly the same thing"
+        },
+        {
+          "id": "c",
+          "text": "The scoring rule as well as the trial values"
+        },
+        {
+          "id": "d",
+          "text": "Only the participant's preferred hand"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Recording the method of summarising trials helps others reproduce and interpret the reported score.",
+      "optionFeedback": {
+        "a": "Device colour does not identify how the score was derived.",
+        "b": "A maximum and an average summarise different aspects of repeated trials.",
+        "d": "Hand information does not resolve a difference in scoring rules."
+      },
+      "sourceRef": "[CANVAS-W08-P468] Practice + Reflection = Mastery",
+      "difficulty": "beginner",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    },
+    {
+      "id": "spx101-w08-applied-08",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Practical feedback",
+      "learningOutcome": "Apply practical feedback to a practical scenario.",
+      "stem": "After a peer identifies an error in timing a walk, how can the student check whether their correction worked?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose a different test that has no timing requirement"
+        },
+        {
+          "id": "b",
+          "text": "Change the timing rule on every attempt"
+        },
+        {
+          "id": "c",
+          "text": "Wait for a faster participant and compare their score"
+        },
+        {
+          "id": "d",
+          "text": "Repeat the procedure with the revised timing rule and have the peer observe it"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Repeated practice under consistent conditions lets the student assess a targeted change in performance.",
+      "optionFeedback": {
+        "a": "That does not demonstrate improvement in the original skill.",
+        "b": "Repeated changes make the effect difficult to judge.",
+        "c": "A participant difference does not isolate the tester's technique."
+      },
+      "sourceRef": "[CANVAS-W08-P467] Practice + Reflection = Mastery",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
     }
   ]
 }
