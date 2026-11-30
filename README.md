@@ -3,7 +3,7 @@
 - **Live Production App (Netlify)**: [https://courtiq-spx101.netlify.app](https://courtiq-spx101.netlify.app)
 - **GitHub Repository**: [https://github.com/mathang/courtiq](https://github.com/mathang/courtiq)
 
-**CourtIQ** is an original browser-based 3D half-court basketball learning game built for **SPX101 (Introduction to Sports and Exercise Science)**. Every shot attempt triggers a slow-motion multiple-choice question duel:
+**CourtIQ** is an original browser-based 3D half-court basketball learning game built for **SPX101 (Introduction to Sport and Exercise Science)** and **SPX100 (Physical Activity and Health)**. Every shot attempt triggers a slow-motion multiple-choice question duel:
 
 1. **Positioning creates the opportunity**: Create space inside or outside the 3-point arc on offense, or stay within contesting range ($\le 2.6\text{ m}$, forward-facing cone) on defense.
 2. **Knowledge determines the advantage**: As the ball rises in slow motion, both players receive the same curriculum question.
@@ -173,30 +173,32 @@ npm run server
 
 ---
 
-## SPX101 campaign
+## Course campaigns
 
-Play three short, equal-possession matches per week. The question bank follows the selected week, and the game remembers which questions it has already shown in that bank. Each first victory awards an item for the locker. The last opponent of each week also unlocks a signature dunk. Practice matches offer direct access to every week.
+Choose SPX101 for the Campus Arena or SPX100 for the Alex Headland Blacktop. Each campaign has 12 teaching weeks with three short matches per week. Challenge mode shows illustrated portraits of your selected athlete and the rival before tip-off. Practice gives direct access to every week.
 
-Campaign progress and wardrobe choices are stored in the current browser. The results screen continues to show correct answers, individual feedback and the option to practise missed questions.
+The same question rotation follows a weekly bank through challenge and practice in the current browser. The two campaigns save their wins and gear separately. Signature dunks are shared. A newly unlocked signature is used on the next dunk attempt. It then joins the ordinary dunks and earlier signatures in the random rotation. The Meteor can still be used from inside the arc outside normal dunk range.
 
-## Bundled SPX101 Question Packs
+Ross Clark is the last opponent in each course. He uses the five highest signature dunks and makes every unblocked three-pointer. A victory displays the course's completion code and an email link for the student to share their result.
 
-| Week | Teaching content | Practice questions |
-| ---: | --- | ---: |
-| 1 | Professional practice and evidence | 20 |
-| 2 | Pre-exercise screening | 20 |
-| 3 | Coaching science | 20 |
-| 4 | Biomechanics | 20 |
-| 5 | Measurement Quality (Validity, Reliability & Error) | 40 |
-| 6 | Cardiorespiratory physiology | 20 |
-| 7 | Physiology Part 2 | 9 |
-| 8 | Practice + Reflection = Mastery | 9 |
-| 9 | Performance Analysis & Applied Testing | 45 |
-| 10 | Training Principles | 9 |
-| 11 | Sport & Exercise Psychology | 9 |
-| 12 | Careers & Thinking Ahead | 9 |
+## Weekly question banks
 
-The ten new weekly banks contain original AI-authored formative questions checked against the published SPX101 teaching materials. Each item includes a course reference and feedback for each distractor.
+| Week | SPX101 questions | SPX100 topic | SPX100 questions |
+| ---: | ---: | --- | ---: |
+| 1 | 20 | Movement, health and professional roles | 20 |
+| 2 | 52 | Measuring physical activity and sedentary behaviour | 24 |
+| 3 | 20 | Movement guidelines and exercise dose | 20 |
+| 4 | 20 | Initial consultation, consent and screening | 20 |
+| 5 | 40 | Physical activity and disease prevention | 20 |
+| 6 | 20 | Sedentary behaviour and whole-day movement | 20 |
+| 7 | 20 | Behaviour change and communication | 20 |
+| 8 | 20 | Social determinants of health and participation | 20 |
+| 9 | 45 | Movement equity and systems | 20 |
+| 10 | 20 | Behaviour change models in practice | 20 |
+| 11 | 20 | Physical activity across the lifespan | 20 |
+| 12 | 20 | Integrated physical activity programming | 20 |
+
+The bundled formative questions draw on the published SPX101 learning material and the SPX100 canonical chatbot knowledge base dated 21 October 2026. Practice feedback includes the correct answer, explanation and a teaching reference.
 
 ---
 

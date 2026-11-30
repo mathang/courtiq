@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Contemplation involves considering a change while still weighing it up.",
+        "b": "Check which response addresses the situation described. Contemplation involves considering a change while still weighing it up.",
+        "c": "Check which response addresses the situation described. Contemplation involves considering a change while still weighing it up."
+      }
     },
     {
       "id": "spx100-w07-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Preparation includes concrete steps and an intention to act soon.",
+        "b": "Check which response addresses the situation described. Preparation includes concrete steps and an intention to act soon.",
+        "d": "Check which response addresses the situation described. Preparation includes concrete steps and an intention to act soon."
+      }
     },
     {
       "id": "spx100-w07-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Maintenance addresses persistence and how to respond when a familiar pattern is threatened.",
+        "c": "That conclusion is too broad for the evidence given. Maintenance addresses persistence and how to respond when a familiar pattern is threatened.",
+        "d": "That would leave part of the question unanswered. Maintenance addresses persistence and how to respond when a familiar pattern is threatened."
+      }
     },
     {
       "id": "spx100-w07-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Self-efficacy is belief in one's ability to perform a specific action under particular conditions.",
+        "c": "The information in the case supports a limited decision. Self-efficacy is belief in one's ability to perform a specific action under particular conditions.",
+        "d": "Check which response addresses the situation described. Self-efficacy is belief in one's ability to perform a specific action under particular conditions."
+      }
     },
     {
       "id": "spx100-w07-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. The obstacle is being able to perform the movements, which is a capability issue.",
+        "c": "That would leave part of the question unanswered. The obstacle is being able to perform the movements, which is a capability issue.",
+        "d": "Check which response addresses the situation described. The obstacle is being able to perform the movements, which is a capability issue."
+      }
     },
     {
       "id": "spx100-w07-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The environment prevents access to a suitable place for the behaviour.",
+        "b": "Check which response addresses the situation described. The environment prevents access to a suitable place for the behaviour.",
+        "c": "Check which response addresses the situation described. The environment prevents access to a suitable place for the behaviour."
+      }
     },
     {
       "id": "spx100-w07-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. The example identifies a belief and anticipated feeling that influence willingness to act.",
+        "b": "That would leave part of the question unanswered. The example identifies a belief and anticipated feeling that influence willingness to act.",
+        "d": "That would leave part of the question unanswered. The example identifies a belief and anticipated feeling that influence willingness to act."
+      }
     },
     {
       "id": "spx100-w07-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Ambivalence is common. A reflection respects both sides and invites the participant's own reasons or choices.",
+        "c": "Check which response addresses the situation described. Ambivalence is common. A reflection respects both sides and invites the participant's own reasons or choices.",
+        "d": "Check which response addresses the situation described. Ambivalence is common. A reflection respects both sides and invites the participant's own reasons or choices."
+      }
     },
     {
       "id": "spx100-w07-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Open questions invite the person to explain their own situation and priorities.",
+        "c": "That conclusion is too broad for the evidence given. Open questions invite the person to explain their own situation and priorities.",
+        "d": "Check which response addresses the situation described. Open questions invite the person to explain their own situation and priorities."
+      }
     },
     {
       "id": "spx100-w07-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. A reflection restates or deepens the meaning of the person's account.",
+        "c": "Check which response addresses the situation described. A reflection restates or deepens the meaning of the person's account.",
+        "d": "Check which response addresses the situation described. A reflection restates or deepens the meaning of the person's account."
+      }
     },
     {
       "id": "spx100-w07-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. An affirmation recognises a concrete effort or personal resource.",
+        "b": "Check which response addresses the situation described. An affirmation recognises a concrete effort or personal resource.",
+        "c": "The information in the case supports a limited decision. An affirmation recognises a concrete effort or personal resource."
+      }
     },
     {
       "id": "spx100-w07-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Change talk expresses the client's own reasons, desire, ability, need or commitment for change.",
+        "b": "Check which response addresses the situation described. Change talk expresses the client's own reasons, desire, ability, need or commitment for change.",
+        "d": "Check which response addresses the situation described. Change talk expresses the client's own reasons, desire, ability, need or commitment for change."
+      }
     },
     {
       "id": "spx100-w07-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The righting reflex is the urge to fix a problem by persuasion, even when listening would help engagement.",
+        "b": "Check which response addresses the situation described. The righting reflex is the urge to fix a problem by persuasion, even when listening would help engagement.",
+        "d": "That conclusion is too broad for the evidence given. The righting reflex is the urge to fix a problem by persuasion, even when listening would help engagement."
+      }
     },
     {
       "id": "spx100-w07-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Teach-back asks for an explanation in the person's words and gives the practitioner a chance to clarify.",
+        "c": "Check which response addresses the situation described. Teach-back asks for an explanation in the person's words and gives the practitioner a chance to clarify.",
+        "d": "Check which response addresses the situation described. Teach-back asks for an explanation in the person's words and gives the practitioner a chance to clarify."
+      }
     },
     {
       "id": "spx100-w07-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Cultural humility is ongoing self-reflection and respectful learning from the people involved.",
+        "c": "That conclusion is too broad for the evidence given. Cultural humility is ongoing self-reflection and respectful learning from the people involved.",
+        "d": "Check which response addresses the situation described. Cultural humility is ongoing self-reflection and respectful learning from the people involved."
+      }
     },
     {
       "id": "spx100-w07-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. An if-then plan connects an identifiable cue with a specific behaviour.",
+        "b": "Check which response addresses the situation described. An if-then plan connects an identifiable cue with a specific behaviour.",
+        "c": "Check which response addresses the situation described. An if-then plan connects an identifiable cue with a specific behaviour."
+      }
     },
     {
       "id": "spx100-w07-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Habit stacking uses a routine that already happens to prompt the target behaviour.",
+        "b": "The information in the case supports a limited decision. Habit stacking uses a routine that already happens to prompt the target behaviour.",
+        "c": "Check which response addresses the situation described. Habit stacking uses a routine that already happens to prompt the target behaviour."
+      }
     },
     {
       "id": "spx100-w07-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A visible cue in a relevant location can make the action easier to remember.",
+        "b": "That conclusion is too broad for the evidence given. A visible cue in a relevant location can make the action easier to remember.",
+        "d": "Check which response addresses the situation described. A visible cue in a relevant location can make the action easier to remember."
+      }
     },
     {
       "id": "spx100-w07-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. A coping plan pairs a foreseeable barrier with a workable alternative.",
+        "c": "Check which response addresses the situation described. A coping plan pairs a foreseeable barrier with a workable alternative.",
+        "d": "Check which response addresses the situation described. A coping plan pairs a foreseeable barrier with a workable alternative."
+      }
     },
     {
       "id": "spx100-w07-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Positive intentions may need supportive capability, opportunities and practical plans to become behaviour.",
+        "c": "Check which response addresses the situation described. Positive intentions may need supportive capability, opportunities and practical plans to become behaviour.",
+        "d": "The information in the case supports a limited decision. Positive intentions may need supportive capability, opportunities and practical plans to become behaviour."
+      }
     }
   ]
 }

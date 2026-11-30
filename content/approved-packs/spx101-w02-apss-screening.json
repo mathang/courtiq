@@ -819,7 +819,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The purpose of screening is to inform the decision about whether and how to test, so it comes first.",
+        "b": "Check which response addresses the situation described. The purpose of screening is to inform the decision about whether and how to test, so it comes first.",
+        "d": "That would leave part of the question unanswered. The purpose of screening is to inform the decision about whether and how to test, so it comes first."
+      }
     },
     {
       "id": "spx101-w02-practice-022",
@@ -853,7 +858,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. The screen is one structured source of information. New health changes and other relevant findings can affect the decision.",
+        "c": "Check which response addresses the situation described. The screen is one structured source of information. New health changes and other relevant findings can affect the decision.",
+        "d": "That conclusion is too broad for the evidence given. The screen is one structured source of information. New health changes and other relevant findings can affect the decision."
+      }
     },
     {
       "id": "spx101-w02-practice-023",
@@ -887,7 +897,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Missing information remains unknown. A defensible record explains how the gap was handled.",
+        "c": "The information in the case supports a limited decision. Missing information remains unknown. A defensible record explains how the gap was handled.",
+        "d": "Check which response addresses the situation described. Missing information remains unknown. A defensible record explains how the gap was handled."
+      }
     },
     {
       "id": "spx101-w02-practice-024",
@@ -921,7 +936,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The teaching activity can use a case. Personal screening information needs appropriate privacy.",
+        "b": "Check which response addresses the situation described. The teaching activity can use a case. Personal screening information needs appropriate privacy.",
+        "c": "Check which response addresses the situation described. The teaching activity can use a case. Personal screening information needs appropriate privacy."
+      }
     },
     {
       "id": "spx101-w02-practice-025",
@@ -955,7 +975,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Plain explanation supports informed choice, privacy and a meaningful screening conversation.",
+        "b": "Check which response addresses the situation described. Plain explanation supports informed choice, privacy and a meaningful screening conversation.",
+        "c": "Check which response addresses the situation described. Plain explanation supports informed choice, privacy and a meaningful screening conversation."
+      }
     },
     {
       "id": "spx101-w02-practice-026",
@@ -989,7 +1014,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. A screen flags the need for a next step. It does not diagnose the reason for the response.",
+        "b": "Check which response addresses the situation described. A screen flags the need for a next step. It does not diagnose the reason for the response.",
+        "d": "Check which response addresses the situation described. A screen flags the need for a next step. It does not diagnose the reason for the response."
+      }
     },
     {
       "id": "spx101-w02-practice-027",
@@ -1023,7 +1053,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Accurate reporting and clarification come before interpreting the applicable Stage 1 question.",
+        "c": "Check which response addresses the situation described. Accurate reporting and clarification come before interpreting the applicable Stage 1 question.",
+        "d": "That would leave part of the question unanswered. Accurate reporting and clarification come before interpreting the applicable Stage 1 question."
+      }
     },
     {
       "id": "spx101-w02-practice-028",
@@ -1057,7 +1092,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Stage 1 asks about reported symptoms, including the relevant chest discomfort at rest. The assessor does not diagnose it.",
+        "c": "Check which response addresses the situation described. Stage 1 asks about reported symptoms, including the relevant chest discomfort at rest. The assessor does not diagnose it.",
+        "d": "The information in the case supports a limited decision. Stage 1 asks about reported symptoms, including the relevant chest discomfort at rest. The assessor does not diagnose it."
+      }
     },
     {
       "id": "spx101-w02-practice-029",
@@ -1091,7 +1131,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. One applicable positive response among the first six items is sufficient to use the guidance pathway.",
+        "c": "That would leave part of the question unanswered. One applicable positive response among the first six items is sufficient to use the guidance pathway.",
+        "d": "Check which response addresses the situation described. One applicable positive response among the first six items is sufficient to use the guidance pathway."
+      }
     },
     {
       "id": "spx101-w02-practice-030",
@@ -1125,7 +1170,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The other-conditions item is designed to surface exercise-relevant concerns outside the earlier named examples.",
+        "b": "Check which response addresses the situation described. The other-conditions item is designed to surface exercise-relevant concerns outside the earlier named examples.",
+        "c": "Check which response addresses the situation described. The other-conditions item is designed to surface exercise-relevant concerns outside the earlier named examples."
+      }
     },
     {
       "id": "spx101-w02-practice-031",
@@ -1159,7 +1209,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. The same branch applies to any relevant yes among the first six medical items.",
+        "b": "Check which response addresses the situation described. The same branch applies to any relevant yes among the first six medical items.",
+        "d": "Check which response addresses the situation described. The same branch applies to any relevant yes among the first six medical items."
+      }
     },
     {
       "id": "spx101-w02-practice-032",
@@ -1193,7 +1248,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. The Stage 1 glucose-control question is framed for people with diabetes and does not establish diagnosis.",
+        "c": "Check which response addresses the situation described. The Stage 1 glucose-control question is framed for people with diabetes and does not establish diagnosis.",
+        "d": "That would leave part of the question unanswered. The Stage 1 glucose-control question is framed for people with diabetes and does not establish diagnosis."
+      }
     },
     {
       "id": "spx101-w02-practice-033",
@@ -1227,7 +1287,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The wording looks for an asthma attack requiring immediate medical attention within a specified interval. Clarify the facts without giving clearance.",
+        "c": "That conclusion is too broad for the evidence given. The wording looks for an asthma attack requiring immediate medical attention within a specified interval. Clarify the facts without giving clearance.",
+        "d": "Check which response addresses the situation described. The wording looks for an asthma attack requiring immediate medical attention within a specified interval. Clarify the facts without giving clearance."
+      }
     },
     {
       "id": "spx101-w02-practice-034",
@@ -1261,7 +1326,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "The information in the case supports a limited decision. Referral communicates relevant information with appropriate consent so the receiving professional understands the question.",
+        "c": "That would leave part of the question unanswered. Referral communicates relevant information with appropriate consent so the receiving professional understands the question.",
+        "d": "Check which response addresses the situation described. Referral communicates relevant information with appropriate consent so the receiving professional understands the question."
+      }
     },
     {
       "id": "spx101-w02-practice-035",
@@ -1295,7 +1365,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Question 7 follows the all-no pathway. Unanswered items cannot establish that branch.",
+        "b": "Check which response addresses the situation described. Question 7 follows the all-no pathway. Unanswered items cannot establish that branch.",
+        "c": "Check which response addresses the situation described. Question 7 follows the all-no pathway. Unanswered items cannot establish that branch."
+      }
     },
     {
       "id": "spx101-w02-practice-036",
@@ -1329,7 +1404,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Q7 depends on usual weekly duration by intensity, which should be clarified with concrete examples where useful.",
+        "b": "Check which response addresses the situation described. Q7 depends on usual weekly duration by intensity, which should be clarified with concrete examples where useful.",
+        "d": "Check which response addresses the situation described. Q7 depends on usual weekly duration by intensity, which should be clarified with concrete examples where useful."
+      }
     },
     {
       "id": "spx101-w02-practice-037",
@@ -1363,7 +1443,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Elapsed time sums all minutes once. The Q7 measure adds a second 30 minutes for the vigorous contribution.",
+        "b": "Check which response addresses the situation described. Elapsed time sums all minutes once. The Q7 measure adds a second 30 minutes for the vigorous contribution.",
+        "d": "Check which response addresses the situation described. Elapsed time sums all minutes once. The Q7 measure adds a second 30 minutes for the vigorous contribution."
+      }
     },
     {
       "id": "spx101-w02-practice-038",
@@ -1397,7 +1482,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Fifty light minutes plus twice fifty vigorous minutes equals 150, and the threshold includes 150.",
+        "c": "Check which response addresses the situation described. Fifty light minutes plus twice fifty vigorous minutes equals 150, and the threshold includes 150.",
+        "d": "Check which response addresses the situation described. Fifty light minutes plus twice fifty vigorous minutes equals 150, and the threshold includes 150."
+      }
     },
     {
       "id": "spx101-w02-practice-039",
@@ -1431,7 +1521,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Vigorous or high-intensity minutes are weighted twice. Light and moderate count once.",
+        "c": "Check which response addresses the situation described. Vigorous or high-intensity minutes are weighted twice. Light and moderate count once.",
+        "d": "Check which response addresses the situation described. Vigorous or high-intensity minutes are weighted twice. Light and moderate count once."
+      }
     },
     {
       "id": "spx101-w02-practice-040",
@@ -1465,7 +1560,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. The arithmetic requires durations in minutes within each category, with vigorous minutes doubled once.",
+        "b": "Check which response addresses the situation described. The arithmetic requires durations in minutes within each category, with vigorous minutes doubled once.",
+        "c": "Check which response addresses the situation described. The arithmetic requires durations in minutes within each category, with vigorous minutes doubled once."
+      }
     },
     {
       "id": "spx101-w02-practice-041",
@@ -1499,7 +1599,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The course's talk-test examples use ability to continue conversation as a cue for relative intensity.",
+        "b": "Check which response addresses the situation described. The course's talk-test examples use ability to continue conversation as a cue for relative intensity.",
+        "c": "The information in the case supports a limited decision. The course's talk-test examples use ability to continue conversation as a cue for relative intensity."
+      }
     },
     {
       "id": "spx101-w02-practice-042",
@@ -1533,7 +1638,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. An age-based formula provides an estimate, not a measurement of the person or an override of the screening pathway.",
+        "b": "The information in the case supports a limited decision. An age-based formula provides an estimate, not a measurement of the person or an override of the screening pathway.",
+        "d": "Check which response addresses the situation described. An age-based formula provides an estimate, not a measurement of the person or an override of the screening pathway."
+      }
     },
     {
       "id": "spx101-w02-practice-043",
@@ -1567,7 +1677,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. Stage 2 can refine decisions about prescription and suitability with professional judgement.",
+        "c": "Check which response addresses the situation described. Stage 2 can refine decisions about prescription and suitability with professional judgement.",
+        "d": "That conclusion is too broad for the evidence given. Stage 2 can refine decisions about prescription and suitability with professional judgement."
+      }
     },
     {
       "id": "spx101-w02-practice-044",
@@ -1601,7 +1716,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. The APSS family-history item has a relationship and age context. Clarify missing facts rather than assume.",
+        "c": "Check which response addresses the situation described. The APSS family-history item has a relationship and age context. Clarify missing facts rather than assume.",
+        "d": "Check which response addresses the situation described. The APSS family-history item has a relationship and age context. Clarify missing facts rather than assume."
+      }
     },
     {
       "id": "spx101-w02-practice-045",
@@ -1635,7 +1755,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. BMI uses mass and height. Waist circumference adds information about central size that BMI alone cannot provide.",
+        "c": "The information in the case supports a limited decision. BMI uses mass and height. Waist circumference adds information about central size that BMI alone cannot provide.",
+        "d": "Check which response addresses the situation described. BMI uses mass and height. Waist circumference adds information about central size that BMI alone cannot provide."
+      }
     },
     {
       "id": "spx101-w02-practice-046",
@@ -1669,7 +1794,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Document what is known and seek clarification. Neither a numerical value nor a negative screen can be inferred from the partial report.",
+        "b": "Check which response addresses the situation described. Document what is known and seek clarification. Neither a numerical value nor a negative screen can be inferred from the partial report.",
+        "c": "The information in the case supports a limited decision. Document what is known and seek clarification. Neither a numerical value nor a negative screen can be inferred from the partial report."
+      }
     },
     {
       "id": "spx101-w02-practice-047",
@@ -1703,7 +1833,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Medication status and the screening context help interpret findings. Changing a prescription is beyond the exercise student's scope.",
+        "b": "That would leave part of the question unanswered. Medication status and the screening context help interpret findings. Changing a prescription is beyond the exercise student's scope.",
+        "d": "That conclusion is too broad for the evidence given. Medication status and the screening context help interpret findings. Changing a prescription is beyond the exercise student's scope."
+      }
     },
     {
       "id": "spx101-w02-practice-048",
@@ -1737,7 +1872,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The Stage 2 history includes relevant day admissions. Clarify timing and context rather than infer no admission from no overnight stay.",
+        "c": "Check which response addresses the situation described. The Stage 2 history includes relevant day admissions. Clarify timing and context rather than infer no admission from no overnight stay.",
+        "d": "Check which response addresses the situation described. The Stage 2 history includes relevant day admissions. Clarify timing and context rather than infer no admission from no overnight stay."
+      }
     },
     {
       "id": "spx101-w02-practice-049",
@@ -1771,7 +1911,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. Stage 2 informs exercise prescription and the decision about additional guidance through professional judgement.",
+        "c": "That approach loses information needed for the decision. Stage 2 informs exercise prescription and the decision about additional guidance through professional judgement.",
+        "d": "Check which response addresses the situation described. Stage 2 informs exercise prescription and the decision about additional guidance through professional judgement."
+      }
     },
     {
       "id": "spx101-w02-practice-050",
@@ -1805,7 +1950,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That approach loses information needed for the decision. A screening decision is based on current relevant information. Changed circumstances can justify reassessment.",
+        "c": "Check which response addresses the situation described. A screening decision is based on current relevant information. Changed circumstances can justify reassessment.",
+        "d": "Check which response addresses the situation described. A screening decision is based on current relevant information. Changed circumstances can justify reassessment."
+      }
     },
     {
       "id": "spx101-w02-practice-051",
@@ -1839,7 +1989,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The teaching objective includes explaining the action and rationale in language the person can understand.",
+        "b": "Check which response addresses the situation described. The teaching objective includes explaining the action and rationale in language the person can understand.",
+        "c": "That approach loses information needed for the decision. The teaching objective includes explaining the action and rationale in language the person can understand."
+      }
     },
     {
       "id": "spx101-w02-practice-052",
@@ -1873,7 +2028,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A factual decision record supports continuity and respects the limits of screening.",
+        "b": "Check which response addresses the situation described. A factual decision record supports continuity and respects the limits of screening.",
+        "d": "The information in the case supports a limited decision. A factual decision record supports continuity and respects the limits of screening."
+      }
     }
   ]
 }

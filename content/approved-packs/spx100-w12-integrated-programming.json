@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Person-centred care connects assessment and planning to the individual's goals, values and circumstances.",
+        "c": "That conclusion is too broad for the evidence given. Person-centred care connects assessment and planning to the individual's goals, values and circumstances.",
+        "d": "Check which response addresses the situation described. Person-centred care connects assessment and planning to the individual's goals, values and circumstances."
+      }
     },
     {
       "id": "spx100-w12-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A bottleneck is the factor limiting progress now. Here the report points to opportunity and confidence.",
+        "b": "Check which response addresses the situation described. A bottleneck is the factor limiting progress now. Here the report points to opportunity and confidence.",
+        "c": "Check which response addresses the situation described. A bottleneck is the factor limiting progress now. Here the report points to opportunity and confidence."
+      }
     },
     {
       "id": "spx100-w12-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Shared choice combines evidence, professional judgement and what matters to the person.",
+        "b": "Check which response addresses the situation described. Shared choice combines evidence, professional judgement and what matters to the person.",
+        "d": "Check which response addresses the situation described. Shared choice combines evidence, professional judgement and what matters to the person."
+      }
     },
     {
       "id": "spx100-w12-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. Social prescribing links people to non-clinical community opportunities and support.",
+        "c": "That conclusion is too broad for the evidence given. Social prescribing links people to non-clinical community opportunities and support.",
+        "d": "Check which response addresses the situation described. Social prescribing links people to non-clinical community opportunities and support."
+      }
     },
     {
       "id": "spx100-w12-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Functional autonomy concerns practical independence and participation in meaningful life activities.",
+        "c": "That would leave part of the question unanswered. Functional autonomy concerns practical independence and participation in meaningful life activities.",
+        "d": "Check which response addresses the situation described. Functional autonomy concerns practical independence and participation in meaningful life activities."
+      }
     },
     {
       "id": "spx100-w12-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Screening and context guide a decision before the practitioner selects and reviews a feasible activity plan.",
+        "c": "That approach loses information needed for the decision. Screening and context guide a decision before the practitioner selects and reviews a feasible activity plan.",
+        "d": "Check which response addresses the situation described. Screening and context guide a decision before the practitioner selects and reviews a feasible activity plan."
+      }
     },
     {
       "id": "spx100-w12-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Risk assessment is ongoing, and new material information can alter the next action.",
+        "b": "That approach loses information needed for the decision. Risk assessment is ongoing, and new material information can alter the next action.",
+        "c": "Check which response addresses the situation described. Risk assessment is ongoing, and new material information can alter the next action."
+      }
     },
     {
       "id": "spx100-w12-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A practical plan targets the relevant barrier while retaining a purposeful activity dose.",
+        "b": "Check which response addresses the situation described. A practical plan targets the relevant barrier while retaining a purposeful activity dose.",
+        "d": "That conclusion is too broad for the evidence given. A practical plan targets the relevant barrier while retaining a purposeful activity dose."
+      }
     },
     {
       "id": "spx100-w12-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Progression is informed by response, preference and the ability to continue safely.",
+        "b": "Check which response addresses the situation described. Progression is informed by response, preference and the ability to continue safely.",
+        "d": "That conclusion is too broad for the evidence given. Progression is informed by response, preference and the ability to continue safely."
+      }
     },
     {
       "id": "spx100-w12-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Regression adjusts the task to current ability while retaining a clear intention.",
+        "c": "Check which response addresses the situation described. Regression adjusts the task to current ability while retaining a clear intention.",
+        "d": "That would leave part of the question unanswered. Regression adjusts the task to current ability while retaining a clear intention."
+      }
     },
     {
       "id": "spx100-w12-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. RPE reflects how demanding an activity feels. It can complement other measures.",
+        "c": "The information in the case supports a limited decision. RPE reflects how demanding an activity feels. It can complement other measures.",
+        "d": "Check which response addresses the situation described. RPE reflects how demanding an activity feels. It can complement other measures."
+      }
     },
     {
       "id": "spx100-w12-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Task selection can connect strength and function to the client's daily objective.",
+        "b": "That would leave part of the question unanswered. Task selection can connect strength and function to the client's daily objective.",
+        "c": "That would leave part of the question unanswered. Task selection can connect strength and function to the client's daily objective."
+      }
     },
     {
       "id": "spx100-w12-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Support can help a person carry out a comfortable, meaningful plan.",
+        "b": "That conclusion is too broad for the evidence given. Support can help a person carry out a comfortable, meaningful plan.",
+        "c": "Check which response addresses the situation described. Support can help a person carry out a comfortable, meaningful plan."
+      }
     },
     {
       "id": "spx100-w12-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Cultural humility recognises the limits of the practitioner's understanding and values the client's perspective.",
+        "b": "That would leave part of the question unanswered. Cultural humility recognises the limits of the practitioner's understanding and values the client's perspective.",
+        "d": "That conclusion is too broad for the evidence given. Cultural humility recognises the limits of the practitioner's understanding and values the client's perspective."
+      }
     },
     {
       "id": "spx100-w12-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Tracking behaviour and the relevant confidence outcome provides information about both parts of the goal.",
+        "c": "That would leave part of the question unanswered. Tracking behaviour and the relevant confidence outcome provides information about both parts of the goal.",
+        "d": "That would leave part of the question unanswered. Tracking behaviour and the relevant confidence outcome provides information about both parts of the goal."
+      }
     },
     {
       "id": "spx100-w12-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Duration and relative effort are separate aspects of dose. Response informs progression.",
+        "c": "That conclusion is too broad for the evidence given. Duration and relative effort are separate aspects of dose. Response informs progression.",
+        "d": "That conclusion is too broad for the evidence given. Duration and relative effort are separate aspects of dose. Response informs progression."
+      }
     },
     {
       "id": "spx100-w12-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Adding a session changes how often they walk and can raise weekly minutes.",
+        "c": "Check which response addresses the situation described. Adding a session changes how often they walk and can raise weekly minutes.",
+        "d": "Check which response addresses the situation described. Adding a session changes how often they walk and can raise weekly minutes."
+      }
     },
     {
       "id": "spx100-w12-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A backup plan responds to the trigger that is interrupting participation.",
+        "b": "Check which response addresses the situation described. A backup plan responds to the trigger that is interrupting participation.",
+        "c": "Check which response addresses the situation described. A backup plan responds to the trigger that is interrupting participation."
+      }
     },
     {
       "id": "spx100-w12-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Programmes can influence different outcomes on different timelines. Both are relevant to review.",
+        "b": "That conclusion is too broad for the evidence given. Programmes can influence different outcomes on different timelines. Both are relevant to review.",
+        "d": "The information in the case supports a limited decision. Programmes can influence different outcomes on different timelines. Both are relevant to review."
+      }
     },
     {
       "id": "spx100-w12-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The course integrates safe decisions, feasible behaviour support and evidence of progress into a continuing plan.",
+        "c": "Check which response addresses the situation described. The course integrates safe decisions, feasible behaviour support and evidence of progress into a continuing plan.",
+        "d": "That conclusion is too broad for the evidence given. The course integrates safe decisions, feasible behaviour support and evidence of progress into a continuing plan."
+      }
     }
   ]
 }

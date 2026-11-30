@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Guidelines provide a population anchor. A starting plan is individualised according to capacity, risk and access.",
+        "b": "Check which response addresses the situation described. Guidelines provide a population anchor. A starting plan is individualised according to capacity, risk and access.",
+        "c": "That would leave part of the question unanswered. Guidelines provide a population anchor. A starting plan is individualised according to capacity, risk and access."
+      }
     },
     {
       "id": "spx100-w03-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The talk test is a practical relative effort cue. Comfortable conversation is more compatible with moderate effort than a vigorous bout.",
+        "b": "Check which response addresses the situation described. The talk test is a practical relative effort cue. Comfortable conversation is more compatible with moderate effort than a vigorous bout.",
+        "d": "Check which response addresses the situation described. The talk test is a practical relative effort cue. Comfortable conversation is more compatible with moderate effort than a vigorous bout."
+      }
     },
     {
       "id": "spx100-w03-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Speech limitation can indicate high relative intensity but does not provide an exact MET measurement or weekly total.",
+        "c": "That conclusion is too broad for the evidence given. Speech limitation can indicate high relative intensity but does not provide an exact MET measurement or weekly total.",
+        "d": "Check which response addresses the situation described. Speech limitation can indicate high relative intensity but does not provide an exact MET measurement or weekly total."
+      }
     },
     {
       "id": "spx100-w03-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. The movement-guideline lens considers the way movement, sitting and sleep share a day.",
+        "c": "Check which response addresses the situation described. The movement-guideline lens considers the way movement, sitting and sleep share a day.",
+        "d": "That would leave part of the question unanswered. The movement-guideline lens considers the way movement, sitting and sleep share a day."
+      }
     },
     {
       "id": "spx100-w03-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Sedentary behaviour and exercise attainment describe different exposures. It is possible to have both a high exercise dose and lots of sitting.",
+        "c": "Check which response addresses the situation described. Sedentary behaviour and exercise attainment describe different exposures. It is possible to have both a high exercise dose and lots of sitting.",
+        "d": "Check which response addresses the situation described. Sedentary behaviour and exercise attainment describe different exposures. It is possible to have both a high exercise dose and lots of sitting."
+      }
     },
     {
       "id": "spx100-w03-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Frequency is the number of sessions per period. Changing it can also change total weekly volume.",
+        "b": "Check which response addresses the situation described. Frequency is the number of sessions per period. Changing it can also change total weekly volume.",
+        "c": "Check which response addresses the situation described. Frequency is the number of sessions per period. Changing it can also change total weekly volume."
+      }
     },
     {
       "id": "spx100-w03-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Type specifies the activity mode.",
+        "b": "Check which response addresses the situation described. Type specifies the activity mode.",
+        "d": "Check which response addresses the situation described. Type specifies the activity mode."
+      }
     },
     {
       "id": "spx100-w03-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Progression states how the programme changes as readiness or tolerance changes.",
+        "c": "Check which response addresses the situation described. Progression states how the programme changes as readiness or tolerance changes.",
+        "d": "Check which response addresses the situation described. Progression states how the programme changes as readiness or tolerance changes."
+      }
     },
     {
       "id": "spx100-w03-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Multiplying session duration by weekly frequency yields 60 versus 90 minutes.",
+        "c": "That conclusion is too broad for the evidence given. Multiplying session duration by weekly frequency yields 60 versus 90 minutes.",
+        "d": "That conclusion is too broad for the evidence given. Multiplying session duration by weekly frequency yields 60 versus 90 minutes."
+      }
     },
     {
       "id": "spx100-w03-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Whole-day planning recognises that prolonged screen use, movement and adequate sleep interact within a finite day.",
+        "c": "Check which response addresses the situation described. Whole-day planning recognises that prolonged screen use, movement and adequate sleep interact within a finite day.",
+        "d": "That would leave part of the question unanswered. Whole-day planning recognises that prolonged screen use, movement and adequate sleep interact within a finite day."
+      }
     },
     {
       "id": "spx100-w03-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Older-adult planning can consider strength and balance alongside aerobic movement and each person's functional aims.",
+        "b": "Check which response addresses the situation described. Older-adult planning can consider strength and balance alongside aerobic movement and each person's functional aims.",
+        "c": "Check which response addresses the situation described. Older-adult planning can consider strength and balance alongside aerobic movement and each person's functional aims."
+      }
     },
     {
       "id": "spx100-w03-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The barrier is in the physical environment, so an environment-level modification fits.",
+        "b": "Check which response addresses the situation described. The barrier is in the physical environment, so an environment-level modification fits.",
+        "d": "That approach loses information needed for the decision. The barrier is in the physical environment, so an environment-level modification fits."
+      }
     },
     {
       "id": "spx100-w03-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Session scheduling can remove a contextual constraint and make an otherwise suitable plan feasible.",
+        "b": "The information in the case supports a limited decision. Session scheduling can remove a contextual constraint and make an otherwise suitable plan feasible.",
+        "d": "Check which response addresses the situation described. Session scheduling can remove a contextual constraint and make an otherwise suitable plan feasible."
+      }
     },
     {
       "id": "spx100-w03-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That approach loses information needed for the decision. Screening, baseline activity and context help determine the appropriate starting load and referrals.",
+        "c": "Check which response addresses the situation described. Screening, baseline activity and context help determine the appropriate starting load and referrals.",
+        "d": "That conclusion is too broad for the evidence given. Screening, baseline activity and context help determine the appropriate starting load and referrals."
+      }
     },
     {
       "id": "spx100-w03-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Aerobic minutes are only part of guideline interpretation. Strength, balance and other elements may matter by population.",
+        "c": "That conclusion is too broad for the evidence given. Aerobic minutes are only part of guideline interpretation. Strength, balance and other elements may matter by population.",
+        "d": "Check which response addresses the situation described. Aerobic minutes are only part of guideline interpretation. Strength, balance and other elements may matter by population."
+      }
     },
     {
       "id": "spx100-w03-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Relative intensity expresses demand for a given person, so a pace alone is insufficient.",
+        "b": "Check which response addresses the situation described. Relative intensity expresses demand for a given person, so a pace alone is insufficient.",
+        "c": "That conclusion is too broad for the evidence given. Relative intensity expresses demand for a given person, so a pace alone is insufficient."
+      }
     },
     {
       "id": "spx100-w03-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Meaningful modes can support adherence while still contributing to appropriate intensity and volume.",
+        "b": "Check which response addresses the situation described. Meaningful modes can support adherence while still contributing to appropriate intensity and volume.",
+        "c": "Check which response addresses the situation described. Meaningful modes can support adherence while still contributing to appropriate intensity and volume."
+      }
     },
     {
       "id": "spx100-w03-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Gradual progression supports adaptation and risk management without promising an outcome for every person.",
+        "b": "Check which response addresses the situation described. Gradual progression supports adaptation and risk management without promising an outcome for every person.",
+        "d": "Check which response addresses the situation described. Gradual progression supports adaptation and risk management without promising an outcome for every person."
+      }
     },
     {
       "id": "spx100-w03-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Incremental activity is worthwhile. Total weekly minutes and sedentary exposure can both be considered.",
+        "c": "Check which response addresses the situation described. Incremental activity is worthwhile. Total weekly minutes and sedentary exposure can both be considered.",
+        "d": "That conclusion is too broad for the evidence given. Incremental activity is worthwhile. Total weekly minutes and sedentary exposure can both be considered."
+      }
     },
     {
       "id": "spx100-w03-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Youth guidance addresses several linked behaviours across the day, with attention to context.",
+        "c": "Check which response addresses the situation described. Youth guidance addresses several linked behaviours across the day, with attention to context.",
+        "d": "Check which response addresses the situation described. Youth guidance addresses several linked behaviours across the day, with attention to context."
+      }
     }
   ]
 }

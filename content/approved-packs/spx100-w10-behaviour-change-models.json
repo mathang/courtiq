@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Susceptibility concerns perceived likelihood of a condition applying to oneself.",
+        "b": "Check which response addresses the situation described. Susceptibility concerns perceived likelihood of a condition applying to oneself.",
+        "d": "Check which response addresses the situation described. Susceptibility concerns perceived likelihood of a condition applying to oneself."
+      }
     },
     {
       "id": "spx100-w10-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Severity is the perceived seriousness of consequences.",
+        "c": "Check which response addresses the situation described. Severity is the perceived seriousness of consequences.",
+        "d": "Check which response addresses the situation described. Severity is the perceived seriousness of consequences."
+      }
     },
     {
       "id": "spx100-w10-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "The information in the case supports a limited decision. A reminder, invitation or event can prompt an action without establishing maintenance.",
+        "c": "Check which response addresses the situation described. A reminder, invitation or event can prompt an action without establishing maintenance.",
+        "d": "Check which response addresses the situation described. A reminder, invitation or event can prompt an action without establishing maintenance."
+      }
     },
     {
       "id": "spx100-w10-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Barriers concern expected costs or obstacles to taking the recommended action.",
+        "b": "Check which response addresses the situation described. Barriers concern expected costs or obstacles to taking the recommended action.",
+        "c": "Check which response addresses the situation described. Barriers concern expected costs or obstacles to taking the recommended action."
+      }
     },
     {
       "id": "spx100-w10-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Mastery experiences are the person's own experiences of successfully performing the behaviour.",
+        "b": "Check which response addresses the situation described. Mastery experiences are the person's own experiences of successfully performing the behaviour.",
+        "c": "Check which response addresses the situation described. Mastery experiences are the person's own experiences of successfully performing the behaviour."
+      }
     },
     {
       "id": "spx100-w10-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Observing a similar person succeed can influence confidence before one's own attempt.",
+        "b": "Check which response addresses the situation described. Observing a similar person succeed can influence confidence before one's own attempt.",
+        "d": "Check which response addresses the situation described. Observing a similar person succeed can influence confidence before one's own attempt."
+      }
     },
     {
       "id": "spx100-w10-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Task-specific encouragement can contribute to efficacy alongside actual practice and other sources.",
+        "c": "Check which response addresses the situation described. Task-specific encouragement can contribute to efficacy alongside actual practice and other sources.",
+        "d": "That conclusion is too broad for the evidence given. Task-specific encouragement can contribute to efficacy alongside actual practice and other sources."
+      }
     },
     {
       "id": "spx100-w10-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. People may use bodily feelings and emotions to judge whether they can continue a behaviour.",
+        "c": "Check which response addresses the situation described. People may use bodily feelings and emotions to judge whether they can continue a behaviour.",
+        "d": "Check which response addresses the situation described. People may use bodily feelings and emotions to judge whether they can continue a behaviour."
+      }
     },
     {
       "id": "spx100-w10-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That approach loses information needed for the decision. In contemplation, discussing trade-offs can help someone decide their next step.",
+        "c": "Check which response addresses the situation described. In contemplation, discussing trade-offs can help someone decide their next step.",
+        "d": "Check which response addresses the situation described. In contemplation, discussing trade-offs can help someone decide their next step."
+      }
     },
     {
       "id": "spx100-w10-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Change is often non-linear. Reviewing circumstances supports re-engagement.",
+        "b": "Check which response addresses the situation described. Change is often non-linear. Reviewing circumstances supports re-engagement.",
+        "c": "That conclusion is too broad for the evidence given. Change is often non-linear. Reviewing circumstances supports re-engagement."
+      }
     },
     {
       "id": "spx100-w10-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A behavioural process changes the environment or what the person does.",
+        "b": "Check which response addresses the situation described. A behavioural process changes the environment or what the person does.",
+        "d": "That would leave part of the question unanswered. A behavioural process changes the environment or what the person does."
+      }
     },
     {
       "id": "spx100-w10-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Importance and confidence are different. The stated barrier suggests a need to build efficacy.",
+        "c": "Check which response addresses the situation described. Importance and confidence are different. The stated barrier suggests a need to build efficacy.",
+        "d": "Check which response addresses the situation described. Importance and confidence are different. The stated barrier suggests a need to build efficacy."
+      }
     },
     {
       "id": "spx100-w10-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Collaboration and permission preserve autonomy while supporting an informed decision.",
+        "c": "Check which response addresses the situation described. Collaboration and permission preserve autonomy while supporting an informed decision.",
+        "d": "Check which response addresses the situation described. Collaboration and permission preserve autonomy while supporting an informed decision."
+      }
     },
     {
       "id": "spx100-w10-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Partnership means working together, recognising both professional and lived expertise.",
+        "c": "That would leave part of the question unanswered. Partnership means working together, recognising both professional and lived expertise.",
+        "d": "Check which response addresses the situation described. Partnership means working together, recognising both professional and lived expertise."
+      }
     },
     {
       "id": "spx100-w10-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Evocation draws out the person's motivations and perspective.",
+        "b": "Check which response addresses the situation described. Evocation draws out the person's motivations and perspective.",
+        "c": "Check which response addresses the situation described. Evocation draws out the person's motivations and perspective."
+      }
     },
     {
       "id": "spx100-w10-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Acceptance and respect help the client make choices about their own behaviour.",
+        "b": "Check which response addresses the situation described. Acceptance and respect help the client make choices about their own behaviour.",
+        "d": "Check which response addresses the situation described. Acceptance and respect help the client make choices about their own behaviour."
+      }
     },
     {
       "id": "spx100-w10-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. A plan can be specific and time-bound while still requiring a safe context and a monitoring step.",
+        "b": "That conclusion is too broad for the evidence given. A plan can be specific and time-bound while still requiring a safe context and a monitoring step.",
+        "d": "Check which response addresses the situation described. A plan can be specific and time-bound while still requiring a safe context and a monitoring step."
+      }
     },
     {
       "id": "spx100-w10-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That approach loses information needed for the decision. Elicit, provide and elicit keeps advice responsive and checks understanding.",
+        "c": "That conclusion is too broad for the evidence given. Elicit, provide and elicit keeps advice responsive and checks understanding.",
+        "d": "Check which response addresses the situation described. Elicit, provide and elicit keeps advice responsive and checks understanding."
+      }
     },
     {
       "id": "spx100-w10-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Different barriers can remain after an access change. Understanding the reason informs support.",
+        "c": "That would leave part of the question unanswered. Different barriers can remain after an access change. Understanding the reason informs support.",
+        "d": "The information in the case supports a limited decision. Different barriers can remain after an access change. Understanding the reason informs support."
+      }
     },
     {
       "id": "spx100-w10-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That approach loses information needed for the decision. Review can identify context and adjust the next step without attributing all difficulties to motivation.",
+        "b": "That approach loses information needed for the decision. Review can identify context and adjust the next step without attributing all difficulties to motivation.",
+        "c": "Check which response addresses the situation described. Review can identify context and adjust the next step without attributing all difficulties to motivation."
+      }
     }
   ]
 }

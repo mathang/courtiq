@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Steps can quantify events, but a diary or interview gives occupation, travel, household or leisure context.",
+        "b": "Check which response addresses the situation described. Steps can quantify events, but a diary or interview gives occupation, travel, household or leisure context.",
+        "d": "Check which response addresses the situation described. Steps can quantify events, but a diary or interview gives occupation, travel, household or leisure context."
+      }
     },
     {
       "id": "spx100-w02-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Choosing a tool balances accuracy, feasibility and burden for the study question.",
+        "c": "Check which response addresses the situation described. Choosing a tool balances accuracy, feasibility and burden for the study question.",
+        "d": "Check which response addresses the situation described. Choosing a tool balances accuracy, feasibility and burden for the study question."
+      }
     },
     {
       "id": "spx100-w02-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. The units on the screen can look identical while device-specific rules classify the signals differently.",
+        "c": "Check which response addresses the situation described. The units on the screen can look identical while device-specific rules classify the signals differently.",
+        "d": "Check which response addresses the situation described. The units on the screen can look identical while device-specific rules classify the signals differently."
+      }
     },
     {
       "id": "spx100-w02-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Thigh inclination can distinguish posture and transitions more directly than a count of steps or a daily heart-rate mean.",
+        "b": "Check which response addresses the situation described. Thigh inclination can distinguish posture and transitions more directly than a count of steps or a daily heart-rate mean.",
+        "c": "That would leave part of the question unanswered. Thigh inclination can distinguish posture and transitions more directly than a count of steps or a daily heart-rate mean."
+      }
     },
     {
       "id": "spx100-w02-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Sedentary classification requires posture as well as low energy expenditure and waking state.",
+        "b": "Check which response addresses the situation described. Sedentary classification requires posture as well as low energy expenditure and waking state.",
+        "c": "That conclusion is too broad for the evidence given. Sedentary classification requires posture as well as low energy expenditure and waking state."
+      }
     },
     {
       "id": "spx100-w02-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Participants may report behaviour they believe is expected of them, even if their actual activity is unchanged.",
+        "b": "Check which response addresses the situation described. Participants may report behaviour they believe is expected of them, even if their actual activity is unchanged.",
+        "d": "Check which response addresses the situation described. Participants may report behaviour they believe is expected of them, even if their actual activity is unchanged."
+      }
     },
     {
       "id": "spx100-w02-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Recording near the event reduces the memory demands of recalling brief activity.",
+        "c": "Check which response addresses the situation described. Recording near the event reduces the memory demands of recalling brief activity.",
+        "d": "Check which response addresses the situation described. Recording near the event reduces the memory demands of recalling brief activity."
+      }
     },
     {
       "id": "spx100-w02-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. What a device measures depends on where it is worn and how the task moves that body segment.",
+        "c": "Check which response addresses the situation described. What a device measures depends on where it is worn and how the task moves that body segment.",
+        "d": "That conclusion is too broad for the evidence given. What a device measures depends on where it is worn and how the task moves that body segment."
+      }
     },
     {
       "id": "spx100-w02-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Heart rate can vary for the same external work, so context is necessary.",
+        "c": "Check which response addresses the situation described. Heart rate can vary for the same external work, so context is necessary.",
+        "d": "Check which response addresses the situation described. Heart rate can vary for the same external work, so context is necessary."
+      }
     },
     {
       "id": "spx100-w02-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A step count captures ambulatory movement better than force production while standing in one place.",
+        "b": "Check which response addresses the situation described. A step count captures ambulatory movement better than force production while standing in one place.",
+        "c": "Check which response addresses the situation described. A step count captures ambulatory movement better than force production while standing in one place."
+      }
     },
     {
       "id": "spx100-w02-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. An absolute coding convention does not individualise capacity or the physiological challenge.",
+        "b": "Check which response addresses the situation described. An absolute coding convention does not individualise capacity or the physiological challenge.",
+        "d": "Check which response addresses the situation described. An absolute coding convention does not individualise capacity or the physiological challenge."
+      }
     },
     {
       "id": "spx100-w02-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. MVPA combines moderate and vigorous intensities across domains, including incidental activity when it qualifies.",
+        "c": "Check which response addresses the situation described. MVPA combines moderate and vigorous intensities across domains, including incidental activity when it qualifies.",
+        "d": "That would leave part of the question unanswered. MVPA combines moderate and vigorous intensities across domains, including incidental activity when it qualifies."
+      }
     },
     {
       "id": "spx100-w02-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. No signal is missing observation. A log can add useful context without turning it into a direct sensor measurement.",
+        "c": "That conclusion is too broad for the evidence given. No signal is missing observation. A log can add useful context without turning it into a direct sensor measurement.",
+        "d": "That approach loses information needed for the decision. No signal is missing observation. A log can add useful context without turning it into a direct sensor measurement."
+      }
     },
     {
       "id": "spx100-w02-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Consistent or appropriately validated protocols reduce differences introduced by measurement methods.",
+        "c": "Check which response addresses the situation described. Consistent or appropriately validated protocols reduce differences introduced by measurement methods.",
+        "d": "Check which response addresses the situation described. Consistent or appropriately validated protocols reduce differences introduced by measurement methods."
+      }
     },
     {
       "id": "spx100-w02-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A MET-minute quantity is the intensity code multiplied by duration in minutes.",
+        "b": "Check which response addresses the situation described. A MET-minute quantity is the intensity code multiplied by duration in minutes.",
+        "c": "Check which response addresses the situation described. A MET-minute quantity is the intensity code multiplied by duration in minutes."
+      }
     },
     {
       "id": "spx100-w02-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The measurement paradox highlights that numerical precision does not resolve mismatch between the sensor and the target construct.",
+        "b": "That conclusion is too broad for the evidence given. The measurement paradox highlights that numerical precision does not resolve mismatch between the sensor and the target construct.",
+        "d": "Check which response addresses the situation described. The measurement paradox highlights that numerical precision does not resolve mismatch between the sensor and the target construct."
+      }
     },
     {
       "id": "spx100-w02-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Walking distance is related to locomotion, not the time spent in a particular posture.",
+        "b": "Check which response addresses the situation described. Walking distance is related to locomotion, not the time spent in a particular posture.",
+        "d": "Check which response addresses the situation described. Walking distance is related to locomotion, not the time spent in a particular posture."
+      }
     },
     {
       "id": "spx100-w02-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That approach loses information needed for the decision. Different measures answer different questions. Disagreement is a reason to inspect the inputs and assumptions.",
+        "c": "Check which response addresses the situation described. Different measures answer different questions. Disagreement is a reason to inspect the inputs and assumptions.",
+        "d": "Check which response addresses the situation described. Different measures answer different questions. Disagreement is a reason to inspect the inputs and assumptions."
+      }
     },
     {
       "id": "spx100-w02-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Direct observation can classify posture in its observed setting, although scaling it to many days takes resources.",
+        "c": "Check which response addresses the situation described. Direct observation can classify posture in its observed setting, although scaling it to many days takes resources.",
+        "d": "Check which response addresses the situation described. Direct observation can classify posture in its observed setting, although scaling it to many days takes resources."
+      }
     },
     {
       "id": "spx100-w02-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Grouping by domain clarifies where movement happens and what drives it.",
+        "b": "That approach loses information needed for the decision. Grouping by domain clarifies where movement happens and what drives it.",
+        "c": "Check which response addresses the situation described. Grouping by domain clarifies where movement happens and what drives it."
+      }
     },
     {
       "id": "spx100-w02-practice-021",
@@ -719,7 +819,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Grouping data in time windows changes how brief high-movement periods are summarised.",
+        "b": "That conclusion is too broad for the evidence given. Grouping data in time windows changes how brief high-movement periods are summarised.",
+        "c": "That would leave part of the question unanswered. Grouping data in time windows changes how brief high-movement periods are summarised."
+      }
     },
     {
       "id": "spx100-w02-practice-022",
@@ -753,7 +858,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The sedentary construct combines posture and energy expenditure during waking behaviour.",
+        "b": "Check which response addresses the situation described. The sedentary construct combines posture and energy expenditure during waking behaviour.",
+        "d": "Check which response addresses the situation described. The sedentary construct combines posture and energy expenditure during waking behaviour."
+      }
     },
     {
       "id": "spx100-w02-practice-023",
@@ -787,7 +897,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Information detail and sustained participation are practical trade-offs in study design.",
+        "c": "Check which response addresses the situation described. Information detail and sustained participation are practical trade-offs in study design.",
+        "d": "Check which response addresses the situation described. Information detail and sustained participation are practical trade-offs in study design."
+      }
     },
     {
       "id": "spx100-w02-practice-024",
@@ -821,7 +936,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Total session duration and time reaching a threshold within that session are distinct outcomes.",
+        "c": "Check which response addresses the situation described. Total session duration and time reaching a threshold within that session are distinct outcomes.",
+        "d": "Check which response addresses the situation described. Total session duration and time reaching a threshold within that session are distinct outcomes."
+      }
     }
   ]
 }

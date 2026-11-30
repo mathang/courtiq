@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That approach loses information needed for the decision. Informed consent requires relevant information and a choice about what the person is agreeing to.",
+        "c": "Check which response addresses the situation described. Informed consent requires relevant information and a choice about what the person is agreeing to.",
+        "d": "Check which response addresses the situation described. Informed consent requires relevant information and a choice about what the person is agreeing to."
+      }
     },
     {
       "id": "spx100-w04-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Consent is a process of communication. Understanding and voluntary decision-making matter.",
+        "b": "Check which response addresses the situation described. Consent is a process of communication. Understanding and voluntary decision-making matter.",
+        "c": "Check which response addresses the situation described. Consent is a process of communication. Understanding and voluntary decision-making matter."
+      }
     },
     {
       "id": "spx100-w04-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A fictional case can fulfil the learning exercise while protecting privacy and autonomy.",
+        "b": "That approach loses information needed for the decision. A fictional case can fulfil the learning exercise while protecting privacy and autonomy.",
+        "d": "Check which response addresses the situation described. A fictional case can fulfil the learning exercise while protecting privacy and autonomy."
+      }
     },
     {
       "id": "spx100-w04-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A consult gathers the information needed to decide safety, purpose and possible next actions.",
+        "c": "Check which response addresses the situation described. A consult gathers the information needed to decide safety, purpose and possible next actions.",
+        "d": "Check which response addresses the situation described. A consult gathers the information needed to decide safety, purpose and possible next actions."
+      }
     },
     {
       "id": "spx100-w04-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A positive answer to one of the first six Stage 1 questions changes the pathway. Activity totals do not override it.",
+        "c": "Check which response addresses the situation described. A positive answer to one of the first six Stage 1 questions changes the pathway. Activity totals do not override it.",
+        "d": "That approach loses information needed for the decision. A positive answer to one of the first six Stage 1 questions changes the pathway. Activity totals do not override it."
+      }
     },
     {
       "id": "spx100-w04-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. The activity-minute branch depends on a completed relevant screen.",
+        "c": "The information in the case supports a limited decision. The activity-minute branch depends on a completed relevant screen.",
+        "d": "Check which response addresses the situation described. The activity-minute branch depends on a completed relevant screen."
+      }
     },
     {
       "id": "spx100-w04-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Frequency, duration and intensity ground a starting dose and help distinguish routine from aspiration.",
+        "b": "Check which response addresses the situation described. Frequency, duration and intensity ground a starting dose and help distinguish routine from aspiration.",
+        "c": "Check which response addresses the situation described. Frequency, duration and intensity ground a starting dose and help distinguish routine from aspiration."
+      }
     },
     {
       "id": "spx100-w04-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Light and moderate minutes count once and vigorous minutes twice. Here 60 plus 70 gives 130.",
+        "b": "Check which response addresses the situation described. Light and moderate minutes count once and vigorous minutes twice. Here 60 plus 70 gives 130.",
+        "d": "Check which response addresses the situation described. Light and moderate minutes count once and vigorous minutes twice. Here 60 plus 70 gives 130."
+      }
     },
     {
       "id": "spx100-w04-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Screening informs decisions on how and whether to proceed and who is needed for additional guidance.",
+        "b": "The information in the case supports a limited decision. Screening informs decisions on how and whether to proceed and who is needed for additional guidance.",
+        "d": "Check which response addresses the situation described. Screening informs decisions on how and whether to proceed and who is needed for additional guidance."
+      }
     },
     {
       "id": "spx100-w04-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Screening information can change over time. New relevant information may alter exercise or referral decisions.",
+        "c": "That approach loses information needed for the decision. Screening information can change over time. New relevant information may alter exercise or referral decisions.",
+        "d": "Check which response addresses the situation described. Screening information can change over time. New relevant information may alter exercise or referral decisions."
+      }
     },
     {
       "id": "spx100-w04-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. A referral communicates facts needed by the receiving professional while respecting consent and confidentiality.",
+        "c": "The information in the case supports a limited decision. A referral communicates facts needed by the receiving professional while respecting consent and confidentiality.",
+        "d": "That would leave part of the question unanswered. A referral communicates facts needed by the receiving professional while respecting consent and confidentiality."
+      }
     },
     {
       "id": "spx100-w04-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The goal specifies an intended result. A process goal specifies actions the client can take and track.",
+        "b": "The information in the case supports a limited decision. The goal specifies an intended result. A process goal specifies actions the client can take and track.",
+        "c": "Check which response addresses the situation described. The goal specifies an intended result. A process goal specifies actions the client can take and track."
+      }
     },
     {
       "id": "spx100-w04-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The entry identifies steps under the client's control and a time to review them.",
+        "b": "That conclusion is too broad for the evidence given. The entry identifies steps under the client's control and a time to review them.",
+        "c": "That conclusion is too broad for the evidence given. The entry identifies steps under the client's control and a time to review them."
+      }
     },
     {
       "id": "spx100-w04-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A specific frequency, activity and review period make a goal testable.",
+        "b": "Check which response addresses the situation described. A specific frequency, activity and review period make a goal testable.",
+        "d": "Check which response addresses the situation described. A specific frequency, activity and review period make a goal testable."
+      }
     },
     {
       "id": "spx100-w04-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. An open goal encourages exploration and autonomy without a rigid performance threshold.",
+        "c": "Check which response addresses the situation described. An open goal encourages exploration and autonomy without a rigid performance threshold.",
+        "d": "That conclusion is too broad for the evidence given. An open goal encourages exploration and autonomy without a rigid performance threshold."
+      }
     },
     {
       "id": "spx100-w04-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Person-centred planning integrates safety, practical constraints and values before choosing a next step.",
+        "c": "That would leave part of the question unanswered. Person-centred planning integrates safety, practical constraints and values before choosing a next step.",
+        "d": "Check which response addresses the situation described. Person-centred planning integrates safety, practical constraints and values before choosing a next step."
+      }
     },
     {
       "id": "spx100-w04-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Clear monitoring and the ability to speak up support shared safety decisions.",
+        "c": "That approach loses information needed for the decision. Clear monitoring and the ability to speak up support shared safety decisions.",
+        "d": "Check which response addresses the situation described. Clear monitoring and the ability to speak up support shared safety decisions."
+      }
     },
     {
       "id": "spx100-w04-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Screening identifies needs for consideration or guidance. It does not establish a diagnosis.",
+        "b": "Check which response addresses the situation described. Screening identifies needs for consideration or guidance. It does not establish a diagnosis.",
+        "c": "Check which response addresses the situation described. Screening identifies needs for consideration or guidance. It does not establish a diagnosis."
+      }
     },
     {
       "id": "spx100-w04-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Concise factual notes allow decisions to be understood without inventing information.",
+        "b": "That would leave part of the question unanswered. Concise factual notes allow decisions to be understood without inventing information.",
+        "d": "Check which response addresses the situation described. Concise factual notes allow decisions to be understood without inventing information."
+      }
     },
     {
       "id": "spx100-w04-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Neutral framing makes referral a practical next action instead of a judgement about the person.",
+        "c": "Check which response addresses the situation described. Neutral framing makes referral a practical next action instead of a judgement about the person.",
+        "d": "Check which response addresses the situation described. Neutral framing makes referral a practical next action instead of a judgement about the person."
+      }
     }
   ]
 }

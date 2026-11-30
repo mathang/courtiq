@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Screening is individual and relevant health information may change between sessions.",
+        "b": "Check which response addresses the situation described. Screening is individual and relevant health information may change between sessions.",
+        "c": "That would leave part of the question unanswered. Screening is individual and relevant health information may change between sessions."
+      }
     },
     {
       "id": "spx100-w11-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. The developmental and social contexts influence fit and future participation.",
+        "b": "That would leave part of the question unanswered. The developmental and social contexts influence fit and future participation.",
+        "d": "That conclusion is too broad for the evidence given. The developmental and social contexts influence fit and future participation."
+      }
     },
     {
       "id": "spx100-w11-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Guidelines are population-level anchors. Applying them requires individual context.",
+        "c": "Check which response addresses the situation described. Guidelines are population-level anchors. Applying them requires individual context.",
+        "d": "That approach loses information needed for the decision. Guidelines are population-level anchors. Applying them requires individual context."
+      }
     },
     {
       "id": "spx100-w11-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "The information in the case supports a limited decision. Functional goals can guide relevant movements while respecting preferences and clinical context.",
+        "c": "Check which response addresses the situation described. Functional goals can guide relevant movements while respecting preferences and clinical context.",
+        "d": "Check which response addresses the situation described. Functional goals can guide relevant movements while respecting preferences and clinical context."
+      }
     },
     {
       "id": "spx100-w11-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Age can inform context, but function and support needs vary substantially.",
+        "c": "Check which response addresses the situation described. Age can inform context, but function and support needs vary substantially.",
+        "d": "Check which response addresses the situation described. Age can inform context, but function and support needs vary substantially."
+      }
     },
     {
       "id": "spx100-w11-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. Possible concerns require action within professional scope and individual guidance.",
+        "b": "Check which response addresses the situation described. Possible concerns require action within professional scope and individual guidance.",
+        "c": "That conclusion is too broad for the evidence given. Possible concerns require action within professional scope and individual guidance."
+      }
     },
     {
       "id": "spx100-w11-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The course emphasises screening, appropriate clinical input and individualisation.",
+        "b": "The information in the case supports a limited decision. The course emphasises screening, appropriate clinical input and individualisation.",
+        "d": "That would leave part of the question unanswered. The course emphasises screening, appropriate clinical input and individualisation."
+      }
     },
     {
       "id": "spx100-w11-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. Adaptation should be chosen with the participant. Documenting it helps interpret the resulting measure.",
+        "c": "Check which response addresses the situation described. Adaptation should be chosen with the participant. Documenting it helps interpret the resulting measure.",
+        "d": "Check which response addresses the situation described. Adaptation should be chosen with the participant. Documenting it helps interpret the resulting measure."
+      }
     },
     {
       "id": "spx100-w11-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Physical and communication access are both needed for inclusion.",
+        "c": "Check which response addresses the situation described. Physical and communication access are both needed for inclusion.",
+        "d": "That would leave part of the question unanswered. Physical and communication access are both needed for inclusion."
+      }
     },
     {
       "id": "spx100-w11-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That approach loses information needed for the decision. Respectful communication recognises individual preference and privacy.",
+        "c": "Check which response addresses the situation described. Respectful communication recognises individual preference and privacy.",
+        "d": "Check which response addresses the situation described. Respectful communication recognises individual preference and privacy."
+      }
     },
     {
       "id": "spx100-w11-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. The principle combines universal availability with a level of support suited to need.",
+        "b": "Check which response addresses the situation described. The principle combines universal availability with a level of support suited to need.",
+        "c": "That would leave part of the question unanswered. The principle combines universal availability with a level of support suited to need."
+      }
     },
     {
       "id": "spx100-w11-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Co-design shares decision-making with affected people during design, not just after.",
+        "b": "Check which response addresses the situation described. Co-design shares decision-making with affected people during design, not just after.",
+        "d": "Check which response addresses the situation described. Co-design shares decision-making with affected people during design, not just after."
+      }
     },
     {
       "id": "spx100-w11-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. A social audit considers how a service works for different groups and what improvements are needed.",
+        "b": "Check which response addresses the situation described. A social audit considers how a service works for different groups and what improvements are needed.",
+        "d": "Check which response addresses the situation described. A social audit considers how a service works for different groups and what improvements are needed."
+      }
     },
     {
       "id": "spx100-w11-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Inclusive work recognises individual experiences as well as group-level inequities.",
+        "c": "Check which response addresses the situation described. Inclusive work recognises individual experiences as well as group-level inequities.",
+        "d": "That would leave part of the question unanswered. Inclusive work recognises individual experiences as well as group-level inequities."
+      }
     },
     {
       "id": "spx100-w11-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That approach loses information needed for the decision. Standardising or recording task conditions helps distinguish change in performance from change in method.",
+        "c": "That conclusion is too broad for the evidence given. Standardising or recording task conditions helps distinguish change in performance from change in method.",
+        "d": "That would leave part of the question unanswered. Standardising or recording task conditions helps distinguish change in performance from change in method."
+      }
     },
     {
       "id": "spx100-w11-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Contract and training boundaries matter. An onward referral can preserve access to appropriate support.",
+        "b": "The information in the case supports a limited decision. Contract and training boundaries matter. An onward referral can preserve access to appropriate support.",
+        "c": "Check which response addresses the situation described. Contract and training boundaries matter. An onward referral can preserve access to appropriate support."
+      }
     },
     {
       "id": "spx100-w11-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Distance and service availability can affect access. Adapted formats should meet actual needs.",
+        "b": "Check which response addresses the situation described. Distance and service availability can affect access. Adapted formats should meet actual needs.",
+        "c": "Check which response addresses the situation described. Distance and service availability can affect access. Adapted formats should meet actual needs."
+      }
     },
     {
       "id": "spx100-w11-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Shared decisions integrate the person's priorities with professional judgement and safety.",
+        "b": "That conclusion is too broad for the evidence given. Shared decisions integrate the person's priorities with professional judgement and safety.",
+        "d": "Check which response addresses the situation described. Shared decisions integrate the person's priorities with professional judgement and safety."
+      }
     },
     {
       "id": "spx100-w11-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Analysing only completers may miss the experiences of people the programme failed to reach.",
+        "c": "That conclusion is too broad for the evidence given. Analysing only completers may miss the experiences of people the programme failed to reach.",
+        "d": "That would leave part of the question unanswered. Analysing only completers may miss the experiences of people the programme failed to reach."
+      }
     },
     {
       "id": "spx100-w11-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. A protocol modification can improve access while changing comparability, so intended outcomes should remain clear.",
+        "c": "That conclusion is too broad for the evidence given. A protocol modification can improve access while changing comparability, so intended outcomes should remain clear.",
+        "d": "Check which response addresses the situation described. A protocol modification can improve access while changing comparability, so intended outcomes should remain clear."
+      }
     }
   ]
 }

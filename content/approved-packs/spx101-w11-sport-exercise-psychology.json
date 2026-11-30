@@ -390,7 +390,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Process cues direct attention to a specific action within the athlete's control.",
+        "b": "Check which response addresses the situation described. Process cues direct attention to a specific action within the athlete's control.",
+        "c": "That conclusion is too broad for the evidence given. Process cues direct attention to a specific action within the athlete's control."
+      }
     },
     {
       "id": "spx101-w11-practice-011",
@@ -424,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A short practised cue can limit unnecessary attentional demand during performance.",
+        "b": "Check which response addresses the situation described. A short practised cue can limit unnecessary attentional demand during performance.",
+        "d": "That conclusion is too broad for the evidence given. A short practised cue can limit unnecessary attentional demand during performance."
+      }
     },
     {
       "id": "spx101-w11-practice-012",
@@ -458,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Trying the phrase in a repeatable situation gives feedback about its individual usefulness.",
+        "c": "That would leave part of the question unanswered. Trying the phrase in a repeatable situation gives feedback about its individual usefulness.",
+        "d": "Check which response addresses the situation described. Trying the phrase in a repeatable situation gives feedback about its individual usefulness."
+      }
     },
     {
       "id": "spx101-w11-practice-013",
@@ -492,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Arousal and its interpretation are related but not interchangeable. The response can vary by person and context.",
+        "c": "That conclusion is too broad for the evidence given. Arousal and its interpretation are related but not interchangeable. The response can vary by person and context.",
+        "d": "That conclusion is too broad for the evidence given. Arousal and its interpretation are related but not interchangeable. The response can vary by person and context."
+      }
     },
     {
       "id": "spx101-w11-practice-014",
@@ -526,7 +546,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Action planning translates a general goal into a clear opportunity to perform it.",
+        "c": "Check which response addresses the situation described. Action planning translates a general goal into a clear opportunity to perform it.",
+        "d": "Check which response addresses the situation described. Action planning translates a general goal into a clear opportunity to perform it."
+      }
     },
     {
       "id": "spx101-w11-practice-015",
@@ -560,7 +585,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A flexible plan addresses the change in social opportunity and supports continued participation.",
+        "b": "That conclusion is too broad for the evidence given. A flexible plan addresses the change in social opportunity and supports continued participation.",
+        "c": "Check which response addresses the situation described. A flexible plan addresses the change in social opportunity and supports continued participation."
+      }
     },
     {
       "id": "spx101-w11-practice-016",
@@ -594,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A coping plan specifies what to do when a known barrier occurs.",
+        "b": "Check which response addresses the situation described. A coping plan specifies what to do when a known barrier occurs.",
+        "d": "Check which response addresses the situation described. A coping plan specifies what to do when a known barrier occurs."
+      }
     },
     {
       "id": "spx101-w11-practice-017",
@@ -628,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Ethical influence provides truthful information while preserving informed choice.",
+        "c": "Check which response addresses the situation described. Ethical influence provides truthful information while preserving informed choice.",
+        "d": "Check which response addresses the situation described. Ethical influence provides truthful information while preserving informed choice."
+      }
     },
     {
       "id": "spx101-w11-practice-018",
@@ -662,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Framing can make relevance clear without exaggerating benefit or applying pressure.",
+        "c": "That would leave part of the question unanswered. Framing can make relevance clear without exaggerating benefit or applying pressure.",
+        "d": "Check which response addresses the situation described. Framing can make relevance clear without exaggerating benefit or applying pressure."
+      }
     },
     {
       "id": "spx101-w11-practice-019",
@@ -696,7 +741,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Norms communicate perceived common behaviour and can influence different groups in different ways.",
+        "c": "That conclusion is too broad for the evidence given. Norms communicate perceived common behaviour and can influence different groups in different ways.",
+        "d": "Check which response addresses the situation described. Norms communicate perceived common behaviour and can influence different groups in different ways."
+      }
     },
     {
       "id": "spx101-w11-practice-020",
@@ -730,7 +780,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. Coaches can help people seek qualified support within privacy and scope boundaries.",
+        "b": "Check which response addresses the situation described. Coaches can help people seek qualified support within privacy and scope boundaries.",
+        "c": "Check which response addresses the situation described. Coaches can help people seek qualified support within privacy and scope boundaries."
+      }
     }
   ]
 }

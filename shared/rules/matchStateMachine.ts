@@ -275,7 +275,7 @@ export class AuthoritativeMatchEngine {
   private readonly dunkRng: () => number;
   /** Separate stream so CourtBot steal rolls never shift question/option selection. */
   private readonly stealRng: () => number;
-  private readonly lastDunkBySlot: [DunkFinish | null, DunkFinish | null] = [null, null];
+  private lastDunkFinish: DunkFinish | null = null;
   private readonly onDunkDebut?: (week: number) => void;
   public readonly campaignRivalStyle?: CampaignRivalStyle;
   private aiBrain: AiBasketballBrainState;
@@ -995,11 +995,11 @@ export class AuthoritativeMatchEngine {
       const debut = attacker.campaignDunkDebut ?? 0;
       const finish = chooseDunkFinish(
         coachShot ? FINAL_DUNK_LEVEL : (attacker.campaignDunkUnlocked ?? 0),
-        debut, meteorOnly, this.lastDunkBySlot[att], this.dunkRng, coachShot,
+        debut, meteorOnly, this.lastDunkFinish, this.dunkRng, coachShot,
       );
       attacker.dunkStyle = finish.style;
       attacker.campaignDunkLevel = finish.level;
-      this.lastDunkBySlot[att] = finish;
+      this.lastDunkFinish = finish;
       if (debut) {
         attacker.campaignDunkDebut = 0;
         this.onDunkDebut?.(debut);

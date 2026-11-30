@@ -139,7 +139,7 @@ class CourtIqApp {
       course: () => this.selectedCourse,
       getProgress: () => this.campaignProgress,
       getDunks: () => this.dunkCollection(),
-      getAthlete: () => this.getSelectedConfig(),
+      getAthlete: () => ({ ...this.getSelectedConfig(), look: campaignLook(this.campaignProgress) }),
       weekTitle: week => getCampaignWeekPack(week, this.selectedCourse).title.replace(/^SPX10[01]\s+Week\s+\d+\s*[:·-]?\s*/i, ''),
       onPlay: (week, bossIndex) => this.startCampaignMatch(week, bossIndex),
       onEquip: itemId => this.equipCampaignItem(itemId),

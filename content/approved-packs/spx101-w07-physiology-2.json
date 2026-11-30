@@ -390,7 +390,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Activity intensity can shift the mix of energy pathways without turning one completely off.",
+        "b": "Check which response addresses the situation described. Activity intensity can shift the mix of energy pathways without turning one completely off.",
+        "c": "Check which response addresses the situation described. Activity intensity can shift the mix of energy pathways without turning one completely off."
+      }
     },
     {
       "id": "spx101-w07-practice-011",
@@ -424,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Carbohydrate breakdown can produce ATP at a high rate, which matters when demand rises quickly.",
+        "b": "Check which response addresses the situation described. Carbohydrate breakdown can produce ATP at a high rate, which matters when demand rises quickly.",
+        "d": "Check which response addresses the situation described. Carbohydrate breakdown can produce ATP at a high rate, which matters when demand rises quickly."
+      }
     },
     {
       "id": "spx101-w07-practice-012",
@@ -458,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Aerobic supply adapts as oxygen uptake rises and accounts for more of the sustained demand.",
+        "c": "That would leave part of the question unanswered. Aerobic supply adapts as oxygen uptake rises and accounts for more of the sustained demand.",
+        "d": "Check which response addresses the situation described. Aerobic supply adapts as oxygen uptake rises and accounts for more of the sustained demand."
+      }
     },
     {
       "id": "spx101-w07-practice-013",
@@ -492,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Power is the rate of supply. Capacity concerns how much energy can be provided over time.",
+        "c": "That conclusion is too broad for the evidence given. Power is the rate of supply. Capacity concerns how much energy can be provided over time.",
+        "d": "That would leave part of the question unanswered. Power is the rate of supply. Capacity concerns how much energy can be provided over time."
+      }
     },
     {
       "id": "spx101-w07-practice-014",
@@ -526,7 +546,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Repeated sprint performance depends on recovery as well as the work duration.",
+        "c": "That conclusion is too broad for the evidence given. Repeated sprint performance depends on recovery as well as the work duration.",
+        "d": "That would leave part of the question unanswered. Repeated sprint performance depends on recovery as well as the work duration."
+      }
     },
     {
       "id": "spx101-w07-practice-015",
@@ -560,7 +585,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Fatigue can have peripheral and central contributions, with pacing and task context also relevant.",
+        "b": "Check which response addresses the situation described. Fatigue can have peripheral and central contributions, with pacing and task context also relevant.",
+        "c": "That conclusion is too broad for the evidence given. Fatigue can have peripheral and central contributions, with pacing and task context also relevant."
+      }
     },
     {
       "id": "spx101-w07-practice-016",
@@ -594,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Blood lactate concentration reflects processes of appearance, distribution and removal. It is not a standalone causal explanation.",
+        "b": "Check which response addresses the situation described. Blood lactate concentration reflects processes of appearance, distribution and removal. It is not a standalone causal explanation.",
+        "d": "Check which response addresses the situation described. Blood lactate concentration reflects processes of appearance, distribution and removal. It is not a standalone causal explanation."
+      }
     },
     {
       "id": "spx101-w07-practice-017",
@@ -628,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Comparing how load and effort evolved can help interpret when and why output changed.",
+        "c": "Check which response addresses the situation described. Comparing how load and effort evolved can help interpret when and why output changed.",
+        "d": "Check which response addresses the situation described. Comparing how load and effort evolved can help interpret when and why output changed."
+      }
     },
     {
       "id": "spx101-w07-practice-018",
@@ -662,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Perceived effort and physiological response can both inform interpretation, but one does not directly measure the other.",
+        "c": "Check which response addresses the situation described. Perceived effort and physiological response can both inform interpretation, but one does not directly measure the other.",
+        "d": "That conclusion is too broad for the evidence given. Perceived effort and physiological response can both inform interpretation, but one does not directly measure the other."
+      }
     },
     {
       "id": "spx101-w07-practice-019",
@@ -696,7 +741,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Intensity and recovery structure together influence the training stimulus and repeatability.",
+        "c": "That would leave part of the question unanswered. Intensity and recovery structure together influence the training stimulus and repeatability.",
+        "d": "Check which response addresses the situation described. Intensity and recovery structure together influence the training stimulus and repeatability."
+      }
     },
     {
       "id": "spx101-w07-practice-020",
@@ -730,7 +780,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The distinction involves where the causes of reduced output occur, with more than one mechanism possible.",
+        "b": "Check which response addresses the situation described. The distinction involves where the causes of reduced output occur, with more than one mechanism possible.",
+        "c": "That conclusion is too broad for the evidence given. The distinction involves where the causes of reduced output occur, with more than one mechanism possible."
+      }
     }
   ]
 }

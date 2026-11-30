@@ -390,7 +390,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Increasing how often an otherwise unchanged session is performed adds to total weekly exposure.",
+        "b": "Check which response addresses the situation described. Increasing how often an otherwise unchanged session is performed adds to total weekly exposure.",
+        "d": "Check which response addresses the situation described. Increasing how often an otherwise unchanged session is performed adds to total weekly exposure."
+      }
     },
     {
       "id": "spx101-w10-practice-011",
@@ -424,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Intensity refers to how hard the work is. A schedule or documentation change alone does not set a new effort.",
+        "c": "Check which response addresses the situation described. Intensity refers to how hard the work is. A schedule or documentation change alone does not set a new effort.",
+        "d": "Check which response addresses the situation described. Intensity refers to how hard the work is. A schedule or documentation change alone does not set a new effort."
+      }
     },
     {
       "id": "spx101-w10-practice-012",
@@ -458,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Activities that share relevant force, range and coordination demands may support transfer to the target.",
+        "c": "Check which response addresses the situation described. Activities that share relevant force, range and coordination demands may support transfer to the target.",
+        "d": "Check which response addresses the situation described. Activities that share relevant force, range and coordination demands may support transfer to the target."
+      }
     },
     {
       "id": "spx101-w10-practice-013",
@@ -492,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Monitoring the response helps decide when a progression is appropriate.",
+        "b": "That conclusion is too broad for the evidence given. Monitoring the response helps decide when a progression is appropriate.",
+        "c": "Check which response addresses the situation described. Monitoring the response helps decide when a progression is appropriate."
+      }
     },
     {
       "id": "spx101-w10-practice-014",
@@ -526,7 +546,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Recovery is part of the training process and can affect the quality of later work.",
+        "b": "That approach loses information needed for the decision. Recovery is part of the training process and can affect the quality of later work.",
+        "c": "Check which response addresses the situation described. Recovery is part of the training process and can affect the quality of later work."
+      }
     },
     {
       "id": "spx101-w10-practice-015",
@@ -560,7 +585,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Capacity and context influence the internal demand of the same external task.",
+        "b": "That conclusion is too broad for the evidence given. Capacity and context influence the internal demand of the same external task.",
+        "d": "That conclusion is too broad for the evidence given. Capacity and context influence the internal demand of the same external task."
+      }
     },
     {
       "id": "spx101-w10-practice-016",
@@ -594,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Effective prescription links the physiological target to a feasible delivery context.",
+        "c": "That approach loses information needed for the decision. Effective prescription links the physiological target to a feasible delivery context.",
+        "d": "Check which response addresses the situation described. Effective prescription links the physiological target to a feasible delivery context."
+      }
     },
     {
       "id": "spx101-w10-practice-017",
@@ -628,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Knowing what happened and how the person responded supports rational changes.",
+        "c": "That would leave part of the question unanswered. Knowing what happened and how the person responded supports rational changes.",
+        "d": "Check which response addresses the situation described. Knowing what happened and how the person responded supports rational changes."
+      }
     },
     {
       "id": "spx101-w10-practice-018",
@@ -662,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Stepping rate and height contribute to work rate. Protocol consistency matters.",
+        "c": "Check which response addresses the situation described. Stepping rate and height contribute to work rate. Protocol consistency matters.",
+        "d": "Check which response addresses the situation described. Stepping rate and height contribute to work rate. Protocol consistency matters."
+      }
     },
     {
       "id": "spx101-w10-practice-019",
@@ -696,7 +741,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. A prediction from submaximal measures is distinct from directly measuring gas exchange during a maximal test.",
+        "b": "Check which response addresses the situation described. A prediction from submaximal measures is distinct from directly measuring gas exchange during a maximal test.",
+        "c": "Check which response addresses the situation described. A prediction from submaximal measures is distinct from directly measuring gas exchange during a maximal test."
+      }
     },
     {
       "id": "spx101-w10-practice-020",
@@ -730,7 +780,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A defensible programme links the aim, specific demands, feasibility and ongoing adjustment.",
+        "b": "Check which response addresses the situation described. A defensible programme links the aim, specific demands, feasibility and ongoing adjustment.",
+        "d": "Check which response addresses the situation described. A defensible programme links the aim, specific demands, feasibility and ongoing adjustment."
+      }
     }
   ]
 }

@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "The information in the case supports a limited decision. Aetiology concerns how causes and contributing processes lead to disease. Multiple factors can operate together.",
+        "c": "Check which response addresses the situation described. Aetiology concerns how causes and contributing processes lead to disease. Multiple factors can operate together.",
+        "d": "That conclusion is too broad for the evidence given. Aetiology concerns how causes and contributing processes lead to disease. Multiple factors can operate together."
+      }
     },
     {
       "id": "spx100-w05-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "The information in the case supports a limited decision. Promoting accessible activity can influence modifiable risk while many other determinants remain relevant.",
+        "c": "Check which response addresses the situation described. Promoting accessible activity can influence modifiable risk while many other determinants remain relevant.",
+        "d": "That approach loses information needed for the decision. Promoting accessible activity can influence modifiable risk while many other determinants remain relevant."
+      }
     },
     {
       "id": "spx100-w05-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Exercise creates interacting demands, so changes in one behaviour can affect several components of health.",
+        "b": "Check which response addresses the situation described. Exercise creates interacting demands, so changes in one behaviour can affect several components of health.",
+        "c": "Check which response addresses the situation described. Exercise creates interacting demands, so changes in one behaviour can affect several components of health."
+      }
     },
     {
       "id": "spx100-w05-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. VO₂max reflects peak oxygen transport and utilisation during exercise under an appropriate testing protocol.",
+        "b": "Check which response addresses the situation described. VO₂max reflects peak oxygen transport and utilisation during exercise under an appropriate testing protocol.",
+        "d": "Check which response addresses the situation described. VO₂max reflects peak oxygen transport and utilisation during exercise under an appropriate testing protocol."
+      }
     },
     {
       "id": "spx100-w05-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Aerobic fitness and body mass are different outcomes. Changes in one need not track the other.",
+        "b": "Check which response addresses the situation described. Aerobic fitness and body mass are different outcomes. Changes in one need not track the other.",
+        "d": "Check which response addresses the situation described. Aerobic fitness and body mass are different outcomes. Changes in one need not track the other."
+      }
     },
     {
       "id": "spx100-w05-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Body mass combines multiple tissues. Adiposity refers to body fat and is not identified by total mass alone.",
+        "c": "Check which response addresses the situation described. Body mass combines multiple tissues. Adiposity refers to body fat and is not identified by total mass alone.",
+        "d": "That would leave part of the question unanswered. Body mass combines multiple tissues. Adiposity refers to body fat and is not identified by total mass alone."
+      }
     },
     {
       "id": "spx100-w05-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. The triad recognises the complementary contributions of force production, skeletal capacity and postural control.",
+        "c": "Check which response addresses the situation described. The triad recognises the complementary contributions of force production, skeletal capacity and postural control.",
+        "d": "Check which response addresses the situation described. The triad recognises the complementary contributions of force production, skeletal capacity and postural control."
+      }
     },
     {
       "id": "spx100-w05-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Adaptations are specific to the demands placed on each capacity.",
+        "b": "Check which response addresses the situation described. Adaptations are specific to the demands placed on each capacity.",
+        "c": "Check which response addresses the situation described. Adaptations are specific to the demands placed on each capacity."
+      }
     },
     {
       "id": "spx100-w05-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Chair rise requires lower-limb force. Uneven surfaces add postural-control demands.",
+        "b": "That would leave part of the question unanswered. Chair rise requires lower-limb force. Uneven surfaces add postural-control demands.",
+        "c": "Check which response addresses the situation described. Chair rise requires lower-limb force. Uneven surfaces add postural-control demands."
+      }
     },
     {
       "id": "spx100-w05-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Body weight alone does not distinguish muscle quantity, function or other tissues.",
+        "b": "Check which response addresses the situation described. Body weight alone does not distinguish muscle quantity, function or other tissues.",
+        "d": "Check which response addresses the situation described. Body weight alone does not distinguish muscle quantity, function or other tissues."
+      }
     },
     {
       "id": "spx100-w05-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. The life-course model considers building capacity early and preserving it later through suitable loading.",
+        "c": "Check which response addresses the situation described. The life-course model considers building capacity early and preserving it later through suitable loading.",
+        "d": "Check which response addresses the situation described. The life-course model considers building capacity early and preserving it later through suitable loading."
+      }
     },
     {
       "id": "spx100-w05-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Assessing a capacity used in the target task gives a more relevant indicator of change.",
+        "c": "Check which response addresses the situation described. Assessing a capacity used in the target task gives a more relevant indicator of change.",
+        "d": "Check which response addresses the situation described. Assessing a capacity used in the target task gives a more relevant indicator of change."
+      }
     },
     {
       "id": "spx100-w05-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Neuroplasticity concerns adaptation within the nervous system in response to input and learning.",
+        "c": "Check which response addresses the situation described. Neuroplasticity concerns adaptation within the nervous system in response to input and learning.",
+        "d": "Check which response addresses the situation described. Neuroplasticity concerns adaptation within the nervous system in response to input and learning."
+      }
     },
     {
       "id": "spx100-w05-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Physical inactivity is a modifiable contributor. An association is not an individual causal verdict.",
+        "b": "That conclusion is too broad for the evidence given. Physical inactivity is a modifiable contributor. An association is not an individual causal verdict.",
+        "c": "The information in the case supports a limited decision. Physical inactivity is a modifiable contributor. An association is not an individual causal verdict."
+      }
     },
     {
       "id": "spx100-w05-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That approach loses information needed for the decision. A safe and relevant plan follows the person's situation, capabilities and priorities.",
+        "b": "That would leave part of the question unanswered. A safe and relevant plan follows the person's situation, capabilities and priorities.",
+        "d": "That conclusion is too broad for the evidence given. A safe and relevant plan follows the person's situation, capabilities and priorities."
+      }
     },
     {
       "id": "spx100-w05-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A balanced programme can include more than one activity mode to support distinct adaptations.",
+        "c": "That would leave part of the question unanswered. A balanced programme can include more than one activity mode to support distinct adaptations.",
+        "d": "Check which response addresses the situation described. A balanced programme can include more than one activity mode to support distinct adaptations."
+      }
     },
     {
       "id": "spx100-w05-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Physical activity can build and preserve capacity across life, with changes to dose and task needed for context.",
+        "c": "That conclusion is too broad for the evidence given. Physical activity can build and preserve capacity across life, with changes to dose and task needed for context.",
+        "d": "Check which response addresses the situation described. Physical activity can build and preserve capacity across life, with changes to dose and task needed for context."
+      }
     },
     {
       "id": "spx100-w05-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Population interventions can affect social participation and access in addition to individual fitness markers.",
+        "c": "Check which response addresses the situation described. Population interventions can affect social participation and access in addition to individual fitness markers.",
+        "d": "Check which response addresses the situation described. Population interventions can affect social participation and access in addition to individual fitness markers."
+      }
     },
     {
       "id": "spx100-w05-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Practical access affects delivered exposure. Fit the mode and setting to participants' circumstances.",
+        "b": "That approach loses information needed for the decision. Practical access affects delivered exposure. Fit the mode and setting to participants' circumstances.",
+        "c": "That would leave part of the question unanswered. Practical access affects delivered exposure. Fit the mode and setting to participants' circumstances."
+      }
     },
     {
       "id": "spx100-w05-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Functional and physiological outcomes answer different questions and can respond on different timelines.",
+        "b": "That conclusion is too broad for the evidence given. Functional and physiological outcomes answer different questions and can respond on different timelines.",
+        "d": "Check which response addresses the situation described. Functional and physiological outcomes answer different questions and can respond on different timelines."
+      }
     }
   ]
 }

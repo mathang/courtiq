@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The walk requires movement and energy expenditure. Transport is one domain of physical activity, and it does not need to be structured exercise.",
+        "c": "Check which response addresses the situation described. The walk requires movement and energy expenditure. Transport is one domain of physical activity, and it does not need to be structured exercise.",
+        "d": "Check which response addresses the situation described. The walk requires movement and energy expenditure. Transport is one domain of physical activity, and it does not need to be structured exercise."
+      }
     },
     {
       "id": "spx100-w01-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. The programme has a planned schedule, repeated structure and a fitness objective.",
+        "c": "Check which response addresses the situation described. The programme has a planned schedule, repeated structure and a fitness objective.",
+        "d": "Check which response addresses the situation described. The programme has a planned schedule, repeated structure and a fitness objective."
+      }
     },
     {
       "id": "spx100-w01-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Sedentary behaviour depends on waking time, low energy expenditure and sitting, reclining or lying posture.",
+        "b": "Check which response addresses the situation described. Sedentary behaviour depends on waking time, low energy expenditure and sitting, reclining or lying posture.",
+        "c": "Check which response addresses the situation described. Sedentary behaviour depends on waking time, low energy expenditure and sitting, reclining or lying posture."
+      }
     },
     {
       "id": "spx100-w01-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A low movement count does not reveal sitting posture, which is important for identifying sedentary time.",
+        "b": "Check which response addresses the situation described. A low movement count does not reveal sitting posture, which is important for identifying sedentary time.",
+        "d": "Check which response addresses the situation described. A low movement count does not reveal sitting posture, which is important for identifying sedentary time."
+      }
     },
     {
       "id": "spx100-w01-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The relative demand is how much of an individual's capacity they use for the task.",
+        "b": "Check which response addresses the situation described. The relative demand is how much of an individual's capacity they use for the task.",
+        "d": "Check which response addresses the situation described. The relative demand is how much of an individual's capacity they use for the task."
+      }
     },
     {
       "id": "spx100-w01-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. METs express intensity relative to a conventional resting reference. Tables do not directly measure a specific person's response.",
+        "c": "Check which response addresses the situation described. METs express intensity relative to a conventional resting reference. Tables do not directly measure a specific person's response.",
+        "d": "Check which response addresses the situation described. METs express intensity relative to a conventional resting reference. Tables do not directly measure a specific person's response."
+      }
     },
     {
       "id": "spx100-w01-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Dose-response is gradual, and an increase from very low activity can matter even before the guideline benchmark is met.",
+        "c": "That conclusion is too broad for the evidence given. Dose-response is gradual, and an increase from very low activity can matter even before the guideline benchmark is met.",
+        "d": "That would leave part of the question unanswered. Dose-response is gradual, and an increase from very low activity can matter even before the guideline benchmark is met."
+      }
     },
     {
       "id": "spx100-w01-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Occupational activity happens in the course of work. The other examples represent transport, leisure or household activity.",
+        "b": "Check which response addresses the situation described. Occupational activity happens in the course of work. The other examples represent transport, leisure or household activity.",
+        "c": "Check which response addresses the situation described. Occupational activity happens in the course of work. The other examples represent transport, leisure or household activity."
+      }
     },
     {
       "id": "spx100-w01-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. The broad concept of health includes experience and function across several domains.",
+        "b": "That conclusion is too broad for the evidence given. The broad concept of health includes experience and function across several domains.",
+        "c": "That conclusion is too broad for the evidence given. The broad concept of health includes experience and function across several domains."
+      }
     },
     {
       "id": "spx100-w01-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. General exercise delivery and health promotion with suitable screening sit within the AES role in this context.",
+        "b": "That would leave part of the question unanswered. General exercise delivery and health promotion with suitable screening sit within the AES role in this context.",
+        "d": "The information in the case supports a limited decision. General exercise delivery and health promotion with suitable screening sit within the AES role in this context."
+      }
     },
     {
       "id": "spx100-w01-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. AEP training covers clinical exercise assessment and prescription within professional scope.",
+        "c": "Check which response addresses the situation described. AEP training covers clinical exercise assessment and prescription within professional scope.",
+        "d": "Check which response addresses the situation described. AEP training covers clinical exercise assessment and prescription within professional scope."
+      }
     },
     {
       "id": "spx100-w01-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Accreditation establishes recognised professional standing. Funding and eligibility come from the applicable pathway.",
+        "c": "Check which response addresses the situation described. Accreditation establishes recognised professional standing. Funding and eligibility come from the applicable pathway.",
+        "d": "Check which response addresses the situation described. Accreditation establishes recognised professional standing. Funding and eligibility come from the applicable pathway."
+      }
     },
     {
       "id": "spx100-w01-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. A local GP is commonly an initial point of contact in primary care.",
+        "c": "Check which response addresses the situation described. A local GP is commonly an initial point of contact in primary care.",
+        "d": "Check which response addresses the situation described. A local GP is commonly an initial point of contact in primary care."
+      }
     },
     {
       "id": "spx100-w01-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Referral recognises where another professional has the competence and authority to help, while allowing continuity of care.",
+        "b": "The information in the case supports a limited decision. Referral recognises where another professional has the competence and authority to help, while allowing continuity of care.",
+        "c": "Check which response addresses the situation described. Referral recognises where another professional has the competence and authority to help, while allowing continuity of care."
+      }
     },
     {
       "id": "spx100-w01-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Autonomy supports a person's informed choice about taking part.",
+        "b": "Check which response addresses the situation described. Autonomy supports a person's informed choice about taking part.",
+        "d": "Check which response addresses the situation described. Autonomy supports a person's informed choice about taking part."
+      }
     },
     {
       "id": "spx100-w01-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Screening data are confidential and should travel only through approved channels with the right access.",
+        "c": "Check which response addresses the situation described. Screening data are confidential and should travel only through approved channels with the right access.",
+        "d": "Check which response addresses the situation described. Screening data are confidential and should travel only through approved channels with the right access."
+      }
     },
     {
       "id": "spx100-w01-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Justice is concerned with fair access. Financial supports can address an uneven barrier to participation.",
+        "c": "That would leave part of the question unanswered. Justice is concerned with fair access. Financial supports can address an uneven barrier to participation.",
+        "d": "That approach loses information needed for the decision. Justice is concerned with fair access. Financial supports can address an uneven barrier to participation."
+      }
     },
     {
       "id": "spx100-w01-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Evidence-informed care brings research together with professional judgement and the person's circumstances.",
+        "c": "Check which response addresses the situation described. Evidence-informed care brings research together with professional judgement and the person's circumstances.",
+        "d": "Check which response addresses the situation described. Evidence-informed care brings research together with professional judgement and the person's circumstances."
+      }
     },
     {
       "id": "spx100-w01-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Public health messages can encourage participation and connect people to suitable support without personalised prescriptions.",
+        "b": "Check which response addresses the situation described. Public health messages can encourage participation and connect people to suitable support without personalised prescriptions.",
+        "c": "That conclusion is too broad for the evidence given. Public health messages can encourage participation and connect people to suitable support without personalised prescriptions."
+      }
     },
     {
       "id": "spx100-w01-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Meeting exercise targets can coexist with large amounts of waking sitting time.",
+        "b": "Check which response addresses the situation described. Meeting exercise targets can coexist with large amounts of waking sitting time.",
+        "d": "Check which response addresses the situation described. Meeting exercise targets can coexist with large amounts of waking sitting time."
+      }
     }
   ]
 }

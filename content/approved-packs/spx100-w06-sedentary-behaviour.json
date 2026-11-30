@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Meeting an activity target does not describe the distribution and duration of waking sedentary time.",
+        "b": "Check which response addresses the situation described. Meeting an activity target does not describe the distribution and duration of waking sedentary time.",
+        "d": "Check which response addresses the situation described. Meeting an activity target does not describe the distribution and duration of waking sedentary time."
+      }
     },
     {
       "id": "spx100-w06-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Insufficient activity relates to total activity relative to guidance. Sedentary time is a separate construct.",
+        "c": "Check which response addresses the situation described. Insufficient activity relates to total activity relative to guidance. Sedentary time is a separate construct.",
+        "d": "Check which response addresses the situation described. Insufficient activity relates to total activity relative to guidance. Sedentary time is a separate construct."
+      }
     },
     {
       "id": "spx100-w06-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Light movement can replace sitting without requiring the intensity or preparation of a maximal bout.",
+        "c": "Check which response addresses the situation described. Light movement can replace sitting without requiring the intensity or preparation of a maximal bout.",
+        "d": "Check which response addresses the situation described. Light movement can replace sitting without requiring the intensity or preparation of a maximal bout."
+      }
     },
     {
       "id": "spx100-w06-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Incidental activity happens during daily tasks and can build without a dedicated exercise session.",
+        "b": "Check which response addresses the situation described. Incidental activity happens during daily tasks and can build without a dedicated exercise session.",
+        "c": "Check which response addresses the situation described. Incidental activity happens during daily tasks and can build without a dedicated exercise session."
+      }
     },
     {
       "id": "spx100-w06-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Total sedentary minutes do not tell you whether sitting was continuous or interrupted.",
+        "b": "Check which response addresses the situation described. Total sedentary minutes do not tell you whether sitting was continuous or interrupted.",
+        "c": "Check which response addresses the situation described. Total sedentary minutes do not tell you whether sitting was continuous or interrupted."
+      }
     },
     {
       "id": "spx100-w06-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Light walking generally costs more energy than seated activity for the same period.",
+        "b": "Check which response addresses the situation described. Light walking generally costs more energy than seated activity for the same period.",
+        "d": "That would leave part of the question unanswered. Light walking generally costs more energy than seated activity for the same period."
+      }
     },
     {
       "id": "spx100-w06-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Muscle can participate in signalling across tissues. Myokines are part of the proposed pathway.",
+        "c": "Check which response addresses the situation described. Muscle can participate in signalling across tissues. Myokines are part of the proposed pathway.",
+        "d": "Check which response addresses the situation described. Muscle can participate in signalling across tissues. Myokines are part of the proposed pathway."
+      }
     },
     {
       "id": "spx100-w06-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Visceral adiposity describes location of tissue, and cannot be determined from a step count alone.",
+        "c": "Check which response addresses the situation described. Visceral adiposity describes location of tissue, and cannot be determined from a step count alone.",
+        "d": "Check which response addresses the situation described. Visceral adiposity describes location of tissue, and cannot be determined from a step count alone."
+      }
     },
     {
       "id": "spx100-w06-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Teaching examples consider acute metabolic responses as a separate question from long-term disease outcomes.",
+        "c": "That conclusion is too broad for the evidence given. Teaching examples consider acute metabolic responses as a separate question from long-term disease outcomes.",
+        "d": "The information in the case supports a limited decision. Teaching examples consider acute metabolic responses as a separate question from long-term disease outcomes."
+      }
     },
     {
       "id": "spx100-w06-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Movement can modify local demand and circulation. This does not make it a guarantee for any individual.",
+        "b": "That would leave part of the question unanswered. Movement can modify local demand and circulation. This does not make it a guarantee for any individual.",
+        "c": "That would leave part of the question unanswered. Movement can modify local demand and circulation. This does not make it a guarantee for any individual."
+      }
     },
     {
       "id": "spx100-w06-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Acute outcomes can support plausible mechanisms. Long-term outcomes require evidence over relevant time periods.",
+        "b": "That conclusion is too broad for the evidence given. Acute outcomes can support plausible mechanisms. Long-term outcomes require evidence over relevant time periods.",
+        "d": "Check which response addresses the situation described. Acute outcomes can support plausible mechanisms. Long-term outcomes require evidence over relevant time periods."
+      }
     },
     {
       "id": "spx100-w06-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The setting determines opportunities. Work rules can make movement or posture change possible.",
+        "c": "That conclusion is too broad for the evidence given. The setting determines opportunities. Work rules can make movement or posture change possible.",
+        "d": "Check which response addresses the situation described. The setting determines opportunities. Work rules can make movement or posture change possible."
+      }
     },
     {
       "id": "spx100-w06-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Posture change and intermittent activity are related options with distinct physiological demands.",
+        "c": "Check which response addresses the situation described. Posture change and intermittent activity are related options with distinct physiological demands.",
+        "d": "That would leave part of the question unanswered. Posture change and intermittent activity are related options with distinct physiological demands."
+      }
     },
     {
       "id": "spx100-w06-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. The whole-day design considers multiple behaviours and settings, not just one organised session.",
+        "c": "Check which response addresses the situation described. The whole-day design considers multiple behaviours and settings, not just one organised session.",
+        "d": "Check which response addresses the situation described. The whole-day design considers multiple behaviours and settings, not just one organised session."
+      }
     },
     {
       "id": "spx100-w06-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. The process target is the pattern of sitting and its interruptions, which requires an aligned measure.",
+        "b": "Check which response addresses the situation described. The process target is the pattern of sitting and its interruptions, which requires an aligned measure.",
+        "c": "Check which response addresses the situation described. The process target is the pattern of sitting and its interruptions, which requires an aligned measure."
+      }
     },
     {
       "id": "spx100-w06-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Feasible movement changes should account for capacity and equipment while addressing the underlying aim.",
+        "b": "Check which response addresses the situation described. Feasible movement changes should account for capacity and equipment while addressing the underlying aim.",
+        "d": "That conclusion is too broad for the evidence given. Feasible movement changes should account for capacity and equipment while addressing the underlying aim."
+      }
     },
     {
       "id": "spx100-w06-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Small substitutions can accumulate when they fit the day and are tolerable.",
+        "b": "That approach loses information needed for the decision. Small substitutions can accumulate when they fit the day and are tolerable.",
+        "d": "That conclusion is too broad for the evidence given. Small substitutions can accumulate when they fit the day and are tolerable."
+      }
     },
     {
       "id": "spx100-w06-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. The exposures are related but distinct. Their combined pattern informs a balanced plan.",
+        "c": "That conclusion is too broad for the evidence given. The exposures are related but distinct. Their combined pattern informs a balanced plan.",
+        "d": "That would leave part of the question unanswered. The exposures are related but distinct. Their combined pattern informs a balanced plan."
+      }
     },
     {
       "id": "spx100-w06-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Short-term physiological markers can inform mechanism. They are separate from long-term incidence outcomes.",
+        "c": "Check which response addresses the situation described. Short-term physiological markers can inform mechanism. They are separate from long-term incidence outcomes.",
+        "d": "Check which response addresses the situation described. Short-term physiological markers can inform mechanism. They are separate from long-term incidence outcomes."
+      }
     },
     {
       "id": "spx100-w06-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The light bouts change how waking time is allocated, even if the formal exercise schedule stays the same.",
+        "b": "Check which response addresses the situation described. The light bouts change how waking time is allocated, even if the formal exercise schedule stays the same.",
+        "c": "Check which response addresses the situation described. The light bouts change how waking time is allocated, even if the formal exercise schedule stays the same."
+      }
     }
   ]
 }

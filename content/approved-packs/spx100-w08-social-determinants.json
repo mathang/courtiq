@@ -39,7 +39,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Transport infrastructure shapes whether an otherwise appropriate programme can be reached.",
+        "c": "Check which response addresses the situation described. Transport infrastructure shapes whether an otherwise appropriate programme can be reached.",
+        "d": "Check which response addresses the situation described. Transport infrastructure shapes whether an otherwise appropriate programme can be reached."
+      }
     },
     {
       "id": "spx100-w08-practice-002",
@@ -73,7 +78,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Employment and financial conditions shape flexibility and opportunities for physical activity.",
+        "b": "That would leave part of the question unanswered. Employment and financial conditions shape flexibility and opportunities for physical activity.",
+        "c": "Check which response addresses the situation described. Employment and financial conditions shape flexibility and opportunities for physical activity."
+      }
     },
     {
       "id": "spx100-w08-practice-003",
@@ -107,7 +117,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Digital-only access can exclude some clients. Offering suitable routes can improve participation.",
+        "b": "That conclusion is too broad for the evidence given. Digital-only access can exclude some clients. Offering suitable routes can improve participation.",
+        "d": "Check which response addresses the situation described. Digital-only access can exclude some clients. Offering suitable routes can improve participation."
+      }
     },
     {
       "id": "spx100-w08-practice-004",
@@ -141,7 +156,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Social support can be emotional, informational or practical, as well as providing companionship.",
+        "c": "Check which response addresses the situation described. Social support can be emotional, informational or practical, as well as providing companionship.",
+        "d": "That would leave part of the question unanswered. Social support can be emotional, informational or practical, as well as providing companionship."
+      }
     },
     {
       "id": "spx100-w08-practice-005",
@@ -175,7 +195,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Support is most useful when it fits the person's needs and supports autonomy.",
+        "c": "That approach loses information needed for the decision. Support is most useful when it fits the person's needs and supports autonomy.",
+        "d": "Check which response addresses the situation described. Support is most useful when it fits the person's needs and supports autonomy."
+      }
     },
     {
       "id": "spx100-w08-practice-006",
@@ -209,7 +234,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That conclusion is too broad for the evidence given. Equity recognises differing barriers. Giving everyone identical resources may preserve unequal access.",
+        "c": "Check which response addresses the situation described. Equity recognises differing barriers. Giving everyone identical resources may preserve unequal access.",
+        "d": "Check which response addresses the situation described. Equity recognises differing barriers. Giving everyone identical resources may preserve unequal access."
+      }
     },
     {
       "id": "spx100-w08-practice-007",
@@ -243,7 +273,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The concept focuses on limited opportunities for activity within a local environment.",
+        "b": "Check which response addresses the situation described. The concept focuses on limited opportunities for activity within a local environment.",
+        "c": "Check which response addresses the situation described. The concept focuses on limited opportunities for activity within a local environment."
+      }
     },
     {
       "id": "spx100-w08-practice-008",
@@ -277,7 +312,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Connected paths and safe crossings reduce the physical barriers to walking there.",
+        "b": "Check which response addresses the situation described. Connected paths and safe crossings reduce the physical barriers to walking there.",
+        "d": "That conclusion is too broad for the evidence given. Connected paths and safe crossings reduce the physical barriers to walking there."
+      }
     },
     {
       "id": "spx100-w08-practice-009",
@@ -311,7 +351,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Physical literacy integrates skills, confidence, motivation and understanding that can support activity throughout life.",
+        "b": "Check which response addresses the situation described. Physical literacy integrates skills, confidence, motivation and understanding that can support activity throughout life.",
+        "d": "Check which response addresses the situation described. Physical literacy integrates skills, confidence, motivation and understanding that can support activity throughout life."
+      }
     },
     {
       "id": "spx100-w08-practice-010",
@@ -345,7 +390,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Formal workplace routines and permissions operate at the organisational level.",
+        "c": "Check which response addresses the situation described. Formal workplace routines and permissions operate at the organisational level.",
+        "d": "That would leave part of the question unanswered. Formal workplace routines and permissions operate at the organisational level."
+      }
     },
     {
       "id": "spx100-w08-practice-011",
@@ -379,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. The plan changes a relationship-level influence through a social partner.",
+        "c": "Check which response addresses the situation described. The plan changes a relationship-level influence through a social partner.",
+        "d": "That would leave part of the question unanswered. The plan changes a relationship-level influence through a social partner."
+      }
     },
     {
       "id": "spx100-w08-practice-012",
@@ -413,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Built features matter through practical access, safety and use, not mere presence.",
+        "b": "Check which response addresses the situation described. Built features matter through practical access, safety and use, not mere presence.",
+        "c": "That would leave part of the question unanswered. Built features matter through practical access, safety and use, not mere presence."
+      }
     },
     {
       "id": "spx100-w08-practice-013",
@@ -447,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The life-course approach considers accumulated experience and modifiable support in the present.",
+        "b": "Check which response addresses the situation described. The life-course approach considers accumulated experience and modifiable support in the present.",
+        "c": "Check which response addresses the situation described. The life-course approach considers accumulated experience and modifiable support in the present."
+      }
     },
     {
       "id": "spx100-w08-practice-014",
@@ -481,7 +546,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Social cognitive theory recognises that people both shape and are shaped by behaviour and environment.",
+        "b": "Check which response addresses the situation described. Social cognitive theory recognises that people both shape and are shaped by behaviour and environment.",
+        "d": "That conclusion is too broad for the evidence given. Social cognitive theory recognises that people both shape and are shaped by behaviour and environment."
+      }
     },
     {
       "id": "spx100-w08-practice-015",
@@ -515,7 +585,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Open questions about conditions can identify practical obstacles without attributing them to personal failings.",
+        "c": "Check which response addresses the situation described. Open questions about conditions can identify practical obstacles without attributing them to personal failings.",
+        "d": "That approach loses information needed for the decision. Open questions about conditions can identify practical obstacles without attributing them to personal failings."
+      }
     },
     {
       "id": "spx100-w08-practice-016",
@@ -549,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Multiple levels can operate together. Fees and infrastructure are distinct but related levers.",
+        "c": "The information in the case supports a limited decision. Multiple levels can operate together. Fees and infrastructure are distinct but related levers.",
+        "d": "Check which response addresses the situation described. Multiple levels can operate together. Fees and infrastructure are distinct but related levers."
+      }
     },
     {
       "id": "spx100-w08-practice-017",
@@ -583,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. If the data collection creates barriers, those affected can be systematically missing from the evidence.",
+        "c": "That conclusion is too broad for the evidence given. If the data collection creates barriers, those affected can be systematically missing from the evidence.",
+        "d": "Check which response addresses the situation described. If the data collection creates barriers, those affected can be systematically missing from the evidence."
+      }
     },
     {
       "id": "spx100-w08-practice-018",
@@ -617,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Physical access is a prerequisite for participation. Users can help verify the accessibility of the full route.",
+        "b": "Check which response addresses the situation described. Physical access is a prerequisite for participation. Users can help verify the accessibility of the full route.",
+        "c": "That approach loses information needed for the decision. Physical access is a prerequisite for participation. Users can help verify the accessibility of the full route."
+      }
     },
     {
       "id": "spx100-w08-practice-019",
@@ -651,7 +741,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Totals can hide distributional differences. Looking at participation across groups directly serves the equity question.",
+        "b": "That would leave part of the question unanswered. Totals can hide distributional differences. Looking at participation across groups directly serves the equity question.",
+        "d": "Check which response addresses the situation described. Totals can hide distributional differences. Looking at participation across groups directly serves the equity question."
+      }
     },
     {
       "id": "spx100-w08-practice-020",
@@ -685,7 +780,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. The physiological goal can be shared while practical routes differ according to context.",
+        "c": "Check which response addresses the situation described. The physiological goal can be shared while practical routes differ according to context.",
+        "d": "The information in the case supports a limited decision. The physiological goal can be shared while practical routes differ according to context."
+      }
     }
   ]
 }

@@ -390,7 +390,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. Distance and starting method are part of the measurement definition.",
+        "c": "Check which response addresses the situation described. Distance and starting method are part of the measurement definition.",
+        "d": "That conclusion is too broad for the evidence given. Distance and starting method are part of the measurement definition."
+      }
     },
     {
       "id": "spx101-w08-practice-011",
@@ -424,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That approach loses information needed for the decision. Standardised or documented conditions help explain differences between attempts.",
+        "b": "Check which response addresses the situation described. Standardised or documented conditions help explain differences between attempts.",
+        "c": "Check which response addresses the situation described. Standardised or documented conditions help explain differences between attempts."
+      }
     },
     {
       "id": "spx101-w08-practice-012",
@@ -458,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Speed is measured distance divided by elapsed time. Four divided by five equals 0.8.",
+        "b": "Check which response addresses the situation described. Speed is measured distance divided by elapsed time. Four divided by five equals 0.8.",
+        "d": "Check which response addresses the situation described. Speed is measured distance divided by elapsed time. Four divided by five equals 0.8."
+      }
     },
     {
       "id": "spx101-w08-practice-013",
@@ -492,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Laterality is part of the test protocol and cannot be recovered from the force value alone.",
+        "c": "Check which response addresses the situation described. Laterality is part of the test protocol and cannot be recovered from the force value alone.",
+        "d": "Check which response addresses the situation described. Laterality is part of the test protocol and cannot be recovered from the force value alone."
+      }
     },
     {
       "id": "spx101-w08-practice-014",
@@ -526,7 +546,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Instrument settings, units and procedures can affect results even when both tools measure grip.",
+        "c": "Check which response addresses the situation described. Instrument settings, units and procedures can affect results even when both tools measure grip.",
+        "d": "That approach loses information needed for the decision. Instrument settings, units and procedures can affect results even when both tools measure grip."
+      }
     },
     {
       "id": "spx101-w08-practice-015",
@@ -560,7 +585,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That approach loses information needed for the decision. An explicit rule for incomplete trials prevents selective reporting and supports replication.",
+        "c": "Check which response addresses the situation described. An explicit rule for incomplete trials prevents selective reporting and supports replication.",
+        "d": "Check which response addresses the situation described. An explicit rule for incomplete trials prevents selective reporting and supports replication."
+      }
     },
     {
       "id": "spx101-w08-practice-016",
@@ -594,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Prediction depends on the relation between workload, heart rate and the test's assumptions.",
+        "b": "That would leave part of the question unanswered. Prediction depends on the relation between workload, heart rate and the test's assumptions.",
+        "c": "That conclusion is too broad for the evidence given. Prediction depends on the relation between workload, heart rate and the test's assumptions."
+      }
     },
     {
       "id": "spx101-w08-practice-017",
@@ -628,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Changes affecting the heart-rate response can influence the estimate without a true capacity change.",
+        "b": "Check which response addresses the situation described. Changes affecting the heart-rate response can influence the estimate without a true capacity change.",
+        "d": "Check which response addresses the situation described. Changes affecting the heart-rate response can influence the estimate without a true capacity change."
+      }
     },
     {
       "id": "spx101-w08-practice-018",
@@ -662,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Mastery practice benefits from observing individual behaviours and using feedback to guide another attempt.",
+        "b": "Check which response addresses the situation described. Mastery practice benefits from observing individual behaviours and using feedback to guide another attempt.",
+        "d": "That would leave part of the question unanswered. Mastery practice benefits from observing individual behaviours and using feedback to guide another attempt."
+      }
     },
     {
       "id": "spx101-w08-practice-019",
@@ -696,7 +741,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. A targeted improvement and follow-up evidence make reflection actionable.",
+        "c": "Check which response addresses the situation described. A targeted improvement and follow-up evidence make reflection actionable.",
+        "d": "Check which response addresses the situation described. A targeted improvement and follow-up evidence make reflection actionable."
+      }
     },
     {
       "id": "spx101-w08-practice-020",
@@ -730,7 +780,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "The information in the case supports a limited decision. The observed comparison supports a limited claim about the recorded attempts.",
+        "c": "That conclusion is too broad for the evidence given. The observed comparison supports a limited claim about the recorded attempts.",
+        "d": "Check which response addresses the situation described. The observed comparison supports a limited claim about the recorded attempts."
+      }
     }
   ]
 }

@@ -1,3 +1,5 @@
+import { matchPortrait } from './portrait';
+import type { CampaignLook } from '../game/characters/campaignLook';
 import { characterForAppearance } from '../../shared/config/appearance';
 import { COURSE_INFO, COURSE_WEEKS, type CourseCode } from '../../shared/content/courses';
 import {
@@ -9,7 +11,7 @@ interface Options {
   course: () => CourseCode;
   getProgress: () => CampaignProgress;
   getDunks: () => { unlocked: number; debut: number };
-  getAthlete: () => { pseudonym: string; appearancePreset: number };
+  getAthlete: () => { pseudonym: string; appearancePreset: number; look: CampaignLook };
   weekTitle: (week: number) => string;
   onPlay: (week: number, bossIndex: number) => void;
   onEquip: (itemId: string) => void;
@@ -119,7 +121,9 @@ export class CampaignUI {
     el('campaign-matchup-character').textContent = character.label;
     el('campaign-matchup-rival').textContent = rival.name;
     el('campaign-matchup-style').textContent = descriptions[rival.style];
-    drawPortrait(el('campaign-portrait-student'), 'players', 2, character.id);
+    const portrait = el('campaign-portrait-student');
+    drawPortrait(portrait, 'players', 2, character.id);
+    void matchPortrait(portrait, athlete.appearancePreset, athlete.look);
     if (rival.style === 'coach') {
       drawPortrait(el('campaign-portrait-rival'), 'players', 2, 2);
     } else {

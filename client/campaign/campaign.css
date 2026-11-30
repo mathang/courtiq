@@ -171,7 +171,7 @@
 .matchup-actions .campaign-action { padding-inline: 20px; }
 @media (orientation: landscape) and (max-height: 540px) {
   .matchup-roster { width: min(100%, 480px); margin-inline: auto; }
-  .matchup-portrait { max-height: 24vh; width: auto; margin-inline: auto; }
+  .matchup-portrait { width: min(100%, 26vh); margin-inline: auto; }
 }
 
 .coach-defeat {
@@ -192,3 +192,5 @@
 .coach-completion blockquote { margin-left: 0; color: #d0e8e8; }
 #coach-completion-code { color: #ffdf84; letter-spacing: .05em; }
 #coach-completion-email { display: inline-flex; align-items: center; text-decoration: none; }
+
+.matchup-portrait canvas { display: block; width: 100%; height: 100%; }

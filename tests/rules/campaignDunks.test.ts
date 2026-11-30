@@ -3,6 +3,8 @@ import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
 import { COURT_GEOMETRY } from '../../shared/config/balance';
 import { createAiBasketballBrainState, stepAiBasketballDecision } from '../../shared/rules/aiOpponent';
 import { chooseDunkFinish } from '../../shared/rules/dunkRotation';
+import { evaluateQuestionDuel } from '../../shared/rules/timing';
+import { resolveAuthoritativeShot } from '../../shared/rules/shot';
 import { canAutoDunk } from '../../shared/rules/finishing';
 import { AuthoritativeMatchEngine, type MatchEngineOptions } from '../../shared/rules/matchStateMachine';
 
@@ -60,6 +62,22 @@ describe('earned solo finishes', () => {
     expect(new Set(simulate(6).map(finish => finish.level))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6]));
     expect(new Set(simulate(12, true).map(finish => finish.level))).toEqual(new Set([8, 9, 10, 11, 12]));
     expect(chooseDunkFinish(12, 0, true, null, () => 0).level).toBe(12);
+  });
+
+  it('resolves the coach’s deep shot as a make even when his coursework answer was wrong', () => {
+    const match = createMatch(0);
+    match.scoreState = { ...match.scoreState, currentAttacker: 1 };
+    Object.assign(match.players[1], { x: 0, z: 2.5, vx: 0, vz: 0 });
+    match.initiateShotAttempt();
+    const { config, releaseSnapshot } = match.activeDuel!;
+    expect(releaseSnapshot.pointValue).toBe(3);
+    const unanswered = evaluateQuestionDuel(config, null, null);
+    const params = { release: releaseSnapshot, duel: unanswered, randomDraw: .999, perfectThree: true };
+    expect(resolveAuthoritativeShot(params)).toMatchObject({ outcome: 'basket', pointsAwarded: 3, finalProbability: 1 });
+    expect(resolveAuthoritativeShot({ ...params, duel: { ...unanswered, shotBlocked: true } })).toMatchObject({
+      outcome: 'block', pointsAwarded: 0, finalProbability: 0,
+    });
+    expect(resolveAuthoritativeShot({ ...params, perfectThree: false }).outcome).toBe('miss');
   });
 
   it('keeps CPU and online players on regular finishing rules', () => {

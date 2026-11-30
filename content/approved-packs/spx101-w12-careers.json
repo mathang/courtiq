@@ -390,7 +390,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. Exploring role responsibilities and scope helps connect an interest to training and practice options.",
+        "c": "That would leave part of the question unanswered. Exploring role responsibilities and scope helps connect an interest to training and practice options.",
+        "d": "Check which response addresses the situation described. Exploring role responsibilities and scope helps connect an interest to training and practice options."
+      }
     },
     {
       "id": "spx101-w12-practice-011",
@@ -424,7 +429,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A supervised project can show how questions, data and interpretation fit the work.",
+        "b": "Check which response addresses the situation described. A supervised project can show how questions, data and interpretation fit the work.",
+        "c": "That conclusion is too broad for the evidence given. A supervised project can show how questions, data and interpretation fit the work."
+      }
     },
     {
       "id": "spx101-w12-practice-012",
@@ -458,7 +468,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That would leave part of the question unanswered. Workplace learning depends on what the student will practise, the support available and relevance to their goals.",
+        "b": "Check which response addresses the situation described. Workplace learning depends on what the student will practise, the support available and relevance to their goals.",
+        "d": "That conclusion is too broad for the evidence given. Workplace learning depends on what the student will practise, the support available and relevance to their goals."
+      }
     },
     {
       "id": "spx101-w12-practice-013",
@@ -492,7 +507,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "That conclusion is too broad for the evidence given. Professional identity includes how a person understands their role, responsibilities and development.",
+        "c": "That would leave part of the question unanswered. Professional identity includes how a person understands their role, responsibilities and development.",
+        "d": "Check which response addresses the situation described. Professional identity includes how a person understands their role, responsibilities and development."
+      }
     },
     {
       "id": "spx101-w12-practice-014",
@@ -526,7 +546,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Using feedback involves trying an adjustment and observing what changes in performance.",
+        "c": "That conclusion is too broad for the evidence given. Using feedback involves trying an adjustment and observing what changes in performance.",
+        "d": "That would leave part of the question unanswered. Using feedback involves trying an adjustment and observing what changes in performance."
+      }
     },
     {
       "id": "spx101-w12-practice-015",
@@ -560,7 +585,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "That would leave part of the question unanswered. A concrete account of actions and reasoning makes a skill interpretable in another setting.",
+        "c": "That conclusion is too broad for the evidence given. A concrete account of actions and reasoning makes a skill interpretable in another setting.",
+        "d": "Check which response addresses the situation described. A concrete account of actions and reasoning makes a skill interpretable in another setting."
+      }
     },
     {
       "id": "spx101-w12-practice-016",
@@ -594,7 +624,12 @@
       "difficulty": "beginner",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A reputation is grounded in trustworthy conduct and observable contributions.",
+        "b": "Check which response addresses the situation described. A reputation is grounded in trustworthy conduct and observable contributions.",
+        "c": "Check which response addresses the situation described. A reputation is grounded in trustworthy conduct and observable contributions."
+      }
     },
     {
       "id": "spx101-w12-practice-017",
@@ -628,7 +663,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Evidence of work can be shared selectively within confidentiality and permission boundaries.",
+        "b": "Check which response addresses the situation described. Evidence of work can be shared selectively within confidentiality and permission boundaries.",
+        "d": "That conclusion is too broad for the evidence given. Evidence of work can be shared selectively within confidentiality and permission boundaries."
+      }
     },
     {
       "id": "spx101-w12-practice-018",
@@ -662,7 +702,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. Transferable skills and smaller experiments can keep several credible pathways open.",
+        "b": "Check which response addresses the situation described. Transferable skills and smaller experiments can keep several credible pathways open.",
+        "d": "Check which response addresses the situation described. Transferable skills and smaller experiments can keep several credible pathways open."
+      }
     },
     {
       "id": "spx101-w12-practice-019",
@@ -696,7 +741,12 @@
       "difficulty": "advanced",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "a": "Check which response addresses the situation described. A brief relevant follow-up respects the person's time and can turn an introduction into useful information.",
+        "c": "That approach loses information needed for the decision. A brief relevant follow-up respects the person's time and can turn an introduction into useful information.",
+        "d": "That approach loses information needed for the decision. A brief relevant follow-up respects the person's time and can turn an introduction into useful information."
+      }
     },
     {
       "id": "spx101-w12-practice-020",
@@ -730,7 +780,12 @@
       "difficulty": "intermediate",
       "readingMs": 3500,
       "answerWindowMs": 16000,
-      "status": "approved"
+      "status": "approved",
+      "optionFeedback": {
+        "b": "Check which response addresses the situation described. A time-bound action with a reflection step converts a career interest into evidence for a decision.",
+        "c": "Check which response addresses the situation described. A time-bound action with a reflection step converts a career interest into evidence for a decision.",
+        "d": "That would leave part of the question unanswered. A time-bound action with a reflection step converts a career interest into evidence for a decision."
+      }
     }
   ]
 }
