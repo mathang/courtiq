@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import { COURT_GEOMETRY } from '../../shared/config/balance';
 import { MatchPhase, PlayerSimState } from '../../shared/rules/matchStateMachine';
 import { Vector3D } from '../../shared/rules/shot';
+import { campaignStunt, moveHeldBall } from './animation/campaignDunk';
+import { CampaignEffects, FIREWORKS_SECONDS } from './animation/campaignEffects';
+import { sameLook, type CampaignLook } from './characters/campaignLook';
+export type { CampaignLook } from './characters/campaignLook';
+import { getAirPose } from '../../shared/rules/streetMoves';
 import { BallVisualController } from './animation/ballTrajectory';
 import { CourtCameraController } from './camera/courtCamera';
 import { PlayerCharacter3D } from './characters/playerCharacter';
@@ -36,6 +41,15 @@ export class CourtIqRenderer {
   private ballCtrl: BallVisualController | null = null;
   private forecastDecal: ShotForecastDecal | null = null;
   private currentForecast: number | null = null;
+  private campaignLooks: [CampaignLook, CampaignLook] = [{}, {}];
+  private dunkTier = 0;
+  private finaleTier = 12;
+  private fireworkTime = 0;
+  private finaleInFlight = false;
+  private meteorScale = 0;
+  private activeSignature = 0;
+  private campaignEffects: CampaignEffects | null = null;
+  private readonly displayedBall = new THREE.Vector3();
 
   private fallbackCanvas: HTMLCanvasElement | null = null;
   private fallbackCtx: CanvasRenderingContext2D | null = null;
@@ -124,12 +138,14 @@ export class CourtIqRenderer {
       this.scene.add(this.forecastDecal.mesh);
 
       this.chars = [
-        new PlayerCharacter3D(0, this.currentPresets[0]),
-        new PlayerCharacter3D(1, this.currentPresets[1]),
+        new PlayerCharacter3D(0, this.currentPresets[0], this.campaignLooks[0]),
+        new PlayerCharacter3D(1, this.currentPresets[1], this.campaignLooks[1]),
       ];
       this.scene.add(this.chars[0].root);
       this.scene.add(this.chars[1].root);
 
+      this.campaignEffects = new CampaignEffects();
+      this.scene.add(this.campaignEffects.group);
       this.ballCtrl = new BallVisualController();
       this.scene.add(this.ballCtrl.group);
       this.webglAvailable = true;
@@ -182,6 +198,18 @@ export class CourtIqRenderer {
     this.arena?.setQualityMode(mode === 'low');
   }
 
+  public setCampaignLook(human: CampaignLook, boss: CampaignLook, dunkTier = 0, finaleTier = 12): void {
+    this.dunkTier = dunkTier;
+    this.finaleTier = finaleTier;
+    if (!dunkTier) {
+      this.fireworkTime = 0;
+      this.finaleInFlight = false;
+    }
+    if (sameLook(this.campaignLooks[0], human) && sameLook(this.campaignLooks[1], boss)) return;
+    this.campaignLooks = [{ ...human }, { ...boss }];
+    this.rebuildCharacters();
+  }
+
   public setPlayerAppearances(preset0: number, preset1: number): void {
     if (
       this.currentPresets[0] === preset0 &&
@@ -190,14 +218,18 @@ export class CourtIqRenderer {
       return;
     }
     this.currentPresets = [preset0, preset1];
+    this.rebuildCharacters();
+  }
+
+  private rebuildCharacters(): void {
     if (this.scene && this.chars) {
       this.scene.remove(this.chars[0].root);
       this.scene.remove(this.chars[1].root);
       this.chars[0].dispose();
       this.chars[1].dispose();
       this.chars = [
-        new PlayerCharacter3D(0, preset0),
-        new PlayerCharacter3D(1, preset1),
+        new PlayerCharacter3D(0, this.currentPresets[0], this.campaignLooks[0]),
+        new PlayerCharacter3D(1, this.currentPresets[1], this.campaignLooks[1]),
       ];
       this.scene.add(this.chars[0].root);
       this.scene.add(this.chars[1].root);
@@ -205,6 +237,7 @@ export class CourtIqRenderer {
   }
 
   public triggerBasketCelebration(isDunk = false): void {
+    if (isDunk && this.finaleInFlight) this.fireworkTime = FIREWORKS_SECONDS;
     this.arena?.triggerNetSwish(isDunk);
     this.ballCtrl?.triggerRimBurst(0xfdb913);
     this.cameraCtrl?.triggerImpact('basket');
@@ -220,6 +253,7 @@ export class CourtIqRenderer {
   }
   public getPresentationState() {
     return {
+      campaign: { looks: this.campaignLooks, dunkTier: this.dunkTier, activeSignature: this.activeSignature, meteor: this.meteorScale, fireworks: this.fireworkTime > 0 },
       camera: this.cameraCtrl?.snapshot(),
       shotForecast: this.currentForecast,
       shotForecastBounds: this.forecastDecal?.screenBounds ?? null,
@@ -272,6 +306,14 @@ export class CourtIqRenderer {
     draw = true
   ): void {
     this.currentForecast = state.shotForecast ?? null;
+    const attacker = state.players[state.attackerSlot];
+    const tier = state.attackerSlot === 0 ? (attacker.campaignDunkLevel ?? this.dunkTier) : 0;
+    this.finaleInFlight = tier === this.finaleTier && attacker.finishKind === 'dunk';
+    const stunt = campaignStunt(attacker, tier, this.finaleTier, state.reducedMotion);
+    this.meteorScale = stunt?.fireball ?? 0;
+    this.activeSignature = stunt ? tier : 0;
+    this.fireworkTime = state.reducedMotion || state.phase === 'Lobby' ? 0 : Math.max(0, this.fireworkTime - realDeltaSec);
+    this.displayedBall.copy(state.ballPos);
     // Slow-motion presentation clock scaling during QuestionReady & Duel (Section 9)
     const presentationScale =
       state.phase === 'QuestionReady' || state.phase === 'Duel' ? 0.14 : 1.0;
@@ -291,7 +333,11 @@ export class CourtIqRenderer {
       !this.chars ||
       !this.ballCtrl
     ) {
-      if (draw) this.renderFallback2D(state);
+      if (stunt) {
+        const air = getAirPose(attacker);
+        moveHeldBall(this.displayedBall, stunt, new THREE.Vector3(air.x, 0, air.z));
+      }
+      if (draw) this.renderFallback2D(state, stunt?.turn);
       return;
     }
 
@@ -300,7 +346,6 @@ export class CourtIqRenderer {
       state.players[1].appearancePreset
     );
 
-    const attacker = state.players[state.attackerSlot];
     const anyOnFire = state.players[0].onFire || state.players[1].onFire;
 
     this.arena.updateScoreboard({
@@ -321,6 +366,7 @@ export class CourtIqRenderer {
 
     this.chars[0].update({
       sim: state.players[0],
+      stunt: state.attackerSlot === 0 ? stunt : undefined,
       isAttacker: state.attackerSlot === 0,
       showBlockEligibleRing: state.blockEligible,
       presentationDeltaSec,
@@ -336,12 +382,16 @@ export class CourtIqRenderer {
       ballPosition: state.ballPos,
     });
 
+    if (stunt) moveHeldBall(this.displayedBall, stunt, this.chars[state.attackerSlot].root.position);
+    this.arena.setBackboardVisible(this.fireworkTime <= .52);
+    this.campaignEffects?.update(this.fireworkTime, this.meteorScale, this.displayedBall, state.reducedMotion ? 0 : nowSec);
+    this.ballCtrl.ballMesh.visible = this.meteorScale < .28;
     this.ballCtrl.update({
-      pos: state.ballPos,
+      pos: this.displayedBall,
       phase: state.phase,
       reducedMotion: state.reducedMotion,
       deltaSec: realDeltaSec,
-      onFire: attacker.onFire,
+      onFire: attacker.onFire || this.meteorScale > .01,
       comboCount: attacker.trickCombo,
     });
 
@@ -349,7 +399,7 @@ export class CourtIqRenderer {
       phase: state.phase,
       players: state.players,
       attackerSlot: state.attackerSlot,
-      ballPos: state.ballPos,
+      ballPos: this.displayedBall,
       reducedMotion: state.reducedMotion,
       deltaSec: realDeltaSec,
       safeTop: this.overlayBounds.top,
@@ -363,7 +413,7 @@ export class CourtIqRenderer {
     }
   }
 
-  private renderFallback2D(state: RenderFrameState): void {
+  private renderFallback2D(state: RenderFrameState, rotation?: THREE.Quaternion): void {
     if (!this.fallbackCanvas || !this.fallbackCtx) return;
     const ctx = this.fallbackCtx;
     const w = this.fallbackCanvas.width;
@@ -436,12 +486,46 @@ export class CourtIqRenderer {
     // Players
     for (const slot of [0, 1] as const) {
       const p = state.players[slot];
-      const px = toX(p.x);
-      const py = toY(p.z);
-      ctx.fillStyle = slot === 0 ? '#fdb913' : '#38bdf8';
+      const signature = this.activeSignature && slot === state.attackerSlot;
+      const air = signature ? getAirPose(p) : { x: p.x, y: 0, z: p.z };
+      const px = toX(air.x);
+      const floorY = toY(air.z);
+      const py = floorY - air.y * courtSize / 16;
+      if (signature) {
+        ctx.fillStyle = 'rgba(38,28,20,.32)';
+        ctx.beginPath();
+        ctx.ellipse(px, floorY, 14, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (slot === state.attackerSlot && this.meteorScale > .65) continue;
+      ctx.save();
+      if (signature && rotation) {
+        // Project a rotating jersey into the top-down plane; names remain upright.
+        const shoulder = new THREE.Vector3(1, 0, 0).applyQuaternion(rotation);
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(rotation);
+        ctx.translate(px, py);
+        ctx.rotate(Math.atan2(shoulder.z, shoulder.x));
+        ctx.scale(1, .55 + .45 * Math.abs(up.y));
+        ctx.translate(-px, -py);
+      }
+      const look = this.campaignLooks[slot];
+      ctx.fillStyle = look.jersey ?? (slot === 0 ? '#fdb913' : '#38bdf8');
       ctx.beginPath();
       ctx.arc(px, py, 14, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#091324';
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      if (look.hair) {
+        ctx.fillStyle = look.hair;
+        ctx.fillRect(px - 9, py - 13, 18, 4);
+      }
+      if (look.shoes) {
+        ctx.fillStyle = look.shoes;
+        ctx.fillRect(px - 12, py + 10, 9, 4);
+        ctx.fillRect(px + 3, py + 10, 9, 4);
+      }
+      ctx.restore();
       ctx.fillStyle = '#091324';
       ctx.font = 'bold 12px system-ui, sans-serif';
       ctx.textAlign = 'center';
@@ -449,16 +533,36 @@ export class CourtIqRenderer {
     }
 
     // Ball
-    ctx.fillStyle = '#ea580c';
+    ctx.save();
+    if (this.meteorScale > 0) {
+      ctx.shadowColor = '#ff7526';
+      ctx.shadowBlur = 20 * this.meteorScale;
+    }
+    ctx.fillStyle = this.meteorScale > .3 ? '#ffd852' : '#ea580c';
     ctx.beginPath();
     ctx.arc(
-      toX(state.ballPos.x),
-      toY(state.ballPos.z),
-      8 + state.ballPos.y * 1.5,
+      toX(this.displayedBall.x),
+      toY(this.displayedBall.z) - (this.activeSignature ? this.displayedBall.y * courtSize / 25 : 0),
+      8 + this.displayedBall.y * 1.5 + 12 * this.meteorScale,
       0,
       Math.PI * 2
     );
     ctx.fill();
+
+    ctx.restore();
+    if (this.fireworkTime > 0) {
+      const age = FIREWORKS_SECONDS - this.fireworkTime;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, this.fireworkTime * 2);
+      for (let i = 0; i < 36; i++) {
+        const angle = i * 2.39996;
+        const distance = (.12 + (i % 5) * .018) * age * courtSize;
+        ctx.fillStyle = ['#ffe055','#ff6585','#5de8ff'][i % 3];
+        ctx.fillRect(toX(COURT_GEOMETRY.hoopX) + Math.cos(angle) * distance,
+          toY(COURT_GEOMETRY.hoopZ) + Math.sin(angle) * distance + age * age * 9, 4, 4);
+      }
+      ctx.restore();
+    }
 
     // Compatibility notice banner
     ctx.fillStyle = '#94a3b8';

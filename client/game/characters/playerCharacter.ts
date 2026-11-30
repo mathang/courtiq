@@ -8,6 +8,8 @@ import {
   APPEARANCE_PRESETS,
   LegacyPlayerCharacter3D,
 } from "./legacyPlayerCharacter";
+import { poseCampaignBody, type CampaignStunt } from '../animation/campaignDunk';
+import { addHairStyle, type CampaignLook } from './campaignLook';
 import { StreetballRig } from "./streetballRig";
 import { smoothMotion } from "../../../shared/rules/motionCurves";
 import { characterForAppearance, normaliseAppearancePreset, paletteForAppearance } from "../../../shared/config/appearance";
@@ -28,6 +30,7 @@ function loadAsset(url: string): Promise<GLTF> {
 }
 export interface PlayerRenderParams {
   sim: PlayerSimState;
+  stunt?: CampaignStunt;
   isAttacker: boolean;
   showBlockEligibleRing: boolean;
   presentationDeltaSec: number;
@@ -49,6 +52,7 @@ export class PlayerCharacter3D {
   private fireRing!: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   private accentMaterial: THREE.MeshStandardMaterial | null = null;
   private auraPulse = 0;
+  private campaignHair: THREE.Mesh | null = null;
   private shadow: THREE.Mesh<
     THREE.PlaneGeometry,
     THREE.MeshBasicMaterial
@@ -66,6 +70,7 @@ export class PlayerCharacter3D {
   constructor(
     private slot: PlayerSlot,
     private presetId = 0,
+    private look: CampaignLook = {},
   ) {
     this.presetId = normaliseAppearancePreset(presetId);
     this.canvas.width = 1024;
@@ -74,7 +79,7 @@ export class PlayerCharacter3D {
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.flipY = false;
     this.texture.anisotropy = 4;
-    this.fallback = new LegacyPlayerCharacter3D(slot, this.presetId);
+    this.fallback = new LegacyPlayerCharacter3D(slot, this.presetId, this.look);
     this.root.add(this.fallback.root);
     this.ready = loadAsset(characterForAppearance(this.presetId).assetUrl)
       .then((gltf) => {
@@ -96,10 +101,17 @@ export class PlayerCharacter3D {
             m.color
               .setHex(preset.skinHex)
               .lerp(new THREE.Color(0xbc815b), 0.18);
-          if (m.name === "Hair") m.color.setHex(preset.hairHex);
+          if (m.name === "Hair") m.color.set(this.look.hair ?? preset.hairHex);
+          if (this.look.jersey && m.name === "KitNavy") {
+            m.color.set(this.look.jersey).multiplyScalar(.30);
+          }
           if (m.name === "TeamAccent") {
-            m.color.setHex(slot === 0 ? 0xffbd2d : 0x29c6de);
+            m.color.set(this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de));
             this.accentMaterial = m;
+          }
+          if (this.look.shoes && /^Shoe_(Upper|Accent|Sole)/i.test(o.name)) {
+            m.color.set(this.look.shoes);
+            if (m.name === "Sole") m.color.lerp(new THREE.Color(0xffffff), .5);
           }
           if (m.name === "Jersey") {
             m.color.setHex(0xffffff);
@@ -110,6 +122,7 @@ export class PlayerCharacter3D {
         this.body.add(avatar);
         this.root.add(this.body);
         this.rig = new StreetballRig(avatar, this.body, gltf.animations);
+        if (this.look.hair) this.campaignHair = addHairStyle(avatar, this.look.hair);
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 64;
         const context = canvas.getContext("2d")!,
@@ -168,14 +181,24 @@ export class PlayerCharacter3D {
     if (this.jerseyName === name) return;
     this.jerseyName = name;
     const ctx = this.canvas.getContext("2d")!;
-    ctx.fillStyle = this.slot === 0 ? "#ffbd2d" : "#29c6de";
+    ctx.fillStyle = this.look.jersey ?? (this.slot === 0 ? "#ffbd2d" : "#29c6de");
     ctx.fillRect(0, 0, 1024, 1024);
     // Subtle woven cloth, baked into the same surface as the name and number.
     ctx.fillStyle = "rgba(255,255,255,.055)";
     for (let y = 0; y < 1024; y += 6) ctx.fillRect(0, y, 1024, 1);
     ctx.fillStyle = "rgba(10,26,45,.035)";
     for (let x = 0; x < 1024; x += 6) ctx.fillRect(x, 0, 1, 1024);
-    const ink = this.slot === 0 ? "#111e36" : "#ffffff";
+    const ink = this.look.jersey
+      ? new THREE.Color(this.look.jersey).getHSL({ h: 0, s: 0, l: 0 }).l > .35 ? "#111e36" : "#ffffff"
+      : this.slot === 0 ? "#111e36" : "#ffffff";
+    if (this.look.jersey) {
+      ctx.fillStyle = "rgba(255,255,255,.17)";
+      for (let y = 75; y < 1024; y += 180) {
+        ctx.beginPath();
+        ctx.moveTo(0,y); ctx.lineTo(1024,y-145); ctx.lineTo(1024,y-105); ctx.lineTo(0,y+40);
+        ctx.fill();
+      }
+    }
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const [x, back] of [
@@ -253,6 +276,7 @@ export class PlayerCharacter3D {
     );
     this.visualYaw = this.body.rotation.y;
     this.wasDunk = dunk;
+    poseCampaignBody(this.body, params.stunt);
     this.contest.visible = !params.isAttacker && params.showBlockEligibleRing;
     this.auraPulse += params.presentationDeltaSec * 7.5;
     const comboGlow = p.onFire || p.trickCombo >= 2;
@@ -297,6 +321,8 @@ export class PlayerCharacter3D {
     this.shadow?.material.map?.dispose();
     this.shadow?.material.dispose();
     this.fallback?.dispose();
+    this.campaignHair?.geometry.dispose();
+    if (this.campaignHair) (this.campaignHair.material as THREE.Material).dispose();
     this.ownedMaterials.forEach((m) => m.dispose());
     this.texture.dispose();
     for (const ring of [this.ring, this.contest, this.fireRing]) {

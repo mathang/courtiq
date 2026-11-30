@@ -71,7 +71,10 @@ export function createAiQuestionPlanAtDuelStart(params: {
 // Computer Basketball Behaviour State Machine (Section 12)
 // ============================================================================
 
+export type CampaignRivalStyle = 'driver' | 'shooter' | 'stopper';
+
 export interface AiBasketballBrainState {
+  rivalStyle?: CampaignRivalStyle;
   targetSpot: CourtPoint2D;
   retargetTimerSec: number;
   possessionElapsedSec: number;
@@ -89,15 +92,20 @@ export interface AiBasketballBrainState {
   shotDecisionDeadlineSec: number;
 }
 
-export function createAiBasketballBrainState(rng: () => number = Math.random): AiBasketballBrainState {
-  const wantsDunk = rng() < 0.68;
+export function createAiBasketballBrainState(
+  rng: () => number = Math.random,
+  rivalStyle?: CampaignRivalStyle,
+): AiBasketballBrainState {
+  const driveChance = rivalStyle === 'driver' ? 0.9 : rivalStyle === 'shooter' ? 0.15 : 0.68;
+  const wantsDunk = rng() < driveChance;
   const driveSide = rng() < 0.5 ? -1 : 1;
-  const targetSpot = wantsDunk ? { x: driveSide * 1.4, z: -3.4 } : pickOffensiveTargetSpot(rng);
+  const targetSpot = wantsDunk ? { x: driveSide * 1.4, z: -3.4 } : pickOffensiveTargetSpot(rng, rivalStyle);
   const retargetTimerSec = 2.0 + rng() * 0.8;
   const styles: DunkStyle[] = ['tomahawk', 'windmill', '360', 'reverse'];
   const styleUnit = clamp((retargetTimerSec - 2.0) / 0.8, 0, 0.999);
   const preferredDunkStyle = styles[Math.floor(styleUnit * styles.length)];
   return {
+    rivalStyle,
     targetSpot,
     retargetTimerSec,
     possessionElapsedSec: 0,
@@ -112,8 +120,10 @@ export function createAiBasketballBrainState(rng: () => number = Math.random): A
   };
 }
 
-function pickOffensiveTargetSpot(rng: () => number): CourtPoint2D {
-  const spots = [
+function pickOffensiveTargetSpot(rng: () => number, style?: CampaignRivalStyle): CourtPoint2D {
+  const spots = style === 'shooter' ? [
+    { x: -4.9, z: -0.1 }, { x: 4.9, z: -0.1 }, { x: 0, z: 1.95 },
+  ] : [
     { x: -2.7, z: -2.1 }, { x: 2.7, z: -2.1 }, { x: 0, z: -1.6 },
     { x: -1.6, z: -3.3 }, { x: 1.6, z: -3.3 },
     { x: -4.5, z: -0.3 }, { x: 4.5, z: -0.3 }, { x: 0, z: 1.6 },
@@ -252,7 +262,7 @@ export function stepAiBasketballDecision(params: BasketballDecisionParams): AiMo
 
     // A drive's lane is selected once, not from the sign of x on every tick.
     if (!brain.wantsDunk && brain.retargetTimerSec <= 0 && !nearTarget) {
-      brain.targetSpot = pickOffensiveTargetSpot(rng);
+      brain.targetSpot = pickOffensiveTargetSpot(rng, brain.rivalStyle);
       brain.retargetTimerSec = 1.8;
     }
     const goal = behindRim
@@ -355,7 +365,8 @@ export function stepAiBasketballDecision(params: BasketballDecisionParams): AiMo
   const driving = rimSpeed > 1.6;
   const defendingRim = (aiPos.x - observed.x) * rimX + (aiPos.z - observed.z) * rimZ > 0;
   const lead = ({ beginner: 0.06, intermediate: 0.15, advanced: 0.21 })[params.difficulty];
-  const guardGap = Math.min(hoopDistance * 0.55, steppingAway ? 0.85 : driving ? 1.45 : 1.08);
+  const cushion = steppingAway ? 0.85 : driving ? 1.45 : 1.08;
+  const guardGap = Math.min(hoopDistance * 0.55, brain.rivalStyle === 'stopper' ? cushion * 0.74 : cushion);
   // Cut off a drive chest-first, then step up toward a retreating shooter. From behind, recover
   // goal-side on the open lane rather than circling the attacker on a separate route.
   const laneLead = Math.min(1.35, Math.max(0, hoopDistance - guardGap), Math.max(0, rimSpeed * lead));

@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
+import { COURT_GEOMETRY } from '../../shared/config/balance';
+import { createAiBasketballBrainState, stepAiBasketballDecision } from '../../shared/rules/aiOpponent';
+import { canAutoDunk } from '../../shared/rules/finishing';
+import { AuthoritativeMatchEngine, type MatchEngineOptions } from '../../shared/rules/matchStateMachine';
+
+function createMatch(campaignDunkLevel: number, mode: MatchEngineOptions['mode'] = 'solo', priorQuestionIds: string[] = []) {
+  const match = new AuthoritativeMatchEngine({
+    matchId: 'campaign-dunk', mode, campaignDunkLevel, priorQuestionIds, seed: 33,
+    pack: BUNDLED_QUESTION_PACKS[0], roomPresetId: 'standard', sessionLengthId: 'quick',
+    player0: { id: 'home', pseudonym: 'Home' },
+    player1: { id: 'away', pseudonym: 'Away', isAi: true },
+  });
+  match.startMatch();
+  return match;
+}
+
+describe('earned solo finishes', () => {
+  it.each([
+    [0, 'jump'], [1, 'jump'], [6, 'jump'], [11, 'jump'], [12, 'dunk'],
+    [13, 'jump'], [12.5, 'jump'],
+  ] as const)('level %s from a stationary wing gives a %s', (level, finish) => {
+    const match = createMatch(level);
+    Object.assign(match.players[0], { x: 4, z: -2, vx: 0, vz: 0 });
+    match.initiateShotAttempt();
+    expect(match.players[0].finishKind).toBe(finish);
+    expect(match.activeDuel?.releaseSnapshot.pointValue).toBe(2);
+    expect(match.phase).toBe('QuestionReady');
+    if (finish === 'dunk') expect(match.players[0].dunkStyle).toBe('windmill');
+  });
+
+  it.each([
+    [0, COURT_GEOMETRY.hoopZ + 6.74, true], [0, COURT_GEOMETRY.hoopZ + 6.75, false],
+    [0, COURT_GEOMETRY.hoopZ + 7, false], [6.59, -5.9, true], [-6.59, -5.9, true],
+    [6.6, -5.9, false], [-6.65, -5.9, false], [5, 0, false],
+  ] as const)('the final unlock respects the arc and corners at (%s, %s)', (x, z, inside) => {
+    expect(canAutoDunk({ x, z, vx: 0, vz: 0, campaignDunkLevel: 12 })).toBe(inside);
+  });
+
+  it('uses the unlocked windmill base on paint drives throughout the campaign', () => {
+    for (const level of [1, 6, 12]) {
+      const match = createMatch(level);
+      Object.assign(match.players[0], { x: 0, z: -2, vz: -2 });
+      match.initiateShotAttempt();
+      expect(match.players[0]).toMatchObject({ finishKind: 'dunk', dunkStyle: 'windmill', campaignDunkLevel: level });
+    }
+  });
+
+  it('keeps CPU and online players on regular finishing rules', () => {
+    const solo = createMatch(12);
+    solo.scoreState = { ...solo.scoreState, currentAttacker: 1 };
+    Object.assign(solo.players[1], { x: 4, z: -2, vx: 0, vz: 0 });
+    solo.initiateShotAttempt();
+    expect(solo.players[1].finishKind).toBe('jump');
+
+    const online = createMatch(12, 'online');
+    Object.assign(online.players[0], { x: 4, z: -2, vx: 0, vz: 0 });
+    online.initiateShotAttempt();
+    expect(online.players[0].finishKind).toBe('jump');
+  });
+});
+
+describe('campaign question rotation', () => {
+  it('resumes with the remaining questions and starts a fresh cycle after exhaustion', () => {
+    const ids = BUNDLED_QUESTION_PACKS[0].questions.filter(q => q.status === 'approved').map(q => q.id);
+    const remaining = ids[ids.length - 1];
+    const first = createMatch(0, 'solo', [...ids.slice(0, -1), 'obsolete-question']);
+    first.initiateShotAttempt();
+    expect(first.activeDuel?.question.id).toBe(remaining);
+    expect(first.getQuestionCycle().sort()).toEqual([...ids].sort());
+
+    const second = createMatch(0, 'solo', first.getQuestionCycle());
+    second.initiateShotAttempt();
+    expect(second.getQuestionCycle()).toEqual([second.activeDuel?.question.id]);
+    expect(ids).toContain(second.activeDuel?.question.id);
+  });
+});
+
+describe('campaign opponent styles', () => {
+  it('makes a driver attack the lane and a shooter set up outside the arc under the same conditions', () => {
+    const driver = createAiBasketballBrainState(() => 0.52, 'driver');
+    const shooter = createAiBasketballBrainState(() => 0.52, 'shooter');
+    const distance = (p: { x: number; z: number }) => Math.hypot(p.x, p.z - COURT_GEOMETRY.hoopZ);
+    expect(driver.wantsDunk).toBe(true);
+    expect(distance(driver.targetSpot)).toBeLessThan(3.4);
+    expect(shooter.wantsDunk).toBe(false);
+    expect(distance(shooter.targetSpot)).toBeGreaterThan(COURT_GEOMETRY.threePointRadiusM);
+
+    const params = { isAttacker: true, aiPos: shooter.targetSpot, opponentPos: { x: 0, z: -3 },
+      difficulty: 'intermediate' as const, movementClockRemainingMs: 9500, deltaSec: 1.7, rng: () => 0.52 };
+    expect(stepAiBasketballDecision({ ...params, brain: shooter }).shoot).toBe(true);
+    expect(stepAiBasketballDecision({ ...params, brain: driver }).shoot).toBe(false);
+  });
+
+  it('brings the stopper closer to the ball without granting an out-of-reach steal', () => {
+    const normal = createAiBasketballBrainState(() => 0.55);
+    const stopper = createAiBasketballBrainState(() => 0.55, 'stopper');
+    const params = { isAttacker: false, aiPos: { x: 0, z: -2 }, opponentPos: { x: 0, z: 0 },
+      difficulty: 'intermediate' as const, movementClockRemainingMs: 8000, deltaSec: 0.1, rng: () => 0.55 };
+    stepAiBasketballDecision({ ...params, brain: normal });
+    expect(stepAiBasketballDecision({ ...params, brain: stopper }).defense).toBeUndefined();
+    expect(Math.abs(stopper.targetSpot.z)).toBeLessThan(Math.abs(normal.targetSpot.z));
+  });
+});

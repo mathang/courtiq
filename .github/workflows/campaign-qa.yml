@@ -1,0 +1,19 @@
+name: Verify campaign engine and renderer
+on:
+  push:
+    branches: [qa/spx101-season-2026]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run tests/rules/campaignDunks.test.ts tests/render/campaignStunts.test.ts tests/rules/progression.test.ts
+      - run: npm run build
