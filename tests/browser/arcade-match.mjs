@@ -12,6 +12,7 @@ const browser = await chromium.launch({
   args: process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 const report = [];
+const campaign = process.argv.includes('--campaign');
 
 try {
   viewportLoop: for (const [name, width, height, touch] of [
@@ -69,7 +70,14 @@ try {
     await page.selectOption('#select-session-length', 'quick');
     await page.selectOption('#select-ai-difficulty', 'intermediate');
     await page.locator('#lobby-options > summary').click();
-    await click('#btn-start-solo');
+    if (campaign) {
+      await click('#btn-open-campaign');
+      await page.locator('#campaign-dialog').waitFor({ state: 'visible' });
+      await photo('campaign-map');
+      await click('#campaign-opponents [data-boss-index="0"]');
+    } else {
+      await click('#btn-start-solo');
+    }
     await step(70);
     const first = await state();
     assert.equal(first.phase, 'Possession');
@@ -174,12 +182,13 @@ try {
         assert.ok(q, 'Question comes from the approved packs');
         await step(Math.max(0, live.duel.readingMs - live.duel.elapsedMs) + 35);
         const options = await page.locator('#q-options-grid .opt-text').allTextContents();
-        const selected = q.options.find(option => rounds.length === 1 ? option.id !== q.correctOptionId : option.id === q.correctOptionId);
+        if (campaign) assert.equal(q.week, 1, 'Opening campaign match must train Week 1');
+        const selected = q.options.find(option => !campaign && rounds.length === 1 ? option.id !== q.correctOptionId : option.id === q.correctOptionId);
         const index = options.findIndex(option => option.trim() === selected.text.trim());
         assert.ok(index >= 0);
         if (touch) await click('#btn-opt-' + index);
         else await page.keyboard.press('Digit' + (index + 1));
-        await page.locator('#feedback-overlay').waitFor({ state: 'visible' });
+        // Advance the deterministic match clock before waiting for the AI response.
       }
       for (let i = 0; i < 30 && (await state()).phase !== 'Feedback'; i++) await step(600);
       current = await state();
@@ -199,6 +208,18 @@ try {
     assert.deepEqual(roomRequests, []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await photo('results');
+    if (campaign) {
+      await page.locator('#campaign-result').waitFor({ state: 'visible' });
+      const result = (await page.locator('#campaign-result').innerText()).trim();
+      assert.ok(result.length > 12, result);
+      await click('#btn-result-campaign');
+      await page.locator('#campaign-dialog').waitFor({ state: 'visible' });
+      await click('#btn-campaign-locker');
+      await photo('campaign-locker');
+      if (end.score[0] > end.score[1]) {
+        assert.ok(await page.locator('#campaign-locker-items [data-item-id]').count() >= 1);
+      }
+    }
     report.push({ name, viewport: [width, height], score: end.score, attacking: attacked, defending: defended, stepbackDistance, rounds });
     console.log(JSON.stringify(report.at(-1)));    await writeFile(`${output}/report.json`, JSON.stringify(report, null, 2));
     await page.close();

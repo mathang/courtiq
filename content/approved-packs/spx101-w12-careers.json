@@ -1,0 +1,50 @@
+{
+  "packId": "spx101-w12-careers",
+  "course": "SPX101",
+  "packVersion": 1,
+  "title": "SPX101 Week 12: Careers & Thinking Ahead",
+  "description": "Original formative practice based on published SPX101 teaching materials.",
+  "approvedBy": "CourtIQ source check (AI-authored practice)",
+  "approvedAtIso": "2026-11-30T00:00:00Z",
+  "questions": [
+    {
+      "id": "spx101-w12-integration-case",
+      "version": 1,
+      "course": "SPX101",
+      "week": 12,
+      "topic": "Career reflection",
+      "learningOutcome": "Use evidence of skills to select a next step",
+      "stem": "A student is exploring sport science placements. Which next step gives a supervisor the clearest evidence of their current skills?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Share a brief de-identified example of analysis and explain their role"
+        },
+        {
+          "id": "b",
+          "text": "List a preferred job title with no example"
+        },
+        {
+          "id": "c",
+          "text": "Promise to undertake every role in the service"
+        },
+        {
+          "id": "d",
+          "text": "Report only how many sport science posts they follow"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A concrete example gives the supervisor a basis for feedback and matching placement tasks.",
+      "optionFeedback": {
+        "b": "A job title does not demonstrate a skill.",
+        "c": "A broad promise does not show current competence.",
+        "d": "Following posts offers little evidence of applied analysis."
+      },
+      "sourceRef": "[CANVAS-W12-P423] Careers & Thinking Ahead",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    }
+  ]
+}

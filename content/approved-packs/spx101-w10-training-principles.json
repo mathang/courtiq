@@ -1,0 +1,50 @@
+{
+  "packId": "spx101-w10-training-principles",
+  "course": "SPX101",
+  "packVersion": 1,
+  "title": "SPX101 Week 10: Training Principles",
+  "description": "Original formative practice based on published SPX101 teaching materials.",
+  "approvedBy": "CourtIQ source check (AI-authored practice)",
+  "approvedAtIso": "2026-11-30T00:00:00Z",
+  "questions": [
+    {
+      "id": "spx101-w10-integration-case",
+      "version": 1,
+      "course": "SPX101",
+      "week": 10,
+      "topic": "Progressive overload",
+      "learningOutcome": "Adjust a programme using the response to training",
+      "stem": "A trainee completes the planned cycling sessions comfortably for two weeks and reports good recovery. Which adjustment best tests a modest progression?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase one planned demand and monitor the response"
+        },
+        {
+          "id": "b",
+          "text": "Increase duration and intensity to maximum together"
+        },
+        {
+          "id": "c",
+          "text": "Use the same cycling session indefinitely"
+        },
+        {
+          "id": "d",
+          "text": "Remove all easy sessions immediately"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A measured change lets the coach observe how the trainee responds to a higher demand.",
+      "optionFeedback": {
+        "b": "Changing several demands sharply makes response hard to interpret.",
+        "c": "An unchanged stimulus can cease to challenge the trainee.",
+        "d": "Recovery sessions can still support the training plan."
+      },
+      "sourceRef": "[CANVAS-W10-P413] Training Principles",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    }
+  ]
+}

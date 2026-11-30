@@ -8,8 +8,22 @@ import {
 } from '../../shared/content/question-schema';
 
 describe('Question pack validation & option shuffling (Sections 10 & 15)', () => {
-  it('validates both bundled SPX101 approved packs (45 and 40 questions)', () => {
-    expect(BUNDLED_QUESTION_PACKS.length).toBe(2);
+  it('covers all twelve weeks and preserves the original assessment banks', () => {
+    expect(BUNDLED_QUESTION_PACKS).toHaveLength(12);
+    const weeks = new Set<number>();
+    const ids = new Set<string>();
+    for (const pack of BUNDLED_QUESTION_PACKS) {
+      expect(validateQuestionPack(pack).errors).toEqual([]);
+      const week = pack.questions[0].week;
+      weeks.add(week);
+      for (const question of pack.questions) {
+        expect(question.week).toBe(week);
+        expect(question.sourceRef.trim().length).toBeGreaterThan(0);
+        expect(ids.has(question.id)).toBe(false);
+        ids.add(question.id);
+      }
+    }
+    expect([...weeks].sort((a, b) => a - b)).toEqual(Array.from({length: 12}, (_, i) => i + 1));
 
     const w09 = BUNDLED_QUESTION_PACKS[0];
     const w09Val = validateQuestionPack(w09);

@@ -160,7 +160,7 @@ describe('Learning-powered Fire and learner-paced explanations', () => {
     e.acknowledgeFeedback(0, d.duelId); step(e, 10000); expect(e.phase).toBe('Feedback');
     expect(fb.continueReady).toEqual([true, false]); e.acknowledgeFeedback(1, d.duelId); expect(e.phase).toBe('Possession');
   });
-  it('covers all 255 distractors in the 85 bundled questions and keeps every explanation out of public payloads', () => {
+  it('covers every distractor in the bundled questions and keeps every explanation out of public payloads', () => {
     let count = 0;
     for (const pack of BUNDLED_QUESTION_PACKS) for (const q of pack.questions) {
       const wrong = q.options.filter(o => o.id !== q.correctOptionId);
@@ -169,7 +169,7 @@ describe('Learning-powered Fire and learner-paced explanations', () => {
       const publicQ = toPublicDuelQuestion(q, q.options, q.readingMs, q.answerWindowMs);
       expect(publicQ).not.toHaveProperty('optionFeedback'); expect(publicQ).not.toHaveProperty('correctOptionId');
     }
-    expect(count).toBe(255);
+    expect(count).toBe(BUNDLED_QUESTION_PACKS.reduce((total, pack) => total + pack.questions.length * 3, 0));
     const pack = BUNDLED_QUESTION_PACKS[0];
     expect(validateQuestionPack({ ...pack, questions: [{ ...pack.questions[0], optionFeedback: { unknown: 'wrong key' } }] }).valid).toBe(false);
     expect(validateQuestionPack({ ...pack, questions: [{ ...pack.questions[0], optionFeedback: [] }] }).valid).toBe(false);

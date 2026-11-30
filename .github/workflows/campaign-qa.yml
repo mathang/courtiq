@@ -1,13 +1,13 @@
-name: Verify campaign engine and renderer
+name: Verify SPX101 campaign
 on:
   push:
     branches: [qa/spx101-season-2026]
 permissions:
   contents: read
 jobs:
-  preflight:
+  campaign:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,5 +15,41 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx vitest run tests/rules/campaignDunks.test.ts tests/render/campaignStunts.test.ts tests/rules/progression.test.ts
+      - run: npm test
       - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install chromium
+      - name: Play campaign matches and verify unlocks
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/courtiq-vite.log 2>&1 &
+          for attempt in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          failures=0
+          node tests/browser/arcade-match.mjs --campaign || failures=1
+          node tests/browser/campaign-locker.mjs || failures=1
+          node --import tsx tests/browser/campaign-rewards.mjs || failures=1
+          node tests/browser/broadcast-audio.mjs || failures=1
+          exit "$failures"
+      - name: Save playtest captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campaign-playtest
+          path: output/
+      - name: Review campaign screenshots
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64, glob, io
+          from PIL import Image, ImageOps
+          paths = []
+          for pattern in ['*desktop-campaign-map.png', '*portrait-campaign-map.png', '*portrait-results.png', '*meteor*.png', '*fireworks*.png']:
+              found = glob.glob('output/**/' + pattern, recursive=True)
+              if found: paths.append(found[0])
+          if paths:
+              sheet = Image.new('RGB', (320 * len(paths), 360), '#171c27')
+              for n, filename in enumerate(paths):
+                  tile = ImageOps.contain(Image.open(filename).convert('RGB'), (320, 360))
+                  sheet.paste(tile, (n*320 + (320-tile.width)//2, (360-tile.height)//2))
+              image = io.BytesIO()
+              sheet.save(image, 'JPEG', quality=62)
+              print('COURTIQ_CAPTURE=' + base64.b64encode(image.getvalue()).decode())
+          PY

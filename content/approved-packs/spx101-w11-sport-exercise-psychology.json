@@ -1,0 +1,50 @@
+{
+  "packId": "spx101-w11-sport-exercise-psychology",
+  "course": "SPX101",
+  "packVersion": 1,
+  "title": "SPX101 Week 11: Sport & Exercise Psychology",
+  "description": "Original formative practice based on published SPX101 teaching materials.",
+  "approvedBy": "CourtIQ source check (AI-authored practice)",
+  "approvedAtIso": "2026-11-30T00:00:00Z",
+  "questions": [
+    {
+      "id": "spx101-w11-integration-case",
+      "version": 1,
+      "course": "SPX101",
+      "week": 11,
+      "topic": "Coping planning",
+      "learningOutcome": "Select a strategy for managing a practical barrier",
+      "stem": "Rain frequently disrupts a participant's walking plan. Which statement is a coping plan?",
+      "options": [
+        {
+          "id": "a",
+          "text": "If rain closes the track, I will walk in the covered centre at lunch"
+        },
+        {
+          "id": "b",
+          "text": "I intend to be more active this semester"
+        },
+        {
+          "id": "c",
+          "text": "Walking three times a week is important to me"
+        },
+        {
+          "id": "d",
+          "text": "Most of my teammates enjoy being outdoors"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A coping plan identifies a barrier and a specific response that the person can carry out.",
+      "optionFeedback": {
+        "b": "A goal does not provide a response to the barrier.",
+        "c": "A personal value does not specify what to do when it rains.",
+        "d": "A group preference does not create an alternative session."
+      },
+      "sourceRef": "[CANVAS-W11-P417] Sport & Exercise Psychology",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    }
+  ]
+}

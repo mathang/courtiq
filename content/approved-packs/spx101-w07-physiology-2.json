@@ -1,0 +1,50 @@
+{
+  "packId": "spx101-w07-physiology-2",
+  "course": "SPX101",
+  "packVersion": 1,
+  "title": "SPX101 Week 7: Physiology Part 2",
+  "description": "Original formative practice based on published SPX101 teaching materials.",
+  "approvedBy": "CourtIQ source check (AI-authored practice)",
+  "approvedAtIso": "2026-11-30T00:00:00Z",
+  "questions": [
+    {
+      "id": "spx101-w07-integration-case",
+      "version": 1,
+      "course": "SPX101",
+      "week": 7,
+      "topic": "Energy systems",
+      "learningOutcome": "Compare contributions to ATP supply",
+      "stem": "A cyclist starts a six-second sprint. Which account best explains the rapid rise in power?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Phosphagen supply rises rapidly while other pathways also contribute"
+        },
+        {
+          "id": "b",
+          "text": "Only the phosphagen pathway is active"
+        },
+        {
+          "id": "c",
+          "text": "Oxygen use stops during the sprint"
+        },
+        {
+          "id": "d",
+          "text": "The aerobic system supplies ATP only during recovery"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "ATP pathways overlap throughout exercise, but their relative rates and capacities differ.",
+      "optionFeedback": {
+        "b": "Even a very short bout uses several pathways.",
+        "c": "Muscle oxygen use continues during a sprint.",
+        "d": "Aerobic metabolism contributes during activity as well as recovery."
+      },
+      "sourceRef": "[CANVAS-W07-P462] Physiology Part 2",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "packId": "spx101-w08-practice-reflection",
+  "course": "SPX101",
+  "packVersion": 1,
+  "title": "SPX101 Week 8: Practice + Reflection = Mastery",
+  "description": "Original formative practice based on published SPX101 teaching materials.",
+  "approvedBy": "CourtIQ source check (AI-authored practice)",
+  "approvedAtIso": "2026-11-30T00:00:00Z",
+  "questions": [
+    {
+      "id": "spx101-w08-integration-case",
+      "version": 1,
+      "course": "SPX101",
+      "week": 8,
+      "topic": "Standardising grip testing",
+      "learningOutcome": "Use reflection to improve repeatability",
+      "stem": "A student notices that their partner bent the elbow differently on each grip attempt. What should change at the next session?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Demonstrate and record the prescribed position before every trial"
+        },
+        {
+          "id": "b",
+          "text": "Keep the best reading and ignore posture"
+        },
+        {
+          "id": "c",
+          "text": "Add more trials without changing the cue"
+        },
+        {
+          "id": "d",
+          "text": "Switch hands after each weak result"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A consistent position makes repeated grip measurements easier to interpret.",
+      "optionFeedback": {
+        "b": "A high reading can still reflect a different position.",
+        "c": "Additional trials repeat the same source of variation.",
+        "d": "Changing sides introduces another difference."
+      },
+      "sourceRef": "[CANVAS-W08-P468] Practice + Reflection = Mastery",
+      "difficulty": "intermediate",
+      "readingMs": 3500,
+      "answerWindowMs": 16000,
+      "status": "approved"
+    }
+  ]
+}
