@@ -347,6 +347,10 @@ export class CourtIqArena3D {
     this.buildArticulatedCrowd(lowQuality ? 18 : 52);
   }
 
+  public setBackboardVisible(visible: boolean): void {
+    this.backboardPivot.visible = visible;
+  }
+
   public setQualityMode(lowQuality: boolean): void {
     this.disposeCrowdMeshes();
     this.buildArticulatedCrowd(lowQuality ? 18 : 52);
@@ -1066,11 +1070,16 @@ export class CourtIqArena3D {
     // Subtle two-tone perimeter stain inside 3PT arc vs outside
     const hoopPxX = toPxX(COURT_GEOMETRY.hoopX);
     const hoopPxZ = toPxZ(COURT_GEOMETRY.hoopZ);
-    const arcRadiusPx = COURT_GEOMETRY.threePointRadiusM * ((scaleX + scaleZ) * 0.5);
+    const radius = COURT_GEOMETRY.threePointRadiusM;
+    const corner = COURT_GEOMETRY.threePointCornerM;
+    const cornerAngle = Math.acos(corner / radius);
+    const threePointLine = new Path2D();
+    threePointLine.moveTo(toPxX(COURT_GEOMETRY.hoopX + corner), courtTop);
+    threePointLine.ellipse(hoopPxX, hoopPxZ, radius * scaleX, radius * scaleZ,
+      0, cornerAngle, Math.PI - cornerAngle);
+    threePointLine.lineTo(toPxX(COURT_GEOMETRY.hoopX - corner), courtTop);
     ctx.fillStyle = 'rgba(255, 224, 172, 0.08)';
-    ctx.beginPath();
-    ctx.arc(hoopPxX, hoopPxZ, arcRadiusPx, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fill(threePointLine);
 
     // Center-court original CourtIQ streetball medallion
     const crestZ = toPxZ(3.35);
@@ -1122,18 +1131,7 @@ export class CourtIqArena3D {
     // Three-point arc (6.75m radius around hoop (0, -5.25))
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.arc(hoopPxX, hoopPxZ, arcRadiusPx, 0.16 * Math.PI, 0.84 * Math.PI);
-    ctx.stroke();
-
-    // Corner 3-point straight lines to baseline
-    const cornerOffset = 6.6;
-    ctx.beginPath();
-    ctx.moveTo(toPxX(-cornerOffset), courtTop);
-    ctx.lineTo(toPxX(-cornerOffset), toPxZ(-2.3));
-    ctx.moveTo(toPxX(cornerOffset), courtTop);
-    ctx.lineTo(toPxX(cornerOffset), toPxZ(-2.3));
-    ctx.stroke();
+    ctx.stroke(threePointLine);
 
     // Free-throw circle
     ctx.beginPath();

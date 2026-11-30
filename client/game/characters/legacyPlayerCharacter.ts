@@ -49,6 +49,9 @@ export const APPEARANCE_PRESETS: readonly AppearancePresetOption[] = [
   },
 ];
 
+import { poseCampaignBody, type CampaignStunt } from '../animation/campaignDunk';
+import type { CampaignLook } from './campaignLook';
+
 interface LimbRig { pivot: THREE.Group; joint: THREE.Group; }
 
 export class LegacyPlayerCharacter3D {
@@ -68,7 +71,7 @@ export class LegacyPlayerCharacter3D {
   private readonly nameTexture: THREE.CanvasTexture;
   private readonly nameColour: string;
 
-  constructor(slot: PlayerSlot, appearancePreset = 0) {
+  constructor(slot: PlayerSlot, appearancePreset = 0, look: CampaignLook = {}) {
     this.nameCanvas.width = 512; this.nameCanvas.height = 96;
     this.nameTexture = new THREE.CanvasTexture(this.nameCanvas);
     this.nameTexture.colorSpace = THREE.SRGBColorSpace;
@@ -76,11 +79,11 @@ export class LegacyPlayerCharacter3D {
     const preset = APPEARANCE_PRESETS[appearancePreset % 4] ?? APPEARANCE_PRESETS[0];
     const isSky = characterForAppearance(appearancePreset).key === 'sky';
     const skin = new THREE.MeshStandardMaterial({ color: preset.skinHex, roughness: 0.65 });
-    const jersey = new THREE.MeshStandardMaterial({ color: slot === 0 ? 0xfdb913 : 0x00a8e8, roughness: 0.75 });
+    const jersey = new THREE.MeshStandardMaterial({ color: look.jersey ?? (slot === 0 ? 0xfdb913 : 0x00a8e8), roughness: 0.75 });
     const shorts = new THREE.MeshStandardMaterial({ color: slot === 0 ? 0x082a48 : 0x082f49, roughness: 0.8 });
-    const shoes = new THREE.MeshStandardMaterial({ color: slot === 0 ? 0xf8fafc : 0x183147, roughness: 0.5 });
+    const shoes = new THREE.MeshStandardMaterial({ color: look.shoes ?? (slot === 0 ? 0xf8fafc : 0x183147), roughness: 0.5 });
     const band = new THREE.MeshStandardMaterial({ color: preset.headbandHex });
-    const hair = new THREE.MeshStandardMaterial({ color: preset.hairHex, roughness: 1 });
+    const hair = new THREE.MeshStandardMaterial({ color: look.hair ?? preset.hairHex, roughness: 1 });
     const torso = this.mesh(new THREE.CylinderGeometry(isSky ? 0.26 : 0.285, 0.21, 0.50, 20), jersey, this.body, 0, 1.23, 0);
     torso.scale.z = 0.64;
     this.ellipsoid(this.body, shorts, 0, 0.91, 0, 0.245, 0.18, 0.15);
@@ -145,7 +148,7 @@ export class LegacyPlayerCharacter3D {
     const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; return tex;
   }
 
-  public update(params: { sim: PlayerSimState; isAttacker: boolean; showBlockEligibleRing: boolean; presentationDeltaSec: number; realDeltaSec: number }): void {
+  public update(params: { sim: PlayerSimState; stunt?: CampaignStunt; isAttacker: boolean; showBlockEligibleRing: boolean; presentationDeltaSec: number; realDeltaSec: number }): void {
     const { sim: p, isAttacker, showBlockEligibleRing, presentationDeltaSec: dt } = params;
     if (this.jerseyName !== p.pseudonym) {
       this.jerseyName = p.pseudonym;
@@ -248,6 +251,7 @@ export class LegacyPlayerCharacter3D {
     this.contest.visible = !isAttacker && showBlockEligibleRing;
     (this.ring.material as THREE.MeshBasicMaterial).opacity = isAttacker ? 0.85 : 0.4;
     this.ring.scale.setScalar(p.streetMove ? 1.25 : 1);
+    poseCampaignBody(this.body, params.stunt);
     // Rings track feet on the floor, even while the body is airborne.
   }
   public dispose(): void {

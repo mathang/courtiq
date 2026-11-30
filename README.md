@@ -84,7 +84,7 @@ In **student-versus-student rooms**, both students receive the same question, ch
 
 Each student's HUD tracks **three consecutive correct answers** towards **“ON FIRE!”**. Fire gives **20% faster movement** and **+20 percentage points** to shooting, up to 95%. The third correct answer boosts that shot too. Wrong or unanswered questions reset the streak; a basketball miss or block does not. Learning results remain separate from basketball scores.
 
-All **255 wrong choices across 85 bundled questions** have a specific explanation, derived from the existing course questions and reasoning. These new rationales are **draft additions for instructor review**; original stems, choices, answer keys, explanations and source references are unchanged. Custom packs can supply `optionFeedback` keyed by stable option ID; packs without it retain their existing explanation.
+All **255 wrong choices across the original 85 questions** have a specific explanation, derived from the existing course questions and reasoning. These new rationales are **draft additions for instructor review**; original stems, choices, answer keys, explanations and source references are unchanged. Custom packs can supply `optionFeedback` keyed by stable option ID; packs without it retain their existing explanation.
 
 Solo settings pause the match. The former default action keys migrate to J, K and L. Custom mappings remain available. CourtBot reads delayed attacker motion to close on step-backs and cut off driving lanes. Two Australian announcers split 16 captioned calls evenly, with one voice per call. The sound toggle silences spoken calls. [Broadcast audio credits](public/assets/audio/README.md)
 
@@ -173,12 +173,30 @@ npm run server
 
 ---
 
+## SPX101 campaign
+
+Play three short, equal-possession matches per week. The question bank follows the selected week, and the game remembers which questions it has already shown in that bank. Each first victory awards an item for the locker. The last opponent of each week also unlocks a signature dunk. Practice matches offer direct access to every week.
+
+Campaign progress and wardrobe choices are stored in the current browser. The results screen continues to show correct answers, individual feedback and the option to practise missed questions.
+
 ## Bundled SPX101 Question Packs
 
-| Pack ID | Title | Approved Questions | Topics Covered |
-| :--- | :--- | :---: | :--- |
-| `spx101-w09-performance-analysis` | **SPX101 Week 9: Performance Analysis & Testing** | **45** | Needs Analysis, Test Selection & Sequence, Typical Error & SWC,Force–Time & Jump Analysis, Normative Benchmarking & Z-Scores, Feedback & Re-Testing |
-| `spx101-w05-measurement-quality` | **SPX101 Week 5: Measurement Quality, Validity & Reliability** | **40** | Validity Types, Reliability & ICC, Typical Error & CV%, Systematic vs Random Error, Standardisation & Calibration |
+| Week | Teaching content | Practice questions |
+| ---: | --- | ---: |
+| 1 | Professional practice and evidence | 20 |
+| 2 | Pre-exercise screening | 20 |
+| 3 | Coaching science | 20 |
+| 4 | Biomechanics | 20 |
+| 5 | Measurement Quality (Validity, Reliability & Error) | 40 |
+| 6 | Cardiorespiratory physiology | 20 |
+| 7 | Physiology Part 2 | 9 |
+| 8 | Practice + Reflection = Mastery | 9 |
+| 9 | Performance Analysis & Applied Testing | 45 |
+| 10 | Training Principles | 9 |
+| 11 | Sport & Exercise Psychology | 9 |
+| 12 | Careers & Thinking Ahead | 9 |
+
+The ten new weekly banks contain original AI-authored formative questions checked against the published SPX101 teaching materials. Each item includes a course reference and feedback for each distractor.
 
 ---
 

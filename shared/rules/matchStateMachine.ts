@@ -1,7 +1,8 @@
+import { getCampaignDunk } from '../campaign/progression';
 import { buildQuestionAnswerReview, buildStudentQuestionFeedback, QuestionAnswerReview, StudentQuestionFeedback } from './learningFeedback';
 import { adaptiveQuestionWindowMs, createAdaptiveQuestionTimingState, updateAdaptiveQuestionTiming, type TimingAdjustment } from './adaptiveQuestionTiming';
 import { normaliseAppearancePreset } from '../config/appearance';
-import { isDrivingInPaint } from './finishing';
+import { canAutoDunk } from './finishing';
 import {
   computeBasketballFacingAngle,
   dribbleBallPosition,
@@ -36,6 +37,7 @@ import {
 } from '../content/question-schema';
 import {
   AiBasketballBrainState,
+  type CampaignRivalStyle,
   AiCommittedQuestionPlan,
   createAiBasketballBrainState,
   createAiQuestionPlanAtDuelStart,
@@ -126,6 +128,7 @@ export interface PlayerSimState {
   finishResolutionSec: number;
   finishOutcome: 'basket' | 'miss' | 'block' | null;
   dunkStyle: DunkStyle;
+  campaignDunkLevel?: number;
   dunkBallStart: Vector3D | null;
   defenseAction: DefenseAction | null;
   defenseElapsedSec: number;
@@ -220,6 +223,11 @@ export interface MatchEngineOptions {
   sessionLengthId: SessionLengthId;
   aiDifficulty?: AiDifficultyId;
   customMaxPossessions?: number;
+  campaignRivalStyle?: CampaignRivalStyle;
+  /** Earned finish equipped by the local solo player. Zero uses ordinary finishes. */
+  campaignDunkLevel?: number;
+  /** Questions already drawn in this week's current cycle. */
+  priorQuestionIds?: readonly string[];
   adaptiveQuestionTiming?: boolean;
   postFeedbackCountdown?: boolean;
   player0: { id: string; pseudonym: string; appearancePreset?: number };
@@ -263,6 +271,7 @@ export class AuthoritativeMatchEngine {
   /** Separate stream so CourtBot steal rolls never shift question/option selection. */
   private readonly stealRng: () => number;
   private lastDunkStyle: DunkStyle | null = null;
+  public readonly campaignRivalStyle?: CampaignRivalStyle;
   private aiBrain: AiBasketballBrainState;
   private questionReadyTimerMs = 0;
   private adaptiveTimingState = createAdaptiveQuestionTimingState();
@@ -279,6 +288,8 @@ export class AuthoritativeMatchEngine {
     this.roomPresetId = options.roomPresetId;
     this.sessionLengthId = options.sessionLengthId;
     this.aiDifficulty = options.aiDifficulty ?? 'intermediate';
+    this.campaignRivalStyle = options.mode === 'solo' && options.player1.isAi
+      ? options.campaignRivalStyle : undefined;
 
     const roomPreset = ROOM_PRESETS[this.roomPresetId];
     this.adaptiveQuestionTiming = options.adaptiveQuestionTiming === true && options.mode === 'solo' &&
@@ -302,6 +313,13 @@ export class AuthoritativeMatchEngine {
       );
     }
 
+    if (options.priorQuestionIds?.length) {
+      const previous = new Set(options.priorQuestionIds);
+      for (const question of this.approvedQuestions) {
+        if (previous.has(question.id)) this.usedQuestionIds.add(question.id);
+      }
+    }
+
     this.rng =
       options.seed !== undefined
         ? createSeededRng(options.seed)
@@ -309,7 +327,7 @@ export class AuthoritativeMatchEngine {
     // Style variety must not consume the question/answer/shot RNG stream.
     this.dunkRng = options.seed !== undefined ? createSeededRng(options.seed ^ 0x5d6a7b8c) : () => Math.random();
     this.stealRng = options.seed !== undefined ? createSeededRng(options.seed ^ 0x2c1b3a49) : () => Math.random();
-    this.aiBrain = createAiBasketballBrainState(this.rng);
+    this.aiBrain = createAiBasketballBrainState(this.rng, this.campaignRivalStyle);
 
     this.scoreState = createInitialPossessionScoreState(0);
     this.movementClockRemainingMs = this.rules.movementClockMs;
@@ -320,6 +338,8 @@ export class AuthoritativeMatchEngine {
         id: options.player0.id,
         pseudonym: options.player0.pseudonym,
         isAi: false,
+        campaignDunkLevel: options.mode === 'solo' && options.player1.isAi
+          && getCampaignDunk(options.campaignDunkLevel ?? 0) ? options.campaignDunkLevel : 0,
         x: COURT_GEOMETRY.attackerStart.x,
         z: COURT_GEOMETRY.attackerStart.z,
         vx: 0,
@@ -446,13 +466,15 @@ export class AuthoritativeMatchEngine {
     this.ballFlight = null;
     this.activeDuel = null;
     this.feedbackState = null;
-    this.aiBrain = createAiBasketballBrainState(this.rng);
+    this.aiBrain = createAiBasketballBrainState(this.rng, this.campaignRivalStyle);
   }
 
-  /**
-   * Selects the next approved question without repeating questions within the match
-   * unless all approved questions in the pack have already been used.
-   */
+  /** Snapshot for resuming the question cycle when the next match starts. */
+  public getQuestionCycle(): string[] {
+    return [...this.usedQuestionIds];
+  }
+
+  /** Draw without replacement until the approved question pool is exhausted. */
   private selectNextQuestion(): QuestionItem {
     let pool: readonly QuestionItem[] = this.approvedQuestions.filter(
       (q) => !this.usedQuestionIds.has(q.id)
@@ -937,7 +959,7 @@ export class AuthoritativeMatchEngine {
     const defender = this.players[def];
 
     const ballAtGather = this.getBallPosition3D();
-    const drivingInPaint = isDrivingInPaint(attacker);
+    const useDunk = canAutoDunk(attacker);
     // Freeze the same positioning and setup the player saw in the floor forecast.
     const blockEligibility = this.getLiveBlockEligibility();
     const releaseSnapshot = capturePlayerShotRelease(attacker, defender, blockEligibility);
@@ -952,8 +974,10 @@ export class AuthoritativeMatchEngine {
     defender.vx = 0;
     defender.vz = 0;
     attacker.animState = 'shoot';
-    attacker.finishKind = drivingInPaint ? 'dunk' : 'jump';
-    if (attacker.finishKind === 'dunk') {
+    attacker.finishKind = useDunk ? 'dunk' : 'jump';
+    if (useDunk && attacker.campaignDunkLevel) {
+      attacker.dunkStyle = 'windmill';
+    } else if (useDunk) {
       const styles = DUNK_STYLES.filter(style => style !== this.lastDunkStyle);
       attacker.dunkStyle = styles[Math.floor(this.dunkRng() * styles.length)];
       this.lastDunkStyle = attacker.dunkStyle;
@@ -1345,11 +1369,14 @@ export class AuthoritativeMatchEngine {
       outcome.pointsAwarded
     );
 
+    const finisher = this.players[att];
+    const dunkName = getCampaignDunk(finisher.campaignDunkLevel ?? 0)?.name.toUpperCase()
+      ?? DUNK_LABELS[finisher.dunkStyle];
     const headline =
       outcome.outcome === 'block'
         ? (this.activeDuel.physicalBlock ? 'DUNK SWATTED!' : 'SHOT BLOCKED!')
         : outcome.outcome === 'basket'
-          ? `${this.players[att].finishKind === 'dunk' ? DUNK_LABELS[this.players[att].dunkStyle] + ' SLAM!' : 'SWISH!'} +${outcome.pointsAwarded} POINTS!`
+          ? `${finisher.finishKind === 'dunk' ? dunkName + ' SLAM!' : 'SWISH!'} +${outcome.pointsAwarded} POINTS!`
           : 'RIM MISS — NO SCORE';
 
     const learningForSlot = (slot: PlayerSlot) => buildStudentQuestionFeedback(
@@ -1433,7 +1460,7 @@ export class AuthoritativeMatchEngine {
     this.handleMovementClockTurnover(true);
     this.feedbackState = null; this.activeDuel = null; this.ballFlight = null;
     this.movementClockRemainingMs = this.rules.movementClockMs;
-    this.aiBrain = createAiBasketballBrainState(this.rng);
+    this.aiBrain = createAiBasketballBrainState(this.rng, this.campaignRivalStyle);
     this.players[oldAtt].wrongFootSec = 0.30;
     this.players[oldAtt].streetMove = null;
     this.players[oldAtt].trickCombo = 0;

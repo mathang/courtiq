@@ -54,6 +54,7 @@ export const COURT_GEOMETRY = {
   /** Distance thresholds from (hoopX, hoopZ) on XZ plane */
   closeRangeMaxM: 2.8,
   threePointRadiusM: 6.75,
+  threePointCornerM: 6.6,
   /** Starting positions at possession reset */
   attackerStart: { x: 0, z: 2.6, facingAngle: Math.PI }, // Facing -Z (towards hoop)
   defenderStart: { x: 0, z: 0.6, facingAngle: 0 },       // Facing +Z (towards attacker)

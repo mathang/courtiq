@@ -1,9 +1,9 @@
-import { isDrivingInPaint } from '../shared/rules/finishing';
+import { canAutoDunk } from '../shared/rules/finishing';
 import { MULTIPLAYER_ENABLED } from '../shared/config/features';
 import { appearanceFor, characterForAppearance, opponentAppearance, paletteForAppearance, type CharacterId } from '../shared/config/appearance';
 import { DUNK_LABELS } from '../shared/rules/dunks';
 import { STREET_MOVES } from '../shared/rules/streetMoves';
-import { BUNDLED_QUESTION_PACKS } from '../content/packRegistry';
+import { BUNDLED_QUESTION_PACKS, getCampaignWeekPack } from '../content/packRegistry';
 import {
   AiDifficultyId,
   COURT_GEOMETRY,
@@ -51,7 +51,18 @@ import {
   KeyBindingsConfig,
 } from './game/input/controls';
 
+import { CampaignUI } from './campaign/campaignUI';
+import { readQuestionCycle, saveQuestionCycle } from './campaign/questionCycle';
+import { CAMPAIGN_KEY, loadCampaign, saveCampaign, campaignOpponent, canChallenge, equipItem, equipDunk, getCampaignDunk, recordWin, campaignLook, bossLook, type CampaignBoss } from '../shared/campaign/progression';
+
 class CourtIqApp {
+  private campaignUI: CampaignUI;
+  private campaignProgress = loadCampaign();
+  private campaignBoss: CampaignBoss | null = null;
+  private campaignResultSaved = false;
+  private lastCampaignDuelId: string | null = null;
+  private matchPack: QuestionPack | null = null;
+
   private renderer: CourtIqRenderer;
   private sound = new SoundEngine();
   private commentary = new ArcadeCommentary(document.getElementById('arcade-commentary')!, this.sound);
@@ -106,8 +117,27 @@ class CourtIqApp {
 
     this.loadPreferences();
     this.configureMultiplayerAvailability();
+    window.addEventListener('storage', (event) => {
+      if (event.key !== CAMPAIGN_KEY) return;
+      this.campaignProgress = this.latestCampaignProgress();
+      this.campaignUI.refresh();
+    });
     window.addEventListener('pointerdown', () => this.sound.unlock(), { once: true, capture: true });
     window.addEventListener('keydown', () => this.sound.unlock(), { once: true, capture: true });
+    this.campaignUI = new CampaignUI({
+      getProgress: () => this.campaignProgress,
+      weekTitle: week => getCampaignWeekPack(week).title.replace(/^SPX101\s*/i, '').replace(/^Week\s+\d+\s*[:·-]?\s*/i, ''),
+      onPlay: (week, bossIndex) => this.startCampaignMatch(week, bossIndex),
+      onEquip: itemId => this.equipCampaignItem(itemId),
+      onEquipDunk: week => {
+        this.campaignProgress = equipDunk(this.latestCampaignProgress(), week);
+        saveCampaign(this.campaignProgress);
+        this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
+        this.campaignUI.refresh();
+      },
+      onReturnToLobby: () => this.returnToLobby(),
+    });
+    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
     this.populatePackDropdown();
     this.bindUiEvents();
     this.renderRemapGrid();
@@ -139,6 +169,7 @@ class CourtIqApp {
         questionTiming: eng?.getQuestionTimingState(),
         possessionCountdownMs: eng?.possessionCountdownRemainingMs ?? 0,
         score: online?.scoreState.scores ?? eng?.scoreState.scores,
+        matchDecided: online?.scoreState.isMatchOver ?? eng?.scoreState.isMatchOver ?? false,
         attacker: online?.scoreState.currentAttacker ?? eng?.scoreState.currentAttacker,
         clockMs: online?.movementClockRemainingMs ?? eng?.movementClockRemainingMs,
         players, ball: online?.ballPosition ?? eng?.getBallPosition3D(),
@@ -216,14 +247,15 @@ class CourtIqApp {
     if (!sel) return;
     const currentVal = sel.value;
     sel.innerHTML = '';
-    for (const p of this.packs) {
+    const byWeek = [...this.packs].sort((a, b) => a.questions[0].week - b.questions[0].week);
+    for (const p of byWeek) {
       const approvedCount = p.questions.filter(
         (q) => q.status === 'approved'
       ).length;
       const opt = document.createElement('option');
       opt.value = p.packId;
       opt.textContent = p.title.replace(/^SPX101\s+/, '').replace(/\s*\(.*/, '');
-      opt.title = `${p.title} · ${approvedCount} approved questions · v${p.packVersion}`;
+      opt.title = `${p.title} · ${approvedCount} practice questions · v${p.packVersion}`;
       sel.appendChild(opt);
     }
     if (currentVal && this.packs.some((p) => p.packId === currentVal)) {
@@ -580,7 +612,52 @@ class CourtIqApp {
     };
   }
 
-  private startSoloMatch(previewPossession = false, overridePack?: QuestionPack): void {
+  private latestCampaignProgress() {
+    const stored = loadCampaign();
+    return stored.items.length >= this.campaignProgress.items.length ? stored : this.campaignProgress;
+  }
+
+  private startCampaignMatch(week: number, bossIndex: number): void {
+    this.campaignProgress = this.latestCampaignProgress();
+    const boss = campaignOpponent(week, bossIndex);
+    if (!boss || !canChallenge(this.campaignProgress, boss)) return;
+    this.startSoloMatch(false, getCampaignWeekPack(week), boss);
+  }
+
+  private equipCampaignItem(itemId: string): void {
+    this.campaignProgress = equipItem(this.latestCampaignProgress(), itemId);
+    saveCampaign(this.campaignProgress);
+    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
+    this.campaignUI.refresh();
+  }
+
+  private rememberQuestionCycle(): void {
+    const eng = this.soloEngine;
+    if (this.campaignBoss && eng) saveQuestionCycle(eng.packId, eng.packVersion, eng.getQuestionCycle());
+  }
+
+  private finishCampaignMatch(eng: AuthoritativeMatchEngine): void {
+    const boss = this.campaignBoss;
+    if (!boss) return;
+    this.rememberQuestionCycle();
+    const won = eng.scoreState.winner === 0;
+    const progress = this.latestCampaignProgress();
+    const result = recordWin(progress, boss, won);
+    this.campaignProgress = result.progress;
+    if (progress !== result.progress) saveCampaign(this.campaignProgress);
+    this.campaignUI.showResult({
+      week: boss.week, bossIndex: boss.index, won,
+      cosmeticName: result.cosmetic?.name, dunkName: result.dunk?.name,
+    });
+    this.campaignUI.refresh();
+  }
+
+  private startSoloMatch(previewPossession = false, overridePack?: QuestionPack, boss: CampaignBoss | null = null): void {
+    this.campaignBoss = boss;
+    this.campaignResultSaved = false;
+    this.lastCampaignDuelId = null;
+    this.campaignUI.clearResult();
+    this.lastRenderedMatchId = null;
     this.closeOnlineConnection();
     this.onlineSnapshot = null;
     this.input.reset();
@@ -593,15 +670,21 @@ class CourtIqApp {
 
     const cfg = this.getSelectedConfig();
     const activePack = overridePack ?? cfg.pack;
+    this.matchPack = activePack;
+    const tier = this.campaignProgress.equippedDunkWeek;
+    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), boss ? bossLook(boss) : {}, tier, 12);
 
     this.soloEngine = new AuthoritativeMatchEngine({
       matchId: `solo-${Date.now()}`,
       mode: 'solo',
       ...(previewPossession ? { seed: 42 } : {}),
       pack: activePack,
+      campaignDunkLevel: tier,
+      campaignRivalStyle: boss?.style,
+      priorQuestionIds: boss ? readQuestionCycle(activePack.packId, activePack.packVersion) : undefined,
       roomPresetId: cfg.roomPresetId,
-      sessionLengthId: cfg.sessionLengthId,
-      aiDifficulty: previewPossession ? 'beginner' : cfg.aiDifficulty,
+      sessionLengthId: boss ? 'quick' : cfg.sessionLengthId,
+      aiDifficulty: boss?.difficulty ?? (previewPossession ? 'beginner' : cfg.aiDifficulty),
       adaptiveQuestionTiming: !previewPossession && cfg.adaptiveQuestionTiming,
       postFeedbackCountdown: !previewPossession,
       player0: {
@@ -611,9 +694,9 @@ class CourtIqApp {
       },
       player1: {
         id: 'ai-opponent',
-        pseudonym: previewPossession ? 'CourtBot' : `CourtBot (${cfg.aiDifficulty.slice(0, 3).toUpperCase()})`,
+        pseudonym: boss?.name ?? (previewPossession ? 'CourtBot' : `CourtBot (${cfg.aiDifficulty.slice(0, 3).toUpperCase()})`),
         isAi: true,
-        appearancePreset: opponentAppearance(cfg.appearancePreset),
+        appearancePreset: boss?.appearancePreset ?? opponentAppearance(cfg.appearancePreset),
       },
     });
 
@@ -644,6 +727,11 @@ class CourtIqApp {
   }
 
   private returnToLobby(): void {
+    this.rememberQuestionCycle();
+    this.campaignBoss = null;
+    this.matchPack = null;
+    this.campaignUI.clearResult();
+    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), {}, this.campaignProgress.equippedDunkWeek, 12);
     this.commentary.reset();
     this.showcase = null;
     this.input.reset();
@@ -751,6 +839,17 @@ class CourtIqApp {
       eng.step(realDeltaMs, [moveInput0, neutralInput]);
     }
 
+    if (this.campaignBoss) {
+      const activeId = eng.activeDuel?.duelId;
+      if (activeId && activeId !== this.lastCampaignDuelId) {
+        this.lastCampaignDuelId = activeId;
+        this.rememberQuestionCycle();
+      }
+      if (eng.scoreState.isMatchOver && !this.campaignResultSaved) {
+        this.finishCampaignMatch(eng);
+        this.campaignResultSaved = true;
+      }
+    }
     this.updateArcadeCommentary(eng, realDeltaMs, paused);
 
     // Trigger sound effects on phase/outcome transitions
@@ -1019,7 +1118,7 @@ class CourtIqApp {
       this.renderFeedbackPanel(eng.feedbackState);
     } else if (immediateReview && activeDuel) {
       this.renderAnswerReview(activeDuel.duelId, immediateReview, null,
-        eng.phase === 'Duel' ? 'CourtBot is thinking. Your answer is locked.' : 'Shot resolving…');
+        eng.phase === 'Duel' ? `${eng.players[1].pseudonym} is thinking. Your answer is locked.` : 'Shot resolving…');
     }
 
     // Results overlay
@@ -1054,14 +1153,14 @@ class CourtIqApp {
     const active = phase === 'Possession' || phase === 'QuestionReady' || phase === 'Duel' || phase === 'Resolution';
     badge.classList.toggle('hidden', !active || phase === 'Duel');
     const defending = you.slot !== attacker.slot;
-    const dunkRange = isDrivingInPaint(attacker);
+    const dunkRange = canAutoDunk(attacker);
     const selection = this.input.getTrickSelection();
     const primary = document.getElementById('btn-touch-shoot');
     if (primary) {
       const label = primary.querySelector('#touch-primary-label');
       const text = defending ? 'BLOCK' : dunkRange ? 'DUNK' : 'SHOOT';
       if (label && label.textContent !== text) label.textContent = text;
-      primary.setAttribute('aria-label', defending ? 'Jump to block; hold during take-off' : 'Shoot or dunk when driving towards the basket in the blue paint');
+      primary.setAttribute('aria-label', defending ? 'Jump to block; hold during take-off' : attacker.campaignDunkLevel === 12 ? 'Shoot or dunk from inside the three-point line' : 'Shoot or dunk when driving towards the basket in the blue paint');
     }
     const trickButton = document.getElementById('btn-touch-trick');
     if (trickButton) {
@@ -1104,7 +1203,7 @@ class CourtIqApp {
                   : liveCallout
                     ? `${attacker.onFire ? '🔥 ' : ''}${liveCallout}`
                     : attacker.finishKind === 'dunk'
-                      ? `${attacker.onFire ? '🔥 ' : ''}${DUNK_LABELS[attacker.dunkStyle]} • ${defending && phase === 'QuestionReady' ? `HOLD ${keys.block} TO BLOCK!` : 'ABOVE THE RIM'}`
+                      ? `${attacker.onFire ? '🔥 ' : ''}${getCampaignDunk(attacker.campaignDunkLevel ?? 0)?.name ?? DUNK_LABELS[attacker.dunkStyle]} • ${defending && phase === 'QuestionReady' ? `HOLD ${keys.block} TO BLOCK!` : 'ABOVE THE RIM'}`
                       : phase !== 'Possession'
                         ? 'SHOT DUEL • ANSWER TO SCORE / BLOCK'
                         : defending
@@ -1613,15 +1712,15 @@ class CourtIqApp {
     );
     if (missedIds.size === 0) return;
 
-    const cfg = this.getSelectedConfig();
-    const missedQuestions = cfg.pack.questions.filter((q) =>
+    const pack = this.matchPack ?? this.getSelectedConfig().pack;
+    const missedQuestions = pack.questions.filter((q) =>
       missedIds.has(q.id)
     );
     if (missedQuestions.length === 0) return;
 
     const reviewPack: QuestionPack = {
-      ...cfg.pack,
-      packId: `${cfg.pack.packId}-missed-review`,
+      ...pack,
+      packId: `${pack.packId}-missed-review`,
       title: `Missed Questions Review (${missedQuestions.length} Qs)`,
       questions: missedQuestions,
     };

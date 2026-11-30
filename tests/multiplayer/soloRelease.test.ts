@@ -32,7 +32,7 @@ describe('solo-only public release', () => {
     const health = await (await fetch(base + '/api/health')).json();
     expect(health.status).toBe('ok');
     expect(health.features.multiplayer).toBe(false);
-    expect(health.packs).toHaveLength(2);
+    expect(health.packs).toHaveLength(12);
     const status = await new Promise<number>((resolve, reject) => {
       const ws = new WebSocket(`ws://127.0.0.1:${server!.port}/ws`);
       ws.on('open', () => { ws.close(); reject(new Error('Disabled multiplayer accepted a socket')); });

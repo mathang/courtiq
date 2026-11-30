@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>CourtIQ — 3D Basketball & Slow-Motion Question Duel</title>
     <link rel="stylesheet" href="/client/styles/main.css" />
+    <link rel="stylesheet" href="/client/campaign/campaign.css" />
   </head>
   <body>
     <div id="app-root">
@@ -143,7 +144,11 @@
           </div>
 
           <div id="panel-solo-actions" class="lobby-actions-row" role="group" aria-label="Play computer">
-            <button id="btn-start-solo" class="primary-cta-btn" type="button">Start game</button>
+            <button id="btn-open-campaign" class="campaign-entry" type="button" aria-haspopup="dialog">
+              <span><strong>SPX101 campaign</strong><small id="campaign-entry-status">Week 1</small></span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button id="btn-start-solo" class="secondary-cta-btn campaign-practice" type="button">Start practice match</button>
           </div>
 
           <div id="panel-online-actions" class="online-room-panel hidden" hidden inert role="tabpanel" aria-labelledby="tab-online">
@@ -361,6 +366,11 @@
             </div>
           </div>
 
+          <section id="campaign-result" class="campaign-result hidden" aria-label="Campaign result">
+            <div><p class="campaign-kicker" id="campaign-result-week"></p><h2 id="campaign-result-title"></h2>
+              <p id="campaign-result-detail"></p></div>
+            <button id="btn-result-campaign" class="campaign-action" type="button">Campaign map</button>
+          </section>
           <div class="results-summary-grid">
             <div class="summary-panel basketball-panel">
               <h3>🏀 Basketball Result</h3>
@@ -397,6 +407,47 @@
           </div>
         </div>
       </section>
+
+      <dialog id="campaign-dialog" class="campaign-dialog" aria-labelledby="campaign-heading">
+        <header class="campaign-header">
+          <h2 id="campaign-heading">SPX101 campaign</h2>
+          <button id="btn-close-campaign" class="campaign-close" type="button" aria-label="Close campaign">Close <span aria-hidden="true">×</span></button>
+        </header>
+        <div class="campaign-scroll">
+          <nav class="campaign-views" aria-label="Campaign view">
+            <button id="btn-campaign-map" type="button" aria-pressed="true">Week map</button>
+            <button id="btn-campaign-locker" type="button" aria-pressed="false">Locker</button>
+          </nav>
+          <div id="campaign-map">
+            <div class="campaign-progress-label"><span>Campaign progress</span><strong id="campaign-total"></strong></div>
+            <progress id="campaign-progress" value="0" max="1" aria-label="Opponents defeated"></progress>
+            <div class="campaign-map-layout">
+              <div class="campaign-week-nav">
+                <label for="campaign-week-select">Choose a week</label>
+                <select id="campaign-week-select"></select>
+                <nav id="campaign-week-list" aria-label="Course weeks"></nav>
+              </div>
+              <section class="campaign-stage" aria-labelledby="campaign-week-title">
+                <p id="campaign-week-number" class="campaign-kicker"></p>
+                <h3 id="campaign-week-title"></h3>
+                <p id="campaign-week-status" class="campaign-stage-status"></p>
+                <ol id="campaign-opponents" aria-label="Week opponents"></ol>
+                <div class="campaign-week-prize">
+                  <span class="campaign-prize-icon" aria-hidden="true">✦</span>
+                  <div><small id="campaign-dunk-label"></small><strong id="campaign-dunk-name"></strong></div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <section id="campaign-locker" class="hidden" aria-labelledby="campaign-locker-title">
+            <h3 id="campaign-locker-title">Your locker</h3>
+            <p id="campaign-locker-summary"></p>
+            <div id="campaign-locker-items"></div>
+          </section>
+          <p class="campaign-save-note">Progress and gear are saved in this browser.</p>
+          <p id="campaign-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </dialog>
 
       <!-- Settings, Remap Controls & Accessibility Modal -->
       <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
