@@ -11,6 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python -m py_compile docs/verification/2026-11-30-campaign/review-campaign.py
+      - name: Verify exact Antigravity model selection and Codex handoff
+        run: python docs/verification/2026-11-30-campaign/test-review-launcher.py
       - name: Verify production campaign, course packs and broadcast assets
         run: |
           python - <<'PY'
