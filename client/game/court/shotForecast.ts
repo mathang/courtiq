@@ -77,6 +77,7 @@ export class ShotForecastDecal {
     percent: number | null,
     camera: THREE.PerspectiveCamera,
     preferredScale = 1,
+    screenRight: Readonly<CourtPoint2D> | null = null,
   ): void {
     const wasVisible = this.mesh.visible;
     this.mesh.visible = percent !== null;
@@ -84,6 +85,8 @@ export class ShotForecastDecal {
     this.playerOverlap = 0;
     if (percent === null) return;
     camera.updateMatrixWorld();
+    const rightX = screenRight?.x ?? 1, rightZ = screenRight?.z ?? 0;
+    this.mesh.rotation.z = Math.atan2(-rightZ, rightX);
     const inward = attacker.x > 0 ? -1 : 1;
     const attackerBounds = this.projectBounds(attacker.x, attacker.z, .46, .28, [.10, 2.12], camera);
     const defenderBounds = this.projectBounds(defender.x, defender.z, .46, .28, [.10, 2.12], camera);
@@ -109,7 +112,7 @@ export class ShotForecastDecal {
       const movement = wasVisible ? Math.hypot(x - previousX, z - previousZ) : 0;
       for (const factor of [1, .82, .70]) {
         const scale = preferredScale * factor;
-        const bounds = this.projectBounds(x, z, WIDTH * scale / 2, DEPTH * scale / 2, [FLOOR_Y], camera);
+        const bounds = this.projectBounds(x, z, WIDTH * scale / 2, DEPTH * scale / 2, [FLOOR_Y], camera, rightX, rightZ);
         const edge = Math.max(0, .025 - bounds.left) + Math.max(0, bounds.right - .975)
           + Math.max(0, .14 - bounds.top) + Math.max(0, bounds.bottom - .865);
         const overlap = overlapFraction(bounds, attackerBounds) + overlapFraction(bounds, defenderBounds);
@@ -131,13 +134,14 @@ export class ShotForecastDecal {
 
   private projectBounds(
     x: number, z: number, halfWidth: number, halfDepth: number, heights: readonly number[],
-    camera: THREE.PerspectiveCamera,
+    camera: THREE.PerspectiveCamera, rightX = 1, rightZ = 0,
   ): Bounds {
     const bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
     for (const y of heights) {
       for (const side of [-1, 1]) {
         for (const end of [-1, 1]) {
-          const sample = this.sample.set(x + side * halfWidth, y, z + end * halfDepth).project(camera);
+          const sample = this.sample.set(x + side * halfWidth * rightX - end * halfDepth * rightZ, y,
+            z + side * halfWidth * rightZ + end * halfDepth * rightX).project(camera);
           const screenX = (1 + sample.x) / 2;
           const screenY = (1 - sample.y) / 2;
           bounds.left = Math.min(bounds.left, screenX);

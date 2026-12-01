@@ -76,3 +76,54 @@ describe('Input & Accessibility Safeguards (Sections 4, 10 & 22)', () => {
     expect(submissions.length).toBe(1);
   });
 });
+
+
+describe('Camera-relative movement', () => {
+  function possession(attacking = true) {
+    const input = new InputGuardController();
+    input.syncDuelContext({ phase: 'Possession', duelId: null, displayedOptions: [],
+      readingProtected: false, isAttacker: attacking });
+    return input;
+  }
+
+  it('keeps the original broadcast diagonals and orients held keys immediately when the view changes', () => {
+    const input = possession();
+    input.handleKeyDown({ code: 'KeyD' });
+    input.handleKeyDown({ code: 'ArrowUp' });
+    expect(input.consumeMoveInput('Possession', 16, null)).toMatchObject({ moveX: 1, moveZ: -1 });
+    const side = input.consumeMoveInput('Possession', 16, { x: 0, z: -1 });
+    expect(side.moveX).toBeCloseTo(-Math.SQRT1_2);
+    expect(side.moveZ).toBeCloseTo(-Math.SQRT1_2);
+    const reverse = input.consumeMoveInput('Possession', 16, { x: -1, z: 0 });
+    expect(reverse.moveX).toBeCloseTo(-Math.SQRT1_2);
+    expect(reverse.moveZ).toBeCloseTo(Math.SQRT1_2);
+  });
+
+  it('retains partial stick travel and the selected trick at an oblique camera angle', () => {
+    const input = possession();
+    input.setTouchMove(.3, -.4);
+    input.setTouchSprint(true);
+    input.triggerTouchTrick();
+    input.triggerTouchTrick();
+    input.setTouchPrimary(true);
+    const move = input.consumeMoveInput('Possession', 16, { x: .8, z: -.6 });
+    expect(move.moveX).toBeCloseTo(0);
+    expect(move.moveZ).toBeCloseTo(-.5);
+    expect(move).toMatchObject({ sprint: true, trick: 'spin', shoot: true });
+  });
+
+  it('preserves neutral and locked movement, including a defender jumping during the shot', () => {
+    const input = possession(false);
+    const sideline = { x: 0, z: -1 };
+    expect(input.consumeMoveInput('Possession', 16, sideline)).toMatchObject({ moveX: 0, moveZ: 0 });
+    input.setTouchMove(1, 0);
+    input.setGameplayLocked(true);
+    expect(input.consumeMoveInput('Possession', 16, sideline)).toMatchObject({ moveX: 0, moveZ: 0 });
+    input.syncDuelContext({ phase: 'QuestionReady', duelId: 'shot', displayedOptions: [],
+      readingProtected: true, isAttacker: false });
+    input.setTouchPrimary(true);
+    expect(input.consumeMoveInput('QuestionReady', 16, sideline)).toEqual({
+      moveX: 0, moveZ: 0, sprint: false, shoot: false, defense: 'jump',
+    });
+  });
+});

@@ -5,6 +5,8 @@ import type {
   PlayerSimState,
 } from "../../../shared/rules/matchStateMachine";
 import type { Vector3D } from "../../../shared/rules/shot";
+import { MountedGameCamera, PlayfieldLens, type GameplayView } from "./gameplayViews";
+export { gameplayViews, type GameplayView } from "./gameplayViews";
 import { getAirPose } from "../../../shared/rules/streetMoves";
 
 /** Phone-landscape class: wide and short enough that height, not width, limits framing. */
@@ -19,6 +21,12 @@ export const SHORT_LANDSCAPE_MIN_DISTANCE_SCALE = 0.55;
 /** A possession director using airborne actors and the space above the question. */
 export class CourtCameraController {
   public readonly camera: THREE.PerspectiveCamera;
+  private gameplayView: GameplayView = 'broadcast';
+  private cutOnUpdate = false;
+  private readonly mountedCamera = new MountedGameCamera();
+  private readonly indoorLens = new PlayfieldLens();
+  private indoorLensActive = false;
+  private readonly right = new THREE.Vector3();
   private fittingCamera: THREE.PerspectiveCamera;
   private currentPos = new THREE.Vector3(2.3, 7.8, 12.5);
   private currentLookAt = new THREE.Vector3(0, 1.1, -1.3);
@@ -45,6 +53,18 @@ export class CourtCameraController {
     this.camera.aspect = this.width / this.height;
     this.camera.fov = this.camera.aspect < 1 ? 54 : 43;
     this.camera.updateProjectionMatrix();
+  }
+  public setGameplayView(view: GameplayView): void {
+    if (view === this.gameplayView) return;
+    this.gameplayView = view;
+    this.cutOnUpdate = true;
+  }
+  /** The horizontal screen-right direction in court coordinates; Broadcast uses legacy controls. */
+  public movementBasis(): {x:number; z:number} | null {
+    if (this.gameplayView === 'broadcast') return null;
+    this.right.setFromMatrixColumn(this.camera.matrixWorld, 0);
+    const length = Math.hypot(this.right.x, this.right.z) || 1;
+    return { x: this.right.x / length, z: this.right.z / length };
   }
   public triggerImpact(kind: "basket" | "block" | "miss"): void {
     this.impact = kind === "basket" ? 0.65 : kind === "block" ? 0.45 : 0.22;
@@ -96,7 +116,9 @@ export class CourtCameraController {
         Math.abs(end.x) > 0.06 ? Math.sign(end.x) : Math.sign(attacker.x) || 1;
     }
     this.wasFinishing = shot;
-    if (reducedMotion) {
+    const cut = this.cutOnUpdate;
+    this.cutOnUpdate = false;
+    if (reducedMotion && this.gameplayView === 'broadcast') {
       this.mode = "steady";
       this.impact = 0;
       this.viewCenter = 0.5;
@@ -162,7 +184,7 @@ export class CourtCameraController {
     };
     include(attackPose);
     if (
-      !shot ||
+      this.gameplayView !== 'broadcast' || !shot ||
       Math.hypot(defendPose.x - attackPose.x, defendPose.z - attackPose.z) < 2.8
     )
       include(defendPose);
@@ -171,13 +193,37 @@ export class CourtCameraController {
     );
     if (shot || phase === 'Possession')
       points.push(new THREE.Vector3(ballPos.x, ballPos.y + 0.16, ballPos.z));
-    if (params.coastalCourt === false && (this.camera.aspect < 1 || isShortLandscapeViewport(this.width, this.height))) {
+    if (this.gameplayView !== 'broadcast') {
+      for (const x of [-.94, .94]) {
+        points.push(new THREE.Vector3(x, 3.96, COURT_GEOMETRY.backboardZ));
+        points.push(new THREE.Vector3(x, 2.82, COURT_GEOMETRY.backboardZ));
+      }
+    }
+    if (params.coastalCourt === false && (this.gameplayView !== 'broadcast' || this.camera.aspect < 1 || isShortLandscapeViewport(this.width, this.height))) {
       // The clock housing extends above the backboard. Protect its top corners under the HUD.
       for (const x of [-.48, .48]) {
         points.push(new THREE.Vector3(COURT_GEOMETRY.hoopX + x, 4.59, COURT_GEOMETRY.backboardZ - .065));
       }
     }
     this.subjects = points;
+    if (this.gameplayView !== 'broadcast') {
+      const answering = duel || phase === 'Resolution' || phase === 'Feedback';
+      if (answering && !splitDuel) this.safeRect.bottom = params.safeBottom ?? .55;
+      if (reducedMotion) this.mode = 'steady';
+      const portrait = this.width < this.height;
+      const outerMargin = isShortLandscapeViewport(this.width,this.height) && !answering
+        ? SHORT_LANDSCAPE_SIDE_MARGIN : portrait ? .085 : .045;
+      look.set(
+        attackPose.x * .49 + defendPose.x * .27,
+        1.22 + attackPose.y * .38 + defendPose.y * .12,
+        attackPose.z * .49 + defendPose.z * .27 + COURT_GEOMETRY.hoopZ * .24,
+      );
+      this.mountedCamera.update(this.camera, this.gameplayView, points, look, this.width, this.height,
+        {left: outerMargin, right: splitDuel ? .465 : 1 - outerMargin,
+         top: this.safeRect.top + .022, bottom: this.safeRect.bottom - .022},
+        dt, reducedMotion, cut);
+      return;
+    }
     let center = duel
       ? (this.safeRect.top + this.safeRect.bottom) * 0.5
       : 0.5;
@@ -238,13 +284,21 @@ export class CourtCameraController {
       while (distance * 0.95 >= nearest && fits(distance * 0.95)) distance *= 0.95;
     }
     if (params.coastalCourt === false && shortLandscape && phase === 'Possession') fits(distance);
-    position.copy(look).addScaledVector(direction, distance);
+    // A long jump shot can demand a wide portrait composition. Keep the lens below the
+    // fieldhouse roof and in front of its entry wall; solve any remaining width optically.
+    const physicalLimit = params.coastalCourt === false ? Math.min(
+      direction.y > 0 ? (7.25-look.y)/direction.y : Infinity,
+      direction.z > 0 ? (11.7-look.z)/direction.z : Infinity,
+      direction.x > 0 ? (12-look.x)/direction.x : direction.x < 0 ? (-12-look.x)/direction.x : Infinity,
+    ) : Infinity;
+    const useIndoorLens = distance > physicalLimit;
+    position.copy(look).addScaledVector(direction, Math.min(distance, physicalLimit));
     const rate = duel || phase === "Resolution" ? 5.8 : 3.8;
-    const alpha = 1 - Math.exp(-dt * rate);
+    const alpha = cut ? 1 : 1 - Math.exp(-dt * rate);
     this.currentPos.lerp(position, alpha);
     this.currentLookAt.lerp(look, alpha);
-    this.viewCenter = THREE.MathUtils.damp(this.viewCenter, center, 8, dt);
-    this.horizontalCenter = THREE.MathUtils.damp(this.horizontalCenter, horizontal, 9, dt);
+    this.viewCenter = cut ? center : THREE.MathUtils.damp(this.viewCenter, center, 8, dt);
+    this.horizontalCenter = cut ? horizontal : THREE.MathUtils.damp(this.horizontalCenter, horizontal, 9, dt);
     // The destination fits both athletes, but damping alone can leave the ball
     // carrier outside the actual frame after an explosive change of direction.
     if ((phase === 'Possession' || (duel && params.coastalCourt === false && this.camera.aspect < 1)) && dt > 0) {
@@ -269,7 +323,7 @@ export class CourtCameraController {
       }
     }
     this.impact = THREE.MathUtils.damp(this.impact, 0, 15, dt);
-    this.camera.fov = THREE.MathUtils.damp(
+    this.camera.fov = cut ? baseFov : THREE.MathUtils.damp(
       this.camera.fov,
       baseFov + this.impact,
       10,
@@ -279,10 +333,24 @@ export class CourtCameraController {
     this.camera.lookAt(this.currentLookAt);
     this.compose(this.camera, this.viewCenter, this.horizontalCenter);
     this.camera.updateMatrixWorld(true);
+    if (useIndoorLens) {
+      if (!this.indoorLensActive) {
+        this.indoorLens.centerX = this.horizontalCenter;
+        this.indoorLens.centerY = this.viewCenter;
+      }
+      this.indoorLens.fit(this.camera,points,this.width,this.height,
+        {left:sideMargin, right:splitDuel ? .475-sideMargin : 1-sideMargin,
+         top:this.safeRect.top+.015, bottom:this.safeRect.bottom-.015},
+        dt,cut,false,baseFov);
+      this.horizontalCenter = this.indoorLens.centerX;
+      this.viewCenter = this.indoorLens.centerY;
+    }
+    this.indoorLensActive=useIndoorLens;
   }
   public snapshot() {
     return {
       mode: this.mode,
+      gameplayView: this.gameplayView,
       position: this.camera.position.toArray(),
       fov: +this.camera.fov.toFixed(2),
       safeRect: this.safeRect,

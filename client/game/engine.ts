@@ -13,7 +13,7 @@ import { PlantMarks } from './animation/plantMarks';
 import { createIndoorHardwoodCanvas } from './court/indoorHardwood';
 import { drawBlacktopPaint } from './court/blacktopPaint';
 import { VenueCameras, portraitTurn, type VenueView } from './camera/venueCameras';
-import { CourtCameraController } from './camera/courtCamera';
+import { CourtCameraController, type GameplayView } from './camera/courtCamera';
 import { PlayerCharacter3D } from './characters/playerCharacter';
 import { CourtIqArena3D } from './court/arena';
 import { forecastFloorPosition, paintShotForecast, ShotForecastDecal } from './court/shotForecast';
@@ -42,6 +42,7 @@ export class CourtIqRenderer {
   private scene: THREE.Scene | null = null;
   private keyLight: THREE.DirectionalLight | null = null;
   private cameraCtrl: CourtCameraController | null = null;
+  private preferredGameplayView: GameplayView = 'broadcast';
   private readonly venueCameras = new VenueCameras();
   private arena: CourtIqArena3D | null = null;
   private plantMarks: PlantMarks | null = null;
@@ -139,6 +140,7 @@ export class CourtIqRenderer {
           Math.max(1, this.container.clientHeight || window.innerHeight)
       );
 
+      this.cameraCtrl.setGameplayView(this.preferredGameplayView);
       this.arena = new CourtIqArena3D(this.qualityMode === 'low');
       this.cameraCtrl.resize(
         this.container.clientWidth || window.innerWidth,
@@ -211,6 +213,17 @@ export class CourtIqRenderer {
       this.keyLight.castShadow = mode === 'high';
     }
     this.arena?.setQualityMode(mode === 'low');
+  }
+
+  public get gameplayView(): GameplayView { return this.preferredGameplayView; }
+
+  public setGameplayView(view: GameplayView): void {
+    this.preferredGameplayView = view;
+    this.cameraCtrl?.setGameplayView(view);
+  }
+
+  public movementBasis() {
+    return this.qualityMode === 'fallback2d' ? null : this.cameraCtrl?.movementBasis() ?? null;
   }
 
   public get canViewCourtside(): boolean {
@@ -302,6 +315,7 @@ export class CourtIqRenderer {
     return {
       campaign: { looks: this.campaignLooks, dunkTier: this.dunkTier, activeSignature: this.activeSignature, meteor: this.meteorScale, fireworks: this.fireworkTime > 0, coachSlump: this.coachSlump, victoryFireworks: this.victoryFireworks },
       camera: this.cameraCtrl?.snapshot(),
+      gameplayView: this.gameplayView,
       courtsideView: this.venueCameras.view,
       rendering: {
         mode: this.qualityMode,
@@ -485,7 +499,7 @@ export class CourtIqRenderer {
     }
     if (draw) {
       this.forecastDecal?.update(attacker, state.players[state.attackerSlot === 0 ? 1 : 0],
-        this.currentForecast, this.cameraCtrl.camera, this.course === 'SPX101' ? .78 : 1);
+        this.currentForecast, this.cameraCtrl.camera, this.course === 'SPX101' ? .78 : 1, this.movementBasis());
       this.renderer.render(this.scene, venueCamera ? this.venueCameras.camera : this.cameraCtrl.camera);
     }
   }

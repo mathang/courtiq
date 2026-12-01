@@ -238,7 +238,6 @@
 @media (max-width: 365px) and (min-height: 501px) {
   .hud-actions .hud-btn-label { display: none; }
   .hud-actions .icon-btn { min-width: 42px; }
-  #btn-coach-film .hud-btn-label { display: inline; }
 }
 @media (max-height: 500px) and (min-width: 560px) {
   .street-status, .street-status.callout-hot { top: 62px; left: 10px; transform: none; border-radius: 3px; font-size: .55rem; padding: 3px 6px; }
@@ -370,3 +369,19 @@
 .venue-viewer[data-view="baseline"] .venue-view-head > div:first-child {
   position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
+
+.game-camera-picker {
+  position:fixed; z-index:60; inset:auto; margin:0; box-sizing:border-box; width:176px; max-width:calc(100vw - 16px); padding:6px;
+  color:#f3f6ef; background:#10202a; border:1px solid #63777b; border-radius:6px;
+  box-shadow:0 8px 28px #06101688; font:650 .88rem/1.15 system-ui,sans-serif;
+}
+.game-camera-heading { display:flex; justify-content:space-between; align-items:center; padding:7px 8px; color:#c8d5d4; font-size:.75rem; }
+.game-camera-heading kbd { border:1px solid #6b7d82; padding:1px 4px; border-radius:3px; }
+.game-camera-picker button { width:100%; min-height:41px; padding:7px 9px; text-align:left; font:inherit; color:inherit; background:transparent; border:1px solid transparent; border-radius:4px; cursor:pointer; }
+.game-camera-picker button[aria-pressed=true] { background:#28413f; color:#ffdc94; }
+.game-camera-picker button[aria-pressed=true]::after { content:'✓'; float:right; }
+.game-camera-picker button:hover,.game-camera-picker button:focus-visible { outline:0; border-color:#a5bcbb; }
+.game-camera-notice { position:fixed; z-index:12; left:50%; bottom:15%; transform:translateX(-50%); padding:6px 11px; border-radius:4px; background:#11262cf2; color:white; font:650 .8rem/1.3 system-ui,sans-serif; opacity:0; pointer-events:none; }
+.game-camera-notice.visible { opacity:1; }
+#btn-game-camera[hidden] { display:none; }
+@media(pointer:coarse) { .game-camera-heading kbd {display:none;} .game-camera-picker button {min-height:44px;} }

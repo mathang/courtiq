@@ -52,8 +52,9 @@ import {
   KeyBindingsConfig,
 } from './game/input/controls';
 
+import { GameplayCameraPicker } from './game/presentation/gameplayCameraPicker';
+import { gameplayViews } from './game/camera/courtCamera';
 import { VenueViewer } from './game/presentation/venueViewer';
-import { CoachFilm } from './game/presentation/coachFilm';
 import { CampaignUI } from './campaign/campaignUI';
 import { PlayerEditor } from './campaign/playerEditor';
 import { playerLook } from './game/characters/campaignLook';
@@ -66,7 +67,6 @@ import {
 import { COURSE_CODES, COURSE_INFO, isCourseCode, type CourseCode } from '../shared/content/courses';
 
 class CourtIqApp {
-  private readonly coachFilm = new CoachFilm(() => this.input.reset());
   private campaignUI: CampaignUI;
   private selectedCourse: CourseCode = 'SPX101';
   private campaignSaves = { SPX101: loadCampaign(), SPX100: loadCampaign(undefined, 'SPX100') };
@@ -81,6 +81,7 @@ class CourtIqApp {
 
   private renderer: CourtIqRenderer;
   private venueViewer: VenueViewer;
+  private cameraPicker: GameplayCameraPicker;
   private sound = new SoundEngine();
   private commentary = new ArcadeCommentary(document.getElementById('arcade-commentary')!, this.sound);
   private commentaryAttempt: string | null = null;
@@ -134,6 +135,8 @@ class CourtIqApp {
     });
 
     this.loadPreferences();
+    this.cameraPicker = new GameplayCameraPicker(this.renderer, () => this.savePreferences(),
+      () => this.input.reset(), () => !Object.values(this.input.bindings).includes('KeyC'));
     (document.getElementById('chk-reduced-motion') as HTMLInputElement).checked = this.reducedMotion;
     const entry = new URLSearchParams(window.location.search);
     const linkedCourse = entry.get('course');
@@ -333,6 +336,13 @@ class CourtIqApp {
         return;
       }
       if (e.code !== this.input.bindings.pause && ['settings-modal', 'tutorial-modal'].some((id) => !document.getElementById(id)?.classList.contains('hidden'))) return;
+      if (this.cameraPicker.isOpen) return; // Native popover handles Escape, Tab and button activation.
+      if (e.code === 'KeyC' && !e.metaKey && !e.ctrlKey && !e.altKey &&
+          !Object.values(this.input.bindings).includes(e.code) && this.renderer.canViewCourtside && !this.isPlayPaused()) {
+        e.preventDefault();
+        if (!e.repeat) this.cameraPicker.cycle();
+        return;
+      }
       this.input.handleKeyDown(e);
     });
 
@@ -343,7 +353,7 @@ class CourtIqApp {
     window.addEventListener('blur', () => this.input.reset());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.input.reset(); });
     window.addEventListener('keydown', (e) => {
-      if (document.querySelector('dialog[open]')) return;
+      if (this.cameraPicker.isOpen || document.querySelector('dialog[open]')) return;
       if (e.code === 'KeyF' && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLSelectElement)) {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen().catch(() => {});
@@ -536,6 +546,7 @@ class CourtIqApp {
       ?.addEventListener('change', (e) => {
         const mode = (e.target as HTMLSelectElement).value as RenderQualityMode;
         this.renderer.setQualityMode(mode);
+        this.cameraPicker.sync();
         this.venueViewer.sync(this.selectedCourse);
         this.savePreferences();
       });
@@ -920,7 +931,7 @@ class CourtIqApp {
         snap.players[snap.scoreState.currentAttacker === 0 ? 1 : 0], snap.ballPosition);
       this.syncInputAndOverlaysFromOnline(snap);
 
-      const moveIntent = this.input.consumeMoveInput(snap.phase, realDeltaMs);
+      const moveIntent = this.input.consumeMoveInput(snap.phase, realDeltaMs, this.renderer.movementBasis());
       if (snap.phase === 'Possession' || (snap.phase === 'QuestionReady' && moveIntent.defense === 'jump')) {
         this.sendWsMessage({ type: 'MOVE_INTENT', input: moveIntent });
       }
@@ -963,7 +974,7 @@ class CourtIqApp {
     });
 
     const paused = this.isPlayPaused();
-    const userInput0 = this.input.consumeMoveInput(eng.phase, paused ? 0 : realDeltaMs);
+    const userInput0 = this.input.consumeMoveInput(eng.phase, paused ? 0 : realDeltaMs, this.renderer.movementBasis());
     const previewInput = !paused
       ? this.showcase?.next(eng.players, eng.phase, eng.scoreState.currentAttacker, realDeltaSec, userInput0)
       : null;
@@ -1007,7 +1018,6 @@ class CourtIqApp {
     const coachLost = this.campaignBoss?.style === 'coach' && eng.phase === 'MatchEnd' && eng.scoreState.winner === 0;
     if (coachLost) this.coachDefeatSeconds += paused ? 0 : realDeltaSec;
     this.updateCoachDefeat(coachLost);
-    this.coachFilm.update(eng);
     this.updateDomOverlaysForSolo(eng, liveBlock.eligible);
     const zone = document.getElementById('hud-zone-badge');
     if (zone) {
@@ -2389,7 +2399,7 @@ class CourtIqApp {
   }
 
   private isPlayPaused(): boolean {
-    return this.coachFilm.isOpen || ['settings-modal', 'tutorial-modal'].some(id => !document.getElementById(id)?.classList.contains('hidden'));
+    return this.cameraPicker.isOpen || ['settings-modal', 'tutorial-modal'].some(id => !document.getElementById(id)?.classList.contains('hidden'));
   }
 
   private toggleSettingsModal(forceOpen?: boolean): void {
@@ -2504,6 +2514,7 @@ class CourtIqApp {
       if (!raw) return;
       const p = JSON.parse(raw);
       if (isCourseCode(p.course)) this.selectedCourse = p.course;
+      if (gameplayViews.includes(p.gameplayView)) this.renderer.setGameplayView(p.gameplayView);
       if (typeof p.reducedMotion === 'boolean') this.reducedMotion = p.reducedMotion;
       this.touchOverlayEnabled = Boolean(p.touchOverlayEnabled);
       this.sound.setMuted(Boolean(p.muted));
@@ -2531,6 +2542,7 @@ class CourtIqApp {
         JSON.stringify({
           course: this.selectedCourse,
           reducedMotion: this.reducedMotion,
+          gameplayView: this.renderer.gameplayView,
           touchOverlayEnabled: this.touchOverlayEnabled,
           muted: this.sound.muted,
         })

@@ -311,7 +311,11 @@ export class InputGuardController {
    * During a question (or any phase other than Possession), movement and shooting inputs
    * return zero so they never affect gameplay.
    */
-  public consumeMoveInput(phase: MatchPhase, realDeltaMs = 1000 / 60): PlayerMoveInput {
+  public consumeMoveInput(
+    phase: MatchPhase,
+    realDeltaMs = 1000 / 60,
+    screenRight?: Readonly<{ x: number; z: number }> | null,
+  ): PlayerMoveInput {
     if (this.gameplayLocked) {
       this.pendingDefense = undefined; this.pendingTrick = undefined; this.clearTrickTaps();
       this.shootTriggeredFresh = this.touchShootTriggered = false;
@@ -357,6 +361,16 @@ export class InputGuardController {
       this.downKeys.has('ArrowRight')
     ) {
       moveX += 1;
+    }
+
+    if (screenRight && (moveX !== 0 || moveZ !== 0)) {
+      // On the floor, screen-down is a quarter turn from the camera's horizontal right axis.
+      // Cap diagonal keys and mixed devices at full stick travel before rotating the input.
+      const travel = Math.max(1, Math.hypot(moveX, moveZ));
+      const right = moveX / travel;
+      const down = moveZ / travel;
+      moveX = right * screenRight.x - down * screenRight.z;
+      moveZ = right * screenRight.z + down * screenRight.x;
     }
 
     const sprint =

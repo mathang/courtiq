@@ -77,6 +77,7 @@ try {
   await step((await state()).possessionCountdownMs + 75);
   const opening = await state();
   assert.equal(opening.course,course);
+  assert.equal(await page.locator('#btn-coach-film, #coach-film').count(), 0);
   assert.equal(opening.presentation.rendering.mode,'high');
   await frame('01-tip');
   function checkClock(s) {
@@ -94,21 +95,6 @@ try {
   const subjects = (await state()).presentation.camera.subjects;
   assert.ok(subjects.every(p => p.x >= .035 && p.x <= .965), 'Athletes and rim stay visible through the cut');
   assert.ok(Math.hypot((await state()).players[0].x-opening.players[0].x,(await state()).players[0].z-opening.players[0].z)>.3);
-  if (process.argv.includes('--coach')) {
-    await tap('#btn-coach-film');
-    const frozen = (await state()).clockMs;
-    await step(600);
-    assert.equal((await state()).clockMs, frozen);
-    await tap('[data-read="up"]');
-    await tap('#film-reveal');
-    await tap('#film-compare');
-    await page.locator('#film-example-stat').waitFor({state:'visible'});
-    const measured = await page.locator('#film-example-error').innerText();
-    assert.match(measured, /[0-9]+\.[0-9]{2} m/);
-    await frame('02-film');
-    await tap('#film-resume');
-    await page.locator('#coach-film').waitFor({state:'hidden'});
-  }
   if (attack !== 'drive' && (await state()).phase === 'Possession' && (await state()).attacker === 0) {
     if (touch) await tap('#btn-touch-shoot'); else await page.keyboard.press('KeyJ');
     await step(30);
@@ -159,6 +145,7 @@ try {
     for(let i=0;i<40 && (await state()).phase!=='Feedback';i++) await step(500);
     assert.equal((await state()).phase,'Feedback');
     await frame('05-feedback');
+    assert.equal(await page.getByRole('button', {name:'Coach film',exact:true}).count(), 0);
     if (viewport === 'landscape') {
       const box = await page.locator('.feedback-card').boundingBox();
       assert.ok(box.x >= width * .46 && box.y >= 48,'Landscape feedback preserves the court and score');

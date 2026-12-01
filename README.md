@@ -15,6 +15,8 @@
 
 ---
 
+During a 3D match, choose **Camera** for Broadcast, Sideline or Baseline. Press **C** to cycle as you play. CourtIQ remembers your angle on this browser.
+
 ## SPX101 Campus Arena
 
 Choose **Start practice match** to play in the Sunshine Coast Fieldhouse. Select **Courtside cameras** in the lobby for the arena bowl, supporter section, athlete portraits or the live baseline camera. The seven-segment clock above the glass uses the same possession timer as the game. The seated crowd follows play and reacts when a basket lands. [Play SPX101](https://courtiq-spx101.netlify.app/?course=SPX101&difficulty=hard) · [Indoor dunk film room](https://courtiq-spx101.netlify.app/dunks/arena/) · [Five-round playtest](docs/verification/2026-12-01-fieldhouse/playtests.md)
@@ -25,9 +27,7 @@ Choose **Start practice match** to play on Hard, or open **Courtside cameras** f
 
 Review the four standard dunks and twelve campaign signatures in the film room. Each recording includes the normal game camera as an inset and a close inspection angle. Controls allow quarter speed and single-frame steps. [Open the dunk film room](https://courtiq-spx101.netlify.app/dunks/)
 
-**Try a coaching experiment.** Take the ball wide, then sprint back toward the rim. Open **Coach film** and use the observed trail to predict the next move. Reveal the attacker’s actual endpoint, the defender’s forecast and its intended guarding position. Try the same opening again, this time pulling up early. Which cue convinced the defender to commit? Choose **Compare five similar plays** to see how a second model trained on simulated plays handles the same cut. [Nori and movement-model experiment](docs/movement-forecast-benchmark.md)
-
-Hard reads movement with a 120 ms delay. Its adaptive model adjusts the weight it gives to continuing, braking and turning towards the rim. The defender also has to move into position and make contact. Nine attacking patterns were replayed at four update rates, and the wide drive and early pull-up were repeated with browser keyboard controls. [Defence playtest](docs/verification/2026-12-01-blacktop/defence-playtest.md) · [Five-round release playtest and film verification](docs/verification/2026-12-01-blacktop/production-playtests.md)
+Hard reads movement with a 120 ms delay. Its adaptive model adjusts the weight it gives to continuing, braking and turning towards the rim. The defender also has to move into position and make contact. Nine attacking patterns were replayed at four update rates, and the wide drive and early pull-up were repeated with browser keyboard controls. [Movement-model benchmark](docs/movement-forecast-benchmark.md) · [Defence playtest](docs/verification/2026-12-01-blacktop/defence-playtest.md) · [Five-round release playtest and film verification](docs/verification/2026-12-01-blacktop/production-playtests.md)
 
 ## Current release: play CourtBot
 

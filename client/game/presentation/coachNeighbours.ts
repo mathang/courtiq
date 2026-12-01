@@ -1,12 +1,6 @@
-import { COURT_GEOMETRY, type AiDifficultyId } from '../../../shared/config/balance';
+import { COURT_GEOMETRY } from '../../../shared/config/balance';
 import type { ForecastCheck } from '../../../shared/rules/movementForecast';
 
-const tables = {
-  beginner: new URL('./replays/beginner.knn', import.meta.url),
-  intermediate: new URL('./replays/intermediate.knn', import.meta.url),
-  advanced: new URL('./replays/advanced.knn', import.meta.url),
-};
-const pending = new Map<AiDifficultyId, Promise<ReplayNeighbours>>();
 const FEATURE_COUNT = 8;
 const NEIGHBOURS = 5;
 
@@ -63,19 +57,4 @@ export class ReplayNeighbours {
     return {x: Math.max(court.minX, Math.min(court.maxX, pos.x + dx)),
       z: Math.max(court.minZ, Math.min(court.maxZ, pos.z + dz))};
   }
-}
-
-export function loadNeighbours(level: AiDifficultyId): Promise<ReplayNeighbours> {
-  let model = pending.get(level);
-  if (!model) {
-    model = fetch(tables[level]).then(async res => {
-      if (!res.ok) throw new Error('Could not load replay examples');
-      return new ReplayNeighbours(await res.arrayBuffer());
-    }).catch(err => {
-      pending.delete(level);
-      throw err;
-    });
-    pending.set(level, model);
-  }
-  return model;
 }
