@@ -65,6 +65,7 @@ export class CourtCameraController {
     attackerSlot?: 0 | 1;
     reducedMotion: boolean;
     deltaSec: number;
+    coastalCourt?: boolean;
     safeTop?: number;
     safeBottom?: number;
   }): void {
@@ -115,7 +116,7 @@ export class CourtCameraController {
     );
     let position = new THREE.Vector3(
       2.2 + midX * 0.38,
-      7.6,
+      params.coastalCourt ? 5.3 : 7.6,
       Math.max(9.2, midZ + 9.0),
     );
     this.mode = approach ? "drive" : "broadcast";
@@ -132,7 +133,7 @@ export class CourtCameraController {
       );
       position.set(
         2.8 + attacker.x * 0.34,
-        6.9 - comboEnergy * 0.55,
+        (params.coastalCourt ? 5.2 : 6.9) - comboEnergy * 0.55,
         8.5 - comboEnergy * 0.45,
       );
     }

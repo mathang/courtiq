@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { COURT_GEOMETRY } from '../../../shared/config/balance';
+import { makeChainNet, makePostWrap } from './outdoorHoop';
+import { drawBlacktopPaint } from './blacktopPaint';
 import { buildAlexHeadland } from './alexHeadland';
 import type { CourseCode } from '../../../shared/content/courses';
 import type { MatchPhase } from '../../../shared/rules/matchStateMachine';
@@ -17,7 +19,8 @@ import type { MatchPhase } from '../../../shared/rules/matchStateMachine';
 export class CourtIqArena3D {
   public readonly group = new THREE.Group();
   private readonly campusSurround = new THREE.Group();
-  private beachSurround: THREE.Group | null = null;
+  private beachSurround: ReturnType<typeof buildAlexHeadland> | null = null;
+  private lowDetailCoast = false;
   private readonly campusFloor: THREE.CanvasTexture;
   private beachFloor: THREE.CanvasTexture | null = null;
   private readonly floorMaterial: THREE.MeshStandardMaterial;
@@ -28,6 +31,11 @@ export class CourtIqArena3D {
 
   private netMesh: THREE.Mesh;
   private netWireMesh: THREE.Mesh;
+  private readonly postPad: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
+  private readonly indoorPad: THREE.MeshStandardMaterial;
+  private outdoorPad: THREE.MeshStandardMaterial | null = null;
+  private readonly cordTexture: THREE.CanvasTexture;
+  private chainTexture: THREE.CanvasTexture | null = null;
   private netGeometry: THREE.CylinderGeometry;
   private netBasePositions: Float32Array;
   private netSwishTimer = 0;
@@ -59,6 +67,7 @@ export class CourtIqArena3D {
   private crowdCheerTimer = 0;
 
   constructor(lowQuality = false) {
+    this.lowDetailCoast = lowQuality;
     // 0. Atmospheric twilight sky dome & distant campus skyline
     this.group.add(this.campusSurround);
     this.buildSkyDomeAndSkyline();
@@ -127,6 +136,8 @@ export class CourtIqArena3D {
       new THREE.BoxGeometry(0.86, 2.05, 0.86),
       padMat
     );
+    this.postPad = basePad;
+    this.indoorPad = padMat;
     basePad.position.set(0, 1.025, -7.38);
     basePad.castShadow = true;
     basePad.receiveShadow = true;
@@ -285,7 +296,7 @@ export class CourtIqArena3D {
     posAttr.needsUpdate = true;
     this.netBasePositions = new Float32Array(posAttr.array);
 
-    const netCordTex = this.createNetCordTexture();
+    const netCordTex = this.cordTexture = this.createNetCordTexture();
     const netSurfaceMat = new THREE.MeshBasicMaterial({
       map: netCordTex,
       transparent: true,
@@ -358,12 +369,17 @@ export class CourtIqArena3D {
   public setCourse(course: CourseCode): void {
     const beach = course === 'SPX100';
     if (beach && !this.beachSurround) {
-      this.beachSurround = buildAlexHeadland();
+      this.beachSurround = buildAlexHeadland(this.lowDetailCoast);
       this.beachFloor = this.createCourtFloorTexture(true);
-      this.group.add(this.beachSurround);
+      this.outdoorPad = new THREE.MeshStandardMaterial({ map: makePostWrap(), roughness: .76 });
+      this.chainTexture = makeChainNet();
+      this.group.add(this.beachSurround.group);
     }
     this.campusSurround.visible = !beach;
-    if (this.beachSurround) this.beachSurround.visible = beach;
+    if (this.beachSurround) this.beachSurround.group.visible = beach;
+    this.postPad.material = beach ? this.outdoorPad! : this.indoorPad;
+    (this.netMesh.material as THREE.MeshBasicMaterial).map = beach ? this.chainTexture : this.cordTexture;
+    this.netWireMesh.visible = !beach;
     this.floorMaterial.map = beach ? this.beachFloor : this.campusFloor;
     this.floorMaterial.roughness = beach ? .96 : .24;
     this.floorMaterial.metalness = beach ? 0 : .08;
@@ -374,6 +390,8 @@ export class CourtIqArena3D {
   }
 
   public setQualityMode(lowQuality: boolean): void {
+    this.lowDetailCoast = lowQuality;
+    this.beachSurround?.setLowQuality(lowQuality);
     this.disposeCrowdMeshes();
     this.buildArticulatedCrowd(lowQuality ? 18 : 52);
   }
@@ -435,6 +453,7 @@ export class CourtIqArena3D {
     onFire?: boolean;
     comboCount?: number;
   }): void {
+    if (!this.campusSurround.visible) return;
     const fireFlag = params.onFire ? '1' : '0';
     const combo = params.comboCount ?? 0;
     const sig = `${params.p0Name}|${params.p1Name}|${params.score0}|${params.score1}|${params.shotClockSec}|${params.attackerSlot}|${fireFlag}|${combo}`;
@@ -515,6 +534,7 @@ export class CourtIqArena3D {
       onFire?: boolean;
     }
   ): void {
+    if (this.beachSurround?.group.visible) this.beachSurround.update(deltaSec, reducedMotion);
     // Update backboard LED perimeter color & intensity
     if (this.boardFlashTimer > 0) {
       this.boardFlashTimer = Math.max(0, this.boardFlashTimer - deltaSec);
@@ -601,6 +621,7 @@ export class CourtIqArena3D {
 
     if (
       !reducedMotion &&
+      this.campusSurround.visible &&
       this.crowdTorso &&
       this.crowdShoulders &&
       this.crowdLegs &&
@@ -1030,6 +1051,7 @@ export class CourtIqArena3D {
     // Outer apron (Deep UniSC Navy with subtle architectural border)
     ctx.fillStyle = beach ? '#444b4b' : '#091d36';
     ctx.fillRect(0, 0, S, S);
+    if (beach) drawBlacktopPaint(ctx, S);
 
     const toPxX = (wx: number) => ((wx + 9.2) / 18.4) * S;
     const toPxZ = (wz: number) => ((wz + 8.0) / 16.8) * S;
@@ -1054,18 +1076,7 @@ export class CourtIqArena3D {
     ctx.rect(courtLeft, courtTop, courtW, courtH);
     ctx.clip();
 
-    if (beach) {
-      ctx.fillStyle = '#353b3e';
-      ctx.fillRect(courtLeft, courtTop, courtW, courtH);
-      let seed = 4180;
-      for (let i = 0; i < 45000; i++) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        const x = seed % S;
-        const y = (seed >>> 11) % S;
-        ctx.fillStyle = i % 3 === 0 ? '#d5d3bd22' : '#111a2026';
-        ctx.fillRect(x, y, 1 + i % 3, 1 + i % 2);
-      }
-    } else {
+    if (!beach) {
       ctx.fillStyle = '#d89b52';
       ctx.fillRect(courtLeft, courtTop, courtW, courtH);
 
@@ -1114,26 +1125,29 @@ export class CourtIqArena3D {
     threePointLine.ellipse(hoopPxX, hoopPxZ, radius * scaleX, radius * scaleZ,
       0, cornerAngle, Math.PI - cornerAngle);
     threePointLine.lineTo(toPxX(COURT_GEOMETRY.hoopX - corner), courtTop);
-    ctx.fillStyle = 'rgba(255, 224, 172, 0.08)';
+    ctx.fillStyle = beach ? 'rgba(215, 238, 208, 0.028)' : 'rgba(255, 224, 172, 0.08)';
     ctx.fill(threePointLine);
 
     // Center-court original CourtIQ streetball medallion
-    const crestZ = toPxZ(3.35);
-    ctx.fillStyle = 'rgba(0, 75, 135, 0.20)';
-    ctx.beginPath();
-    ctx.arc(toPxX(0), crestZ, 2.15 * scaleX, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(253, 185, 19, 0.52)';
-    ctx.lineWidth = 10;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(253, 185, 19, 0.26)';
-    ctx.font = '900 74px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('COURTIQ', toPxX(0), crestZ - 14);
-    ctx.font = '800 32px system-ui, sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-    ctx.fillText(beach ? 'ALEX HEADLAND • SPX100' : 'STREETBALL • SPX101', toPxX(0), crestZ + 44);
+    if (!beach) {
+      const crestZ = toPxZ(3.35);
+      ctx.fillStyle = 'rgba(0, 75, 135, 0.20)';
+      ctx.beginPath();
+      ctx.arc(toPxX(0), crestZ, 2.15 * scaleX, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(253, 185, 19, 0.52)';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(253, 185, 19, 0.26)';
+      ctx.font = '900 74px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('COURTIQ', toPxX(0), crestZ - 14);
+      ctx.font = '800 32px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.fillText('STREETBALL • SPX101', toPxX(0), crestZ + 44);
+
+    }
 
     // Painted Key / Lane (4.9m wide, baseline z=-6.5 to free-throw line z=-0.65)
     const keyLeft = toPxX(COURT_GEOMETRY.paint.minX);
@@ -1141,8 +1155,8 @@ export class CourtIqArena3D {
     const keyTop = toPxZ(COURT_GEOMETRY.paint.minZ);
     const keyBottom = toPxZ(COURT_GEOMETRY.paint.maxZ);
     const keyGrad = ctx.createLinearGradient(0, keyTop, 0, keyBottom);
-    keyGrad.addColorStop(0, beach ? '#235b60' : 'rgba(0, 62, 118, 0.92)');
-    keyGrad.addColorStop(1, beach ? '#377577' : 'rgba(0, 88, 158, 0.86)');
+    keyGrad.addColorStop(0, beach ? '#116168' : 'rgba(0, 62, 118, 0.92)');
+    keyGrad.addColorStop(1, beach ? '#307d7a' : 'rgba(0, 88, 158, 0.86)');
     ctx.fillStyle = keyGrad;
     ctx.fillRect(keyLeft, keyTop, keyRight - keyLeft, keyBottom - keyTop);
 
@@ -1194,8 +1208,8 @@ export class CourtIqArena3D {
     ctx.fillStyle = '#fdb913';
     ctx.font = '900 44px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('COURTIQ STREETBALL', S * 0.275, courtTop - 38);
-    ctx.fillText(beach ? 'ALEX HEADLAND BLACKTOP' : 'SPX101 DUEL ARENA', S * 0.725, courtTop - 38);
+    ctx.fillText(beach ? 'ALEXANDRA HEADLAND' : 'COURTIQ STREETBALL', S * 0.275, courtTop - 38);
+    ctx.fillText(beach ? 'SUNSHINE COAST' : 'SPX101 DUEL ARENA', S * 0.725, courtTop - 38);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;

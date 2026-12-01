@@ -1,3 +1,4 @@
+import { createMovementTracker, trackBallHandler, type MovementTracker } from './movementForecast';
 import { canStealBall, DefenseAction } from './defense';
 import { DunkStyle } from './dunks';
 import type { PlayerSimState } from './matchStateMachine';
@@ -79,7 +80,7 @@ export interface AiBasketballBrainState {
   retargetTimerSec: number;
   possessionElapsedSec: number;
   minDribbleBeforeShotSec: number;
-  observations: Array<{ age: number; x: number; z: number }>;
+  movementTracker: MovementTracker;
   wantsDunk: boolean;
   preferredDunkStyle: DunkStyle;
   defenseTimerSec: number;
@@ -110,7 +111,7 @@ export function createAiBasketballBrainState(
     retargetTimerSec,
     possessionElapsedSec: 0,
     minDribbleBeforeShotSec: 0.85 + rng() * 0.75,
-    observations: [],
+    movementTracker: createMovementTracker(),
     wantsDunk,
     preferredDunkStyle,
     driveSide,
@@ -344,39 +345,10 @@ export function stepAiBasketballDecision(params: BasketballDecisionParams): AiMo
     };
   }
 
-  // Read movement from delayed positions. Even Advanced cannot see fresh inputs or a queued trick.
-  for (const observation of brain.observations) observation.age += deltaSec;
-  brain.observations.push({ age: 0, ...opponentPos });
-  const delay = preset.reactionDelayMs / 1000;
-  while (brain.observations.length > 2 && brain.observations[1].age >= delay + 0.12) brain.observations.shift();
-  let observedIndex = brain.observations.length - 1;
-  while (observedIndex > 0 && brain.observations[observedIndex].age < delay) observedIndex--;
-  const observed = brain.observations[Math.max(0, observedIndex)];
-  const older = brain.observations[0];
-  const sampleSec = observedIndex > 0 ? older.age - observed.age : 0;
-  const vx = sampleSec > 0.04 ? clamp((observed.x - older.x) / sampleSec, -9, 9) : 0;
-  const vz = sampleSec > 0.04 ? clamp((observed.z - older.z) / sampleSec, -9, 9) : 0;
-  const hx = COURT_GEOMETRY.hoopX - observed.x;
-  const hz = COURT_GEOMETRY.hoopZ - observed.z;
-  const hoopDistance = Math.max(0.01, Math.hypot(hx, hz));
-  const rimX = hx / hoopDistance;
-  const rimZ = hz / hoopDistance;
-  const rimSpeed = vx * rimX + vz * rimZ;
-  const steppingAway = rimSpeed < -1.5;
-  const driving = rimSpeed > 1.6;
-  const defendingRim = (aiPos.x - observed.x) * rimX + (aiPos.z - observed.z) * rimZ > 0;
-  const lead = ({ beginner: 0.06, intermediate: 0.15, advanced: 0.21 })[params.difficulty];
-  const cushion = steppingAway ? 0.85 : driving ? 1.45 : 1.08;
-  const guardGap = Math.min(hoopDistance * 0.55, brain.rivalStyle === 'stopper' ? cushion * 0.74 : cushion);
-  // Cut off a drive chest-first, then step up toward a retreating shooter. From behind, recover
-  // goal-side on the open lane rather than circling the attacker on a separate route.
-  const laneLead = Math.min(1.35, Math.max(0, hoopDistance - guardGap), Math.max(0, rimSpeed * lead));
-  const lateralLead = clamp((vx * -rimZ + vz * rimX) * lead, -1.25, 1.25);
-  const depth = guardGap + (steppingAway ? Math.max(-1.1, rimSpeed * lead) : laneLead);
-  const goal = safeCourtTarget({
-    x: observed.x + rimX * depth - rimZ * lateralLead,
-    z: observed.z + rimZ * depth + rimX * lateralLead,
-  });
+  const read = trackBallHandler(brain.movementTracker, brain.possessionElapsedSec,
+    opponentPos, aiPos, params.difficulty, brain.rivalStyle === 'stopper');
+  const goal = read.forecast.guardTarget;
+  const defendingRim = read.inside >= 0;
   brain.targetSpot = goal;
   brain.defenseTimerSec -= deltaSec;
   if (
@@ -388,10 +360,10 @@ export function stepAiBasketballDecision(params: BasketballDecisionParams): AiMo
   }
   const canChallenge = !recovering && (!self || (self.defenseCooldownSec <= 0 && self.sprintStamina > 0.18));
   const exposedBall = self && params.opponent && params.ballPos ? canStealBall(self, params.opponent, params.ballPos) : defenderDistance < 1.4;
-  const canReachWithoutGivingUpLane = defendingRim || (params.opponent?.trickOverexposedSec ?? 0) > 0;
+  const canReachWithoutGivingUpLane = (defendingRim && read.speed < 4.5) || (params.opponent?.trickOverexposedSec ?? 0) > 0;
   const swipe = brain.defenseTimerSec <= 0 && canChallenge && exposedBall && canReachWithoutGivingUpLane;
   if (brain.defenseTimerSec <= 0) brain.defenseTimerSec = swipe ? 1.5 + rng() * 1.0 : 0.25 + rng() * 0.2;
-  const recoveryGap = steppingAway ? 0.95 : driving || !defendingRim ? 1.25 : 2.1;
+  const recoveryGap = read.forecast.cue === 'hold' ? 1.33 : 0.80;
   const pace = preset.moveSpeedMultiplier * (0.28 + 0.72 * preset.contestAggression);
   return { ...movementToward(aiPos, goal, pace),
     sprint: !recovering && computeDistance2D(aiPos, goal) > recoveryGap && (!self || self.sprintStamina > 0.26),

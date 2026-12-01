@@ -5,6 +5,7 @@ export type DesignedSound =
   | "gather"
   | "flight"
   | "slam"
+  | "chain"
   | "net"
   | "rim"
   | "swat"
@@ -85,6 +86,12 @@ export function createCourtSound(
           high * 0.14 * Math.exp(-t * 9)) *
         Math.exp(-t * 5.2) *
         attack;
+    } else if (kind === "chain") {
+      // Three diminishing clusters of metal-on-metal impacts as the ball exits.
+      const cluster = Math.floor(t / .047), age = t % .047;
+      const envelope = Math.exp(-age * 91 - cluster * .68) * Math.min(1, age * 1000);
+      const ping = Math.sin(t * 2 * Math.PI * 1943) + .65 * Math.sin(t * 2 * Math.PI * 3011);
+      value = (.13 * ping + .22 * high) * envelope;
     } else if (kind === "net")
       value = high * 0.48 * Math.exp(-t * 11) * Math.sin(Math.PI * u) ** 0.6;
     else if (kind === "swat")

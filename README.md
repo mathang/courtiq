@@ -15,6 +15,14 @@
 
 ---
 
+## Alexandra Headland Blacktop preview
+
+Open the [Alexandra Headland preview](https://blacktop-lab--courtiq-spx101.netlify.app/?course=SPX100&difficulty=hard) and choose **Start practice match**. Surf rolls in behind the baseline. Two surfers ride the swell, crabs cross the sand and dolphins occasionally breach. High and Low graphics both show the foreshore. Reduced Motion holds the scene still.
+
+**Try a coaching experiment.** Take the ball wide, then sprint back toward the rim. Open **Coach film** and use the observed trail to predict the next move. Reveal the attacker’s actual endpoint, the defender’s forecast and its intended guarding position. Try the same opening again, this time pulling up early. Which cue convinced the defender to commit? Choose **Compare five similar plays** to see how a second model trained on simulated plays handles the same cut. [Nori and movement-model experiment](docs/movement-forecast-benchmark.md)
+
+Hard reads movement with a 120 ms delay. Its adaptive model adjusts the weight it gives to continuing, braking and turning towards the rim. The defender also has to move into position and make contact. Nine attacking patterns were replayed at four update rates, and the wide drive and early pull-up were repeated with browser keyboard controls. [Defence playtest](docs/verification/2026-12-01-blacktop/defence-playtest.md)
+
 ## Current release: play CourtBot
 
 The live game currently offers **computer matches only**. Classmate play has been removed from the lobby and the public room service is disabled. Its implementation and regression tests remain for [a later multiplayer version](docs/roadmap/MULTIPLAYER.md).

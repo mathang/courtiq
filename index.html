@@ -2,11 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/assets/venues/courtiq-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>CourtIQ — 3D Basketball & Slow-Motion Question Duel</title>
     <link rel="stylesheet" href="/client/styles/main.css" />
     <link rel="stylesheet" href="/client/campaign/campaign.css" />
     <link rel="stylesheet" href="/client/styles/playerEditor.css" />
+    <link rel="stylesheet" href="/client/styles/blacktop.css" />
   </head>
   <body>
     <div id="app-root">
@@ -69,6 +71,9 @@
               <div id="hud-stamina-fill" class="stamina-fill" style="width: 100%"></div>
             </div>
           </div>
+          <button id="btn-coach-film" class="icon-btn hidden" type="button" aria-haspopup="dialog" aria-label="Coach film" title="Pause and review the defender’s movement forecast">
+            <span class="hud-btn-icon" aria-hidden="true">◎</span><span class="hud-btn-label"> Coach film</span>
+          </button>
           <button id="btn-open-tutorial" class="icon-btn" type="button" title="How to Play & Duel Rules" aria-label="Rules">
             <span class="hud-btn-icon" aria-hidden="true">?</span><span class="hud-btn-label"> Rules</span>
           </button>
@@ -113,11 +118,15 @@
 
       <!-- Solo release. Multiplayer controls remain inert for a future version. -->
       <section id="lobby-overlay" class="lobby-overlay" aria-label="CourtIQ lobby">
-        <div class="lobby-card">
-          <header class="lobby-header">
-            <h1><span aria-hidden="true">🏀</span> CourtIQ</h1>
-            <p class="lobby-lead">Play basketball. Build your knowledge.</p>
+        <div class="lobby-shell">
+          <header class="venue-cover">
+            <h1 class="court-wordmark">Court<span>IQ</span></h1>
+            <div class="venue-caption">
+              <p id="venue-course">SPX101 · Sport &amp; exercise science</p>
+              <h2 id="venue-title">Campus Arena</h2>
+            </div>
           </header>
+          <div class="lobby-card">
 
           <div id="lobby-mode-tabs" class="mode-tabs hidden" hidden inert role="tablist" aria-label="Who do you want to play?">
             <button id="tab-solo" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-solo-actions" tabindex="0" type="button">Play computer</button>
@@ -125,7 +134,7 @@
           </div>
 
           <fieldset id="lobby-course-picker" class="course-picker">
-            <legend>Course</legend>
+            <legend>Choose your court</legend>
             <div class="course-choices">
               <button type="button" data-course="SPX101" aria-pressed="true">
                 <strong>SPX101</strong><small>Sport &amp; exercise science</small>
@@ -161,7 +170,17 @@
               <span><strong id="campaign-entry-title">SPX101 campaign</strong><small id="campaign-entry-status">Week 1</small></span>
               <span aria-hidden="true">→</span>
             </button>
-            <button id="btn-start-solo" class="secondary-cta-btn campaign-practice" type="button">Start practice match</button>
+            <div class="practice-match-row">
+              <div id="ai-difficulty-group" class="practice-difficulty">
+                <label for="select-ai-difficulty">Practice defence</label>
+                <select id="select-ai-difficulty">
+                  <option value="beginner">Easy</option>
+                  <option value="intermediate" selected>Normal</option>
+                  <option value="advanced">Hard</option>
+                </select>
+              </div>
+              <button id="btn-start-solo" class="secondary-cta-btn campaign-practice" type="button">Start practice match</button>
+            </div>
           </div>
 
           <div id="panel-online-actions" class="online-room-panel hidden" hidden inert role="tabpanel" aria-labelledby="tab-online">
@@ -194,14 +213,6 @@
             <summary>Options</summary>
             <div class="lobby-options-body">
               <div class="lobby-grid">
-                <div id="ai-difficulty-group" class="form-group">
-                  <label for="select-ai-difficulty">Computer difficulty</label>
-                  <select id="select-ai-difficulty">
-                    <option value="beginner">Easy</option>
-                    <option value="intermediate" selected>Normal</option>
-                    <option value="advanced">Hard</option>
-                  </select>
-                </div>
                 <div class="form-group">
                   <label for="select-room-preset">Question timing</label>
                   <select id="select-room-preset">
@@ -245,6 +256,7 @@
           </details>
           <button id="btn-lobby-help" class="lobby-help" type="button">How to play</button>
           </div>
+        </div>
         </div>
       </section>
 
@@ -338,6 +350,7 @@
           </div>
           <div class="fb-meta-row">
             <span id="fb-wait-status" class="small-muted" role="status"></span>
+            <button id="btn-feedback-film" class="film-secondary hidden" aria-haspopup="dialog" type="button">Coach film</button>
             <button id="btn-next-possession" class="small-cta-btn" type="button">
               Next possession &rarr;
             </button>
@@ -569,6 +582,53 @@
         <button id="btn-skip-coach-defeat" type="button" class="campaign-action">View results</button>
       </section>
 
+      <dialog id="coach-film" class="coach-film" aria-labelledby="film-title">
+        <div class="film-head">
+          <div><span class="film-kicker">COURTIQ / COACH FILM</span><h2 id="film-title">Read the drive</h2></div>
+          <button id="film-resume" class="film-secondary" type="button" autofocus>Resume play</button>
+        </div>
+        <p id="film-empty">Dribble for a moment on your attacking possession. Open Coach film again to study a read from that play.</p>
+        <div id="film-content" hidden>
+          <div class="film-body">
+            <div class="film-map-wrap">
+              <div class="film-plot-meta"><span>COURT VIEW</span><span>↑ BASKET END</span></div>
+              <svg id="film-court" role="img" aria-labelledby="film-map-description" viewBox="0 0 280 230">
+                <title id="film-map-description">Attacker trail and defender on the half court</title>
+                <g id="film-markings"></g><g id="film-positions"></g>
+              </svg>
+              <div class="film-legend"><span class="film-trace-key">Attacker trail</span><span class="film-def-key">Defender</span><span class="film-pred-key" data-film-reveal>Forecast</span><span class="film-end-key" data-film-reveal>Actual</span><span id="film-example-key" class="film-example-key" hidden>Five neighbours</span></div>
+            </div>
+            <div class="film-analysis">
+              <div id="film-cut" class="film-kicker"></div>
+              <h3 id="film-prompt">Where will the attacker go?</h3>
+              <p id="film-instruction"></p>
+              <div id="film-choices" class="film-choices" role="group" aria-label="Predict the attacker’s next direction">
+                <button type="button" data-read="up">↑ Upcourt</button>
+                <button type="button" data-read="left">← Left</button>
+                <button type="button" data-read="hold">• Hold</button>
+                <button type="button" data-read="right">Right →</button>
+                <button type="button" data-read="down">↓ Back</button>
+              </div>
+              <div id="film-review" hidden>
+                <p id="film-result"></p>
+                <dl class="film-stats"><div><dt>Live forecast error</dt><dd id="film-error"></dd></div><div><dt>Hold-position error</dt><dd id="film-baseline"></dd></div><div id="film-example-stat" hidden><dt>Five-neighbour error</dt><dd id="film-example-error"></dd></div></dl>
+                <p id="film-decision"></p>
+                <button class="film-secondary" id="film-compare" type="button">Compare five similar plays</button>
+                <p id="film-example-note" hidden></p>
+                <details class="film-research" id="film-research">
+                  <summary>How did Nori compare?</summary>
+                  <p>On Hard, across 189 held-out scripted possessions, the mean 400 ms forecast error was 0.46 m for Nori-6M, 0.52 m for five-neighbour regression and 1.71 m for the live defender. Both offline models received 775 labelled examples from other simulated possessions.</p>
+                  <p>Nori took 7.92 s per position on the test Mac. How would the time available change which model a coach chooses for a live cue or a film review?</p>
+                </details>
+              </div>
+              <button id="film-reveal" class="film-reveal" type="button">Reveal the play</button>
+            </div>
+          </div>
+          <footer class="film-foot"><span id="film-clip-count"></span><div><button id="film-prev" type="button" class="film-secondary" aria-label="Previous read">←</button> <button id="film-next" type="button" class="film-secondary" aria-label="Next read">→</button></div></footer>
+        </div>
+        <p class="visually-hidden" id="film-announcement" role="status"></p>
+      </dialog>
+
       <!-- Settings, Remap Controls & Accessibility Modal -->
       <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
         <div class="modal-card">
@@ -626,6 +686,7 @@
               <li><kbd class="blue-key">K</kbd> for a trick or to steal on defence. Missing a steal costs a second.
                 <details><summary>Trick moves</summary>Tap K in quick succession. One tap crosses over, two spin, three eurostep and four step back.</details>
               </li>
+              <li>Open <strong>Coach film</strong> during solo play to pause, predict the attacker’s next direction, then see where the defender expected the attacker to go.</li>
               <li>Look for <strong>IF CORRECT</strong> on the floor. It estimates your chance of scoring with a correct answer halfway through answer time and no block. More space helps.</li>
               <li>Answer with <kbd>1</kbd>–<kbd>4</kbd> or tap. A faster correct answer boosts a shot or can block it if you’re close enough on defence. Read the feedback, then choose <strong>Continue</strong>.</li>
               <li>Three correct answers in a row puts you <strong>On Fire</strong> for a speed and shooting boost.</li>

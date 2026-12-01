@@ -52,6 +52,7 @@ import {
   KeyBindingsConfig,
 } from './game/input/controls';
 
+import { CoachFilm } from './game/presentation/coachFilm';
 import { CampaignUI } from './campaign/campaignUI';
 import { PlayerEditor } from './campaign/playerEditor';
 import { playerLook } from './game/characters/campaignLook';
@@ -64,6 +65,7 @@ import {
 import { COURSE_CODES, COURSE_INFO, isCourseCode, type CourseCode } from '../shared/content/courses';
 
 class CourtIqApp {
+  private readonly coachFilm = new CoachFilm(() => this.input.reset());
   private campaignUI: CampaignUI;
   private selectedCourse: CourseCode = 'SPX101';
   private campaignSaves = { SPX101: loadCampaign(), SPX100: loadCampaign(undefined, 'SPX100') };
@@ -107,7 +109,7 @@ class CourtIqApp {
   private pingTimer: number | null = null;
 
   // Preferences
-  private reducedMotion = false;
+  private reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private touchOverlayEnabled = false;
   private activeRemapField: keyof KeyBindingsConfig | null = null;
 
@@ -129,6 +131,15 @@ class CourtIqApp {
     });
 
     this.loadPreferences();
+    (document.getElementById('chk-reduced-motion') as HTMLInputElement).checked = this.reducedMotion;
+    const entry = new URLSearchParams(window.location.search);
+    const linkedCourse = entry.get('course');
+    if (isCourseCode(linkedCourse)) this.selectedCourse = linkedCourse;
+    const difficulty = entry.get('difficulty');
+    if (difficulty === 'hard' || difficulty === 'easy' || difficulty === 'normal') {
+      (document.getElementById('select-ai-difficulty') as HTMLSelectElement).value =
+        { easy: 'beginner', normal: 'intermediate', hard: 'advanced' }[difficulty];
+    }
     this.configureMultiplayerAvailability();
     window.addEventListener('storage', (event) => {
       if (event.key === PLAYER_PROFILE_KEY) {
@@ -208,7 +219,8 @@ class CourtIqApp {
         commentary: this.commentary.lastCue,
         showcase: Boolean(this.showcase?.active),
         trickSelection: this.input.getTrickSelection(),
-        paused: !document.getElementById('settings-modal')?.classList.contains('hidden'),
+        paused: this.isPlayPaused(),
+        defensiveForecast: eng?.getDefensiveForecast() ?? null,
         learningReview: document.getElementById('feedback-overlay')?.classList.contains('hidden') ? null : {
           status: document.getElementById('fb-learning-verdict')?.dataset.status,
           waiting: (document.getElementById('btn-next-possession') as HTMLButtonElement)?.disabled,
@@ -294,6 +306,8 @@ class CourtIqApp {
 
   private bindUiEvents(): void {
     window.addEventListener('keydown', (e) => {
+      // A disclosure can hide its focused button while the native dialog is still modal.
+      if (document.querySelector('dialog[open]')) return;
       if (this.activeRemapField) {
         e.preventDefault();
         this.input.bindings[this.activeRemapField] = e.code;
@@ -316,7 +330,7 @@ class CourtIqApp {
         return;
       }
       if (e.code !== this.input.bindings.pause && ['settings-modal', 'tutorial-modal'].some((id) => !document.getElementById(id)?.classList.contains('hidden'))) return;
-      if (!(e.target instanceof Element && e.target.closest('dialog[open]'))) this.input.handleKeyDown(e);
+      this.input.handleKeyDown(e);
     });
 
     window.addEventListener('keyup', (e) => {
@@ -326,7 +340,7 @@ class CourtIqApp {
     window.addEventListener('blur', () => this.input.reset());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.input.reset(); });
     window.addEventListener('keydown', (e) => {
-      if (e.target instanceof Element && e.target.closest('dialog[open]')) return;
+      if (document.querySelector('dialog[open]')) return;
       if (e.code === 'KeyF' && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLSelectElement)) {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen().catch(() => {});
@@ -663,6 +677,10 @@ class CourtIqApp {
     for (const button of document.querySelectorAll<HTMLButtonElement>('#lobby-course-picker [data-course]')) {
       button.setAttribute('aria-pressed', String(button.dataset.course === this.selectedCourse));
     }
+    document.getElementById('app-root')!.dataset.venue = this.selectedCourse;
+    const beach = this.selectedCourse === 'SPX100';
+    document.getElementById('venue-title')!.textContent = beach ? 'Alexandra Headland Blacktop' : 'Campus Arena';
+    document.getElementById('venue-course')!.textContent = beach ? 'SPX100 · Physical activity & health' : 'SPX101 · Sport & exercise science';
     this.renderer.setCourse(this.selectedCourse);
     document.getElementById('viewport-container')?.setAttribute('aria-label', COURSE_INFO[this.selectedCourse].court);
   }
@@ -670,6 +688,11 @@ class CourtIqApp {
   private selectCourse(course: CourseCode): void {
     if (course === this.selectedCourse || this.soloEngine?.phase !== 'Lobby' || this.onlineLobby) return;
     this.selectedCourse = course;
+    const location = new URL(window.location.href);
+    if (location.searchParams.has('course')) {
+      location.searchParams.set('course', course);
+      window.history.replaceState(null, '', location);
+    }
     this.latestCampaignProgress(course);
     this.syncCourseSelection();
     this.populatePackDropdown();
@@ -934,7 +957,7 @@ class CourtIqApp {
       gameplayLocked: eng.possessionCountdownRemainingMs > 0,
     });
 
-    const paused = ['settings-modal', 'tutorial-modal'].some((id) => !document.getElementById(id)?.classList.contains('hidden'));
+    const paused = this.isPlayPaused();
     const userInput0 = this.input.consumeMoveInput(eng.phase, paused ? 0 : realDeltaMs);
     const previewInput = !paused
       ? this.showcase?.next(eng.players, eng.phase, eng.scoreState.currentAttacker, realDeltaSec, userInput0)
@@ -979,6 +1002,7 @@ class CourtIqApp {
     const coachLost = this.campaignBoss?.style === 'coach' && eng.phase === 'MatchEnd' && eng.scoreState.winner === 0;
     if (coachLost) this.coachDefeatSeconds += paused ? 0 : realDeltaSec;
     this.updateCoachDefeat(coachLost);
+    this.coachFilm.update(eng);
     this.updateDomOverlaysForSolo(eng, liveBlock.eligible);
     const zone = document.getElementById('hud-zone-badge');
     if (zone) {
@@ -999,7 +1023,7 @@ class CourtIqApp {
         shotForecast: forecast,
         coachDefeatSeconds: coachLost && !this.reducedMotion && !this.skipCoachDefeat ? this.coachDefeatSeconds : 0,
       },
-      realDeltaSec,
+      paused ? 0 : realDeltaSec,
       nowSec,
       draw
     );
@@ -1038,10 +1062,9 @@ class CourtIqApp {
     ballPosition: Vector3D,
     attackerSlot: PlayerSlot
   ): void {
-    const paused = document.hidden || ['settings-modal', 'tutorial-modal'].some(
-      id => !document.getElementById(id)?.classList.contains('hidden')
-    );
+    const paused = document.hidden || this.isPlayPaused();
     this.sound.setPaused(paused);
+    this.sound.setSurfAmbience(this.selectedCourse === 'SPX100' && phase === 'Possession');
     const cues = this.cueTracker.update(phase, players, attackerSlot, ballPosition, paused);
     const pan = Math.max(-0.5, Math.min(0.5, ballPosition.x / 10));
     if (!paused) {
@@ -1070,7 +1093,7 @@ class CourtIqApp {
       else {
         this.dunkImpactPlayed = true;
         if (cue === 'basket') {
-          this.sound.playDunkSlam();
+          this.sound.playDunkSlam(this.selectedCourse === 'SPX100');
           this.renderer.triggerBasketCelebration(true);
         }
         else if (cue === 'block') {
@@ -1107,7 +1130,7 @@ class CourtIqApp {
       if (this.dunkImpactPlayed && dunk) {
         // The slam/swat already played at the visible contact frame.
       } else if (feedback.outcome === 'basket') {
-        this.sound.playSwish();
+        this.sound.playSwish(this.selectedCourse === 'SPX100');
         this.renderer.triggerBasketCelebration(false);
       } else if (feedback.outcome === 'block') {
         this.sound.playBlockSwat();
@@ -2360,6 +2383,10 @@ class CourtIqApp {
     }
   }
 
+  private isPlayPaused(): boolean {
+    return this.coachFilm.isOpen || ['settings-modal', 'tutorial-modal'].some(id => !document.getElementById(id)?.classList.contains('hidden'));
+  }
+
   private toggleSettingsModal(forceOpen?: boolean): void {
     const modal = document.getElementById('settings-modal');
     if (!modal) return;
@@ -2472,7 +2499,7 @@ class CourtIqApp {
       if (!raw) return;
       const p = JSON.parse(raw);
       if (isCourseCode(p.course)) this.selectedCourse = p.course;
-      this.reducedMotion = Boolean(p.reducedMotion);
+      if (typeof p.reducedMotion === 'boolean') this.reducedMotion = p.reducedMotion;
       this.touchOverlayEnabled = Boolean(p.touchOverlayEnabled);
       this.sound.setMuted(Boolean(p.muted));
 

@@ -1,0 +1,264 @@
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf') format('truetype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+#app-root {
+  --display: italic 800 1em/.92 'Barlow Condensed', 'Avenir Next Condensed', Impact, sans-serif;
+  --court-accent: #ffc849;
+  --venue-art: url('/assets/venues/campus.webp');
+}
+#app-root[data-venue="SPX100"] {
+  --court-accent: #83ead1;
+  --venue-art: url('/assets/venues/alexandra.webp');
+}
+.lobby-overlay {
+  inset: 0;
+  justify-content: center;
+  align-items: center;
+  padding: max(18px, 3vh) max(16px, 4vw);
+  background: linear-gradient(105deg, #080f18dc, #0b1324a1);
+}
+.lobby-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  width: min(1040px, 100%);
+  height: min(760px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #101922;
+  border: 1px solid #6c777b;
+  border-radius: 6px;
+  box-shadow: 0 28px 90px #04070cc4;
+}
+.venue-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(18px, 3vw, 38px);
+  color: #fff8e8;
+  background: #23343b var(--venue-art) 51% center / cover no-repeat;
+}
+.venue-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(165deg, #07131d82, transparent 22%), linear-gradient(to top, #0a141df7 0%, #0a141d6b 24%, transparent 48%);
+}
+.court-wordmark {
+  width: fit-content;
+  color: #fff5de;
+  font: var(--display);
+  font-size: clamp(2.1rem, 4vw, 3.8rem);
+  text-transform: uppercase;
+  letter-spacing: -.04em;
+  text-shadow: 0 .035em #15242c;
+}
+.court-wordmark span { color: var(--court-accent); }
+.venue-caption { margin-bottom: 6px; }
+.venue-caption p {
+  color: var(--court-accent);
+  font-size: clamp(.65rem, 1.15vw, .85rem);
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.venue-caption h2 {
+  font: var(--display);
+  font-size: clamp(3rem, 5.8vw, 5.8rem);
+  letter-spacing: -.025em;
+  text-transform: uppercase;
+  line-height: .88;
+}
+.lobby-shell .lobby-card {
+  display: block;
+  align-self: center;
+  height: auto;
+  max-height: 100%;
+  width: 100%;
+  min-height: 0;
+  padding: clamp(18px, 3.2vw, 40px);
+  background: #101922;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  scrollbar-color: #5f6a70 #101922;
+  overscroll-behavior: contain;
+}
+.lobby-card .course-picker legend {
+  color: #fbefdf;
+  margin-bottom: 14px;
+  font: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  text-transform: uppercase;
+}
+.lobby-card .course-picker, .lobby-card .character-picker { margin-bottom: 17px; }
+.lobby-card .course-choices button, .lobby-card .character-choices button,
+.lobby-card .form-group input, .lobby-card .form-group select, .lobby-card .campaign-practice {
+  border-radius: 4px;
+  background: #1b2730;
+  border-color: #4d5961;
+}
+.lobby-card .course-choices button { position: relative; padding: 11px 12px; }
+.lobby-card .course-choices strong { font: var(--display); font-size: 1.65rem; }
+.lobby-card .course-choices small { color: #d4dcda; }
+.lobby-card .course-choices button[aria-pressed=true], .lobby-card .character-choices button[aria-pressed=true] {
+  border-color: var(--court-accent);
+  color: var(--court-accent);
+  background: color-mix(in srgb, var(--court-accent) 9%, #141d25);
+}
+.lobby-card .course-choices button[aria-pressed=true]::after {
+  content: '✓';
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  font-size: .75rem;
+}
+.lobby-card .form-group label, .lobby-card .character-picker legend {
+  font-size: .73rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: #dae0dd;
+}
+.lobby-card .lobby-essentials { display: grid; grid-template-columns: 1fr; gap: 13px; margin-bottom: 17px; }
+.lobby-card .nickname-privacy { color: #b9c7cb; }
+.lobby-card .campaign-entry {
+  background: var(--court-accent);
+  border: 0;
+  border-radius: 4px;
+  color: #10231e;
+  box-shadow: none;
+}
+.lobby-card .campaign-entry:hover { filter: brightness(1.08); }
+.lobby-card .campaign-entry strong { font: var(--display); font-size: 1.45rem; text-transform: uppercase; }
+.lobby-card .campaign-entry small { color: #213830; }
+.lobby-card .campaign-entry > span:last-child { font-size: 1.9rem; line-height: 1; }
+.lobby-card .lobby-secondary { margin-top: 12px; }
+@media (max-width: 720px) and (min-height: 501px) {
+  .lobby-overlay { padding: 0; }
+  .lobby-shell {
+    display: block;
+    height: 100%; width: 100%;
+    border: 0; border-radius: 0;
+    overflow-y: auto;
+  }
+  .venue-cover { height: clamp(170px, 28svh, 255px); padding: 16px 20px; background-position: 50% 28%; }
+  .court-wordmark { font-size: 1.8rem; }
+  .venue-caption { margin: 0; }
+  .venue-caption p { margin-bottom: 3px; }
+  .venue-caption h2 { font-size: clamp(2.25rem, 9vw, 3.4rem); }
+  .lobby-shell .lobby-card { max-height: none; overflow: visible; padding: 16px 20px max(56px, env(safe-area-inset-bottom)); }
+  .lobby-card .course-picker legend { margin-bottom: 8px; }
+  .lobby-card .course-choices button { padding-block: 8px; }
+}
+@media (max-height: 620px) and (min-width: 640px) {
+  .lobby-overlay { padding: 8px; }
+  .lobby-shell { grid-template-columns: .7fr 1fr; }
+  .lobby-shell .lobby-card { padding: 18px 22px; }
+  .venue-caption h2 { font-size: clamp(2rem, 5vw, 4rem); }
+}
+@media (max-height:500px) and (max-width:639px) {
+  .lobby-overlay { padding: 4px; }
+  .lobby-shell { grid-template-columns: .46fr 1fr; }
+  .venue-caption h2 { font-size: 1.65rem; }
+  .lobby-shell .lobby-card { padding: 12px; }
+}
+
+/* Leave the centre of the horizon open between the score and the controls. */
+@media (min-width: 1000px) and (min-height: 520px) {
+  .hud-top {
+    left: 18px; right: 18px; top: 14px; gap: 14px;
+    padding: 0; border: 0; border-radius: 0; background: none;
+    box-shadow: none; backdrop-filter: none; pointer-events: none;
+  }
+  .hud-brand { display: none; }
+  .scoreboard-strip, .hud-actions {
+    pointer-events: auto; gap: 0; background: #0c1720ed;
+    border: 1px solid #ffffff4f; border-radius: 4px; box-shadow: 0 4px 15px #03101d32;
+  }
+  .player-score-card, .center-clock-card { border: 0; border-radius: 0; min-width: 0; }
+  .player-score-card { min-width: 119px; padding: 6px 10px; border-bottom: 3px solid transparent; }
+  .player-score-card.slot-0.active-attacker, .player-score-card.slot-1.active-attacker {
+    background: #1b2b34; border-bottom: 3px solid var(--court-accent);
+  }
+  .center-clock-card { padding: 6px 9px; min-width: 82px; border-inline: 1px solid #ffffff2b; }
+  .player-score { font: var(--display); font-size: 2.15rem; }
+  .player-name { font-size: .77rem; max-width: 104px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .role-pill { font-size: .59rem; border-radius: 2px; }
+  .possession-counter { font-size: .6rem; }
+  .shot-clock { color: #f8f3e9; font-size: 1.18rem; }
+  .shot-clock.urgent { color: #ff6873; }
+  .flow-mini-track { width: 56px; height: 3px; }
+  .hud-actions { gap: 3px; padding: 4px 5px 4px 9px; align-self: start; }
+  .hud-actions .icon-btn { background: transparent; border: 0; min-height: 37px; border-radius: 3px; padding: 5px 7px; }
+  .hud-actions .icon-btn:hover { background: #ffffff20; }
+  .hud-actions .stamina-wrap { width: 44px; margin-right: 7px; }
+  .hud-actions .block-indicator {
+    position: absolute; top: calc(100% + 6px); right: 0;
+    border-radius: 3px; color: #c2ffe9; background: #12312eeb;
+  }
+  .street-status, .street-status.callout-hot {
+    top: 90px; left: 18px; transform: none; border-radius: 3px; padding: 6px 9px;
+    font-size: .68rem; border: 0; border-left: 3px solid var(--court-accent);
+  }
+  .arcade-commentary {
+    top: auto; bottom: 52px; left: 18px; transform: none;
+    border-radius: 3px; text-align: left; width: max-content; max-width: 32vw;
+  }
+  .possession-hint-pill { border-radius: 4px; }
+}
+
+@media (max-width: 650px) and (min-height: 501px) {
+  .hud-top { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 4px; border-radius: 5px; }
+  .scoreboard-strip { grid-template-columns: 1fr minmax(75px, .72fr) 1fr; }
+  .player-score-card, .center-clock-card { border-radius: 3px; }
+  .hud-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; padding: 0 3px; }
+  .hud-actions .icon-btn { flex: 0 1 auto; min-height: 42px; padding: 3px 6px; border: 0; background: transparent; }
+  .hud-actions .hud-btn-icon { font-size: .75rem; }
+  .hud-actions .stamina-wrap { flex: 0 0 32px; }
+  .hud-actions .block-indicator { position: absolute; right: 0; top: calc(100% + 4px); white-space: nowrap; max-width: none; background: #17382ff2; color: #daffed; border-radius: 3px; }
+  .player-name { max-width: 95px; }
+  .street-status, .street-status.callout-hot {
+    top: 110px; left: 8px; transform: none; border-radius: 3px;
+    max-width: 70vw; white-space: normal; padding: 4px 7px; text-align: left; font-size: .55rem;
+  }
+  .arcade-commentary { top: auto; bottom: 152px; left: 8px; transform: none; max-width: 58vw; font-size: .68rem; }
+  .touch-btn, .touch-joystick-base { box-shadow: 0 3px 12px #0515234a; }
+}
+@media (max-width: 365px) and (min-height: 501px) {
+  .hud-actions .hud-btn-label { display: none; }
+  .hud-actions .icon-btn { min-width: 42px; }
+  #btn-coach-film .hud-btn-label { display: inline; }
+}
+@media (max-height: 500px) and (min-width: 560px) {
+  .street-status, .street-status.callout-hot { top: 62px; left: 10px; transform: none; border-radius: 3px; font-size: .55rem; padding: 3px 6px; }
+  .arcade-commentary { top: auto; bottom: 12px; max-width: 40vw; font-size: .58rem; padding: 3px 6px; }
+}
+.practice-match-row {
+  display: grid;
+  grid-template-columns: minmax(110px, .8fr) minmax(0, 1.4fr);
+  width: 100%; gap: 8px; align-items: stretch;
+}
+.practice-difficulty {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.practice-difficulty label {
+  position: absolute; top: 5px; left: 10px; pointer-events: none;
+  text-transform: uppercase; font-size: .57rem; font-weight: 800; color: #acbec2; letter-spacing: .045em;
+}
+.lobby-card .practice-difficulty select {
+  padding: 17px 8px 3px; min-height: 48px; border-radius: 4px; background: #1b2730;
+  border: 1px solid #4d5961; font-size: .84rem; font-weight: 700; cursor: pointer;
+}

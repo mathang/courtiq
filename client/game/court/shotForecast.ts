@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { COURT_GEOMETRY } from '../../../shared/config/balance';
 import type { CourtPoint2D } from '../../../shared/rules/block';
 
-const WIDTH = 3.12;
-const DEPTH = 1.95;
+const WIDTH = 2.5;
+const DEPTH = 1.56;
 const FLOOR_Y = 0.038;
 type Bounds = { left: number; right: number; top: number; bottom: number };
 
@@ -28,16 +28,16 @@ export function forecastFloorPosition(attacker: CourtPoint2D): CourtPoint2D {
 export function paintShotForecast(ctx: CanvasRenderingContext2D, percent: number): void {
   ctx.clearRect(0, 0, 512, 320);
   ctx.beginPath();
-  ctx.roundRect(12, 10, 488, 300, 60);
-  ctx.fillStyle = '#0a1931';
+  ctx.roundRect(12, 10, 488, 300, 18);
+  ctx.fillStyle = '#11252bef';
   ctx.fill();
-  ctx.lineWidth = 9;
-  ctx.strokeStyle = '#7eefed';
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#b2e7d0';
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fffef5';
-  ctx.font = '900 181px system-ui, sans-serif';
+  ctx.font = 'italic 900 174px system-ui, sans-serif';
   ctx.fillText(`${percent}%`, 256, 125);
   ctx.fillStyle = '#a1ffef';
   ctx.font = '850 63px system-ui, sans-serif';

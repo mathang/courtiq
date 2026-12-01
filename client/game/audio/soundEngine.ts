@@ -21,6 +21,8 @@ export class SoundEngine {
   private loading: Promise<void> | null = null;
   private decoding = false;
   private bed: AudioBufferSourceNode | null = null;
+  private surf: AudioBufferSourceNode | null = null;
+  private surfBuffer: AudioBuffer | null = null;
   private bedGain: GainNode | null = null;
   private voices = new Set<AudioBufferSourceNode>();
   private commentaryFile: Promise<ArrayBuffer | null> | null = null;
@@ -147,6 +149,7 @@ export class SoundEngine {
     this.muted = muted;
     if (muted) {
       this.stopSlowMoAtmosphere();
+      this.setSurfAmbience(false);
       this.silenceActiveVoices();
       this.stopCommentary();
     }
@@ -164,6 +167,7 @@ export class SoundEngine {
     this.paused = paused;
     if (paused) {
       this.stopSlowMoAtmosphere();
+      this.setSurfAmbience(false);
       this.silenceActiveVoices();
       this.stopCommentary();
     }
@@ -303,13 +307,13 @@ export class SoundEngine {
   public playAnswerLock(): void {
     this.play("answer", "answer", 0.5);
   }
-  public playDunkSlam(): void {
+  public playDunkSlam(outdoor = false): void {
     this.play("slam", "slam", 0.95);
-    this.play("net", "net", 0.6, 0, 0.025);
+    this.play(outdoor ? "chain" : "net", outdoor ? "chain" : "net", 0.6, 0, 0.025);
     this.play("cheer", "net", 0.28, 0, 0.07);
   }
-  public playSwish(): void {
-    this.play("net", "net", 0.78);
+  public playSwish(outdoor = false): void {
+    this.play(outdoor ? "chain" : "net", outdoor ? "chain" : "net", 0.78);
     this.play("cheer", "net", 0.22, 0, 0.06);
   }
   public playRimClank(): void {
@@ -329,6 +333,42 @@ export class SoundEngine {
     this.play("fire", "fire", 0.68, 0, 0, 1.0);
     this.play("cheer", "net", 0.24, 0, 0.05);
   }
+  /** Filtered wash and backwash with two staggered breakers in a seamless stereo loop. */
+  public setSurfAmbience(active: boolean): void {
+    if (!active || this.paused || this.muted) {
+      if (this.surf) {
+        this.surf.stop();
+        this.surf.disconnect();
+        this.surf = null;
+      }
+      return;
+    }
+    const ctx = this.ctx;
+    if (this.surf || !ctx || ctx.state !== 'running' || !this.bus) return;
+    if (!this.surfBuffer) {
+      const rate = 16000, seconds = 12;
+      this.surfBuffer = ctx.createBuffer(2, rate * seconds, rate);
+      for (let channel = 0; channel < 2; channel++) {
+        const samples = this.surfBuffer.getChannelData(channel);
+        let seed = 821 + channel, smooth = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const t = i / rate;
+          const phase = Math.PI * 2 * (t / seconds + channel * .009);
+          const wash = (.5 + .5 * Math.sin(phase * 2 + .46 * Math.cos(phase))) ** 2;
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          smooth += (.06 + .13 * wash) * (seed / 2147483648 - 1 - smooth);
+          const seam = Math.min(1, t * 8, (seconds - t) * 8);
+          samples[i] = smooth * (.035 + .12 * wash) * seam;
+        }
+      }
+    }
+    this.surf = ctx.createBufferSource();
+    this.surf.buffer = this.surfBuffer;
+    this.surf.loop = true;
+    this.surf.connect(this.bus);
+    this.surf.start();
+  }
+
   public startSlowMoAtmosphere(): void {
     const ctx = this.ensureContext();
     if (!ctx || this.bed || !this.bus) return;
@@ -379,6 +419,7 @@ export class SoundEngine {
       },
       muted: this.muted,
       paused: this.paused,
+      surf: Boolean(this.surf),
       context: this.ctx?.state ?? "locked",
       voices: this.voices.size,
       peak: +peak.toFixed(4),

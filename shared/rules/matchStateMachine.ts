@@ -481,6 +481,12 @@ export class AuthoritativeMatchEngine {
     this.aiBrain = createAiBasketballBrainState(this.rng, this.campaignRivalStyle);
   }
 
+  /** Most recent CourtBot read in a solo, human attacking possession. */
+  public getDefensiveForecast() {
+    if (this.mode !== 'solo' || !this.players[1].isAi || this.scoreState.currentAttacker !== 0) return null;
+    return this.aiBrain.movementTracker.forecast;
+  }
+
   /** Snapshot for resuming the question cycle when the next match starts. */
   public getQuestionCycle(): string[] {
     return [...this.usedQuestionIds];
@@ -534,6 +540,25 @@ export class AuthoritativeMatchEngine {
     inputsBySlot: [PlayerMoveInput, PlayerMoveInput]
   ): void {
     const clampedDeltaMs = clamp(realDeltaMs, 0, 250);
+    // Long render frames must still expose intermediate positions to the defender.
+    // Action buttons are edge-triggered; carry only the movement through the frame.
+    const defending = this.mode === 'solo' && this.phase === 'Possession' && this.scoreState.currentAttacker === 0 &&
+      this.players[1].isAi && this.possessionCountdownRemainingMs <= 0;
+    const steps = defending ? Math.max(1, Math.ceil(clampedDeltaMs / (1000 / 60 + 0.001))) : 1;
+    if (steps === 1) {
+      this.advanceFrame(clampedDeltaMs, inputsBySlot);
+      return;
+    }
+    const held = (input: PlayerMoveInput): PlayerMoveInput => ({
+      moveX: input.moveX, moveZ: input.moveZ, sprint: input.sprint, shoot: false,
+    });
+    const heldInputs: [PlayerMoveInput, PlayerMoveInput] = [held(inputsBySlot[0]), held(inputsBySlot[1])];
+    for (let i = 0; i < steps; i++) {
+      this.advanceFrame(clampedDeltaMs / steps, i === 0 ? inputsBySlot : heldInputs);
+    }
+  }
+
+  private advanceFrame(clampedDeltaMs: number, inputsBySlot: [PlayerMoveInput, PlayerMoveInput]): void {
     const deltaSec = clampedDeltaMs / 1000;
     for (const p of this.players) {
       if (this.phase !== 'Lobby') {
@@ -874,7 +899,7 @@ export class AuthoritativeMatchEngine {
       };
     }
 
-    stepPlayerMotion(this.players, motionTargets, deltaSec);
+    stepPlayerMotion(this.players, motionTargets, deltaSec, def);
 
     for (const slot of [0, 1] as const) {
       const p = this.players[slot];
