@@ -536,7 +536,7 @@ class CourtIqApp {
       ?.addEventListener('change', (e) => {
         const mode = (e.target as HTMLSelectElement).value as RenderQualityMode;
         this.renderer.setQualityMode(mode);
-        this.venueViewer.sync();
+        this.venueViewer.sync(this.selectedCourse);
         this.savePreferences();
       });
     document
@@ -686,7 +686,7 @@ class CourtIqApp {
     document.getElementById('venue-title')!.textContent = beach ? 'Alexandra Headland Blacktop' : 'Campus Arena';
     document.getElementById('venue-course')!.textContent = beach ? 'SPX100 · Physical activity & health' : 'SPX101 · Sport & exercise science';
     this.renderer.setCourse(this.selectedCourse);
-    this.venueViewer.sync();
+    this.venueViewer.sync(this.selectedCourse);
     document.getElementById('viewport-container')?.setAttribute('aria-label', COURSE_INFO[this.selectedCourse].court);
   }
 

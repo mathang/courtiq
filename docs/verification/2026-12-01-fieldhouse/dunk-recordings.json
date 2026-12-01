@@ -1,0 +1,298 @@
+{
+  "course": "SPX101",
+  "fps": 60,
+  "width": 1280,
+  "height": 720,
+  "releaseAssets": {
+    "/assets/game-Cz6tBRJb.js": "b32d261ddf10cdee1b85752324c3d22914048216af98a2e33550a382b4b872b3",
+    "/assets/player/river-skin.webp": "38b1900734dfb6ca62430c932bca9eb48c61c4baa6918881a8c57fb9cb0c8b8f",
+    "/assets/player/river-relief.webp": "6b18b1a023b60ad6c10258c3716b8a80b0971526c51f67f7f790b4e7a872d115",
+    "/assets/player/iris.webp": "ebed6c4ca9788844c93c7578351c3ebcf83b2614e76ad931c08a9e37d921cab8",
+    "/assets/player/streetball-player.glb": "a44f04947ae992145f7434340e9cb695994b96a7d1c9783489683ca067f4ed96",
+    "/assets/player/sky-skin.webp": "e061f648baa0fb8e078eec0601a946633dfbdea330ce760d7b5cb0d0da318c1c",
+    "/assets/player/sky-relief.webp": "f531bf46a5b50a3b1ae1fc0b2c9d5b668403d24a3649acf896c58593c18eb167",
+    "/assets/courts/fieldhouse/range-mural.webp": "4388e3b22a24874cb1062987279505ded1617f1aba1c595c316d84a044883284",
+    "/assets/player/athlete-sky.glb": "39a3a7b2fee46d82d1d7ca518381898542c2c181f28ac1da81bd9bed9ab25fec"
+  },
+  "motionVerification": {
+    "comparedPairs": 120,
+    "closestMotionPair": {
+      "pair": [
+        "windmill",
+        "tomahawk"
+      ],
+      "separation": 0.41325304939330115
+    }
+  },
+  "method": "Scripted solo SPX101 possession in the built game, 60 fixed ticks/s. Seeded genuine makes, correct attacker and incorrect defender answers submitted on the first duel tick. Main view is a courtside inspection camera. Inset is the unmodified gameplay camera. Silent H.264 video.",
+  "clips": [
+    {
+      "name": "Tomahawk",
+      "slug": "tomahawk",
+      "filename": "tomahawk.mp4",
+      "group": "base",
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 68,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "095b07d0d84290a10fdbd075abaac5e053ecf37aa0f0220b0edb874bca31f9f6"
+    },
+    {
+      "name": "Windmill",
+      "slug": "windmill",
+      "filename": "windmill.mp4",
+      "group": "base",
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 9,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "ee250152b45ede7af9ff86988666e03df30dc8d810a6e5dbd6ad27440175ac19"
+    },
+    {
+      "name": "360 Slam",
+      "slug": "360-slam",
+      "filename": "360-slam.mp4",
+      "group": "base",
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 6,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "40bfe0058855e8f2c1da0b4455599bb52db0baa5de48945d5a94ba77500384e1"
+    },
+    {
+      "name": "Reverse",
+      "slug": "reverse",
+      "filename": "reverse.mp4",
+      "group": "base",
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "af8d570d75392499201658983176bcd8eef5176b51c8ed33d6e60d6205d31f97"
+    },
+    {
+      "name": "360 Windmill",
+      "slug": "360-windmill",
+      "filename": "360-windmill.mp4",
+      "group": "campaign",
+      "week": 1,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "67faac7ee6814282b5e567ece8e453791f055eeb4246358decd10c6f6a59b1e1"
+    },
+    {
+      "name": "720 Windmill",
+      "slug": "720-windmill",
+      "filename": "720-windmill.mp4",
+      "group": "campaign",
+      "week": 2,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "d892f85712e3db3d157caf51788b85f0fcae61ae15c470fb5e54375e8f6cbb84"
+    },
+    {
+      "name": "Forward Somersault",
+      "slug": "forward-somersault",
+      "filename": "forward-somersault.mp4",
+      "group": "campaign",
+      "week": 3,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "b8bad9a29f9d7fba03df3f0a4dac08483bac95f20fa08aca066a2ed45d9c8281"
+    },
+    {
+      "name": "Twisting Somersault",
+      "slug": "twisting-somersault",
+      "filename": "twisting-somersault.mp4",
+      "group": "campaign",
+      "week": 4,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "0598ffd3991e05c6c74530729450c7dc540d64bbfb88d0a614e4ac141e03aa94"
+    },
+    {
+      "name": "Double Somersault",
+      "slug": "double-somersault",
+      "filename": "double-somersault.mp4",
+      "group": "campaign",
+      "week": 5,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "91b0689eef22b84d275bb87cbc27eb705e66903cf5dcb9173e253afb5ad2344c"
+    },
+    {
+      "name": "Triple Somersault",
+      "slug": "triple-somersault",
+      "filename": "triple-somersault.mp4",
+      "group": "campaign",
+      "week": 6,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "366acbe1c0365ba0609037416986536e281cb591459e5194b69428b549b64f8a"
+    },
+    {
+      "name": "Double-Twist Double Flip",
+      "slug": "double-twist-double-flip",
+      "filename": "double-twist-double-flip.mp4",
+      "group": "campaign",
+      "week": 7,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "c50c07d4973292f137303baa01b14df171d0802c3ded51d32f8c8b8848cdd1f0"
+    },
+    {
+      "name": "Barrel-Roll Double Flip",
+      "slug": "barrel-roll-double-flip",
+      "filename": "barrel-roll-double-flip.mp4",
+      "group": "campaign",
+      "week": 8,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "85fecf60f7da1649c4f595e2e1814cb32ca1b7ae7e7d316030defad354382ad4"
+    },
+    {
+      "name": "Triple-Twist Double Flip",
+      "slug": "triple-twist-double-flip",
+      "filename": "triple-twist-double-flip.mp4",
+      "group": "campaign",
+      "week": 9,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "96f654bfbf7dad201d36e89b4be779b29d8039c749806f24e96803beafe30e84"
+    },
+    {
+      "name": "Twisting Triple Flip",
+      "slug": "twisting-triple-flip",
+      "filename": "twisting-triple-flip.mp4",
+      "group": "campaign",
+      "week": 10,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "a6f235a2763fc871a5afdcb110cd105399cace3da2128c6734e381cd1c52b895"
+    },
+    {
+      "name": "Triple-Twist Triple Flip",
+      "slug": "triple-twist-triple-flip",
+      "filename": "triple-twist-triple-flip.mp4",
+      "group": "campaign",
+      "week": 11,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "7070ee0f69997646ad54d4391dba5e593f19b8046f9bcd1a2cd46cbea4c87878"
+    },
+    {
+      "name": "Meteor Dunk",
+      "slug": "meteor-dunk",
+      "filename": "meteor-dunk.mp4",
+      "group": "campaign",
+      "week": 12,
+      "duration": 2.7333333333333334,
+      "frames": 164,
+      "seed": 3,
+      "checkpoints": {
+        "gather": 45,
+        "takeoff": 57,
+        "rim": 114,
+        "landing": 142
+      },
+      "sha256": "76927ccfe70206ed4af00877abc3c5f853dd12b78fc1516485cae17f21753fe0"
+    }
+  ]
+}

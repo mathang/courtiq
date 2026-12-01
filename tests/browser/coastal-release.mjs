@@ -4,7 +4,9 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const url = new URL(process.env.COURTIQ_URL || 'http://127.0.0.1:4871');
-url.searchParams.set('course', 'SPX100');
+const course = process.env.COURTIQ_COURSE || 'SPX100';
+assert.ok(['SPX100','SPX101'].includes(course));
+url.searchParams.set('course', course);
 url.searchParams.set('difficulty', 'hard');
 const out = process.env.REVIEW_OUT || 'output/release-qa/local';
 const viewport = process.argv[2] || 'desktop';
@@ -58,7 +60,7 @@ try {
   if (process.argv.includes('--courtside')) {
     await tap('#btn-venue-cameras');
     await page.locator('#venue-viewer[open]').waitFor();
-    for (const view of ['player','rival','surf','dolphins']) {
+    for (const view of (course === 'SPX100' ? ['player','rival','surf','dolphins'] : ['player','rival','arena','supporters','baseline'])) {
       await tap('[data-venue-view="'+view+'"]');
       await step(view === 'dolphins' ? 1100 : 450);
       await frame('00-view-'+view);
@@ -74,13 +76,21 @@ try {
   await page.waitForFunction(() => JSON.parse(window.render_game_to_text()).phase === 'Possession');
   await step((await state()).possessionCountdownMs + 75);
   const opening = await state();
-  assert.equal(opening.course,'SPX100');
+  assert.equal(opening.course,course);
   assert.equal(opening.presentation.rendering.mode,'high');
   await frame('01-tip');
+  function checkClock(s) {
+    if (course !== 'SPX101' || !touch || !process.argv.includes('--check-clock')) return;
+    const camera = s.presentation.camera;
+    assert.ok(camera.subjects.slice(-2).every(p => p.y >= camera.safeRect.top - .005),
+      'The shot-clock housing clears the top HUD');
+  }
+  checkClock(opening);
   await move(attack === 'cut' ? -1 : 1, 0, false, attack === 'hesitate' ? 260 : 490);
   if (touch) await tap('#btn-touch-trick'); else await page.keyboard.press('KeyK');
   await move(attack === 'cut' ? 1 : 0, -1, true, 870);
   await frame('02-drive');
+  checkClock(await state());
   const subjects = (await state()).presentation.camera.subjects;
   assert.ok(subjects.every(p => p.x >= .035 && p.x <= .965), 'Athletes and rim stay visible through the cut');
   assert.ok(Math.hypot((await state()).players[0].x-opening.players[0].x,(await state()).players[0].z-opening.players[0].z)>.3);
@@ -116,6 +126,7 @@ try {
   await frame('04-attempt');
   const final = await state();
   assert.equal(final.phase,'Duel');
+  checkClock(final);
   if (process.argv.includes('--resolve')) {
     const banks = 'content/approved-packs';
     const files = (await readdir(banks)).filter(f => f.endsWith('.json'));
@@ -123,7 +134,7 @@ try {
     if (viewport === 'landscape') {
       // Exercise the actual longest approved answer set while the responsive panel is visible.
       const length = q => q.stem.length + q.options.reduce((a,o) => a+o.text.length,0);
-      const stress = questions.filter(q=>q.course==='SPX100').sort((a,b)=>length(b)-length(a))[0];
+      const stress = questions.filter(q=>q.course===course).sort((a,b)=>length(b)-length(a))[0];
       const layout = await page.evaluate(({stem,options})=>{
         const nodes = [document.querySelector('#q-stem-text'),...document.querySelectorAll('#q-options-grid .opt-text')];
         const saved = nodes.map(e=>e.textContent);

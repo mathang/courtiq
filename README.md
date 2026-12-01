@@ -15,6 +15,10 @@
 
 ---
 
+## SPX101 Campus Arena
+
+Choose **Start practice match** to play in the Sunshine Coast Fieldhouse. Select **Courtside cameras** in the lobby for the arena bowl, supporter section, athlete portraits or the live baseline camera. The seven-segment clock above the glass uses the same possession timer as the game. The seated crowd follows play and reacts when a basket lands. [Play SPX101](https://courtiq-spx101.netlify.app/?course=SPX101&difficulty=hard) · [Indoor dunk film room](https://courtiq-spx101.netlify.app/dunks/arena/) · [Five-round playtest](docs/verification/2026-12-01-fieldhouse/playtests.md)
+
 ## Alexandra Headland Blacktop
 
 Choose **Start practice match** to play on Hard, or open **Courtside cameras** from the SPX100 lobby for close-ups of your athlete, the rival, the point break and the dolphin pod. Both 3D quality modes show the foreshore. Reduced Motion holds the scene still. [Play Alexandra Headland](https://courtiq-spx101.netlify.app/?course=SPX100&difficulty=hard)

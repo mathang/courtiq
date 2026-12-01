@@ -590,13 +590,19 @@
 
       <dialog id="venue-viewer" class="venue-viewer" aria-labelledby="venue-viewer-title">
         <header class="venue-view-head">
-          <div><p>Alexandra Headland</p><h2 id="venue-viewer-title">Courtside cameras</h2></div>
-          <button type="button" id="venue-back" aria-label="Return to lobby">← Lobby</button>
+          <div><p id="venue-camera-location">Campus Arena</p><h2 id="venue-viewer-title">Courtside cameras</h2></div>
+          <div class="venue-view-actions">
+            <a href="/dunks/arena/" id="arena-films-link" hidden>Dunk film room</a>
+            <button type="button" id="venue-back" aria-label="Return to lobby">← Lobby</button>
+          </div>
         </header>
         <footer class="venue-view-foot">
           <div class="venue-view-selector" role="group" aria-label="Choose camera">
             <button type="button" data-venue-view="player" aria-pressed="true" autofocus>Your player</button>
             <button type="button" data-venue-view="rival" aria-pressed="false">Rival</button>
+            <button type="button" data-venue-view="arena" aria-pressed="false">Arena bowl</button>
+            <button type="button" data-venue-view="supporters" aria-pressed="false">Supporters</button>
+            <button type="button" data-venue-view="baseline" aria-pressed="false">Baseline feed</button>
             <button type="button" data-venue-view="surf" aria-pressed="false">Point break</button>
             <button type="button" data-venue-view="dolphins" aria-pressed="false">Dolphin pod</button>
           </div>

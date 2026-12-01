@@ -313,36 +313,60 @@
   .option-btn .opt-key { display: none; }
 }
 @media (max-height: 560px) and (min-width: 560px) and (min-aspect-ratio: 13/10) {
-  #app-root[data-venue="SPX100"] :is(.question-overlay,.feedback-overlay) {
+  #app-root :is(.question-overlay,.feedback-overlay) {
     left: 47.5%; right: max(8px, env(safe-area-inset-right));
     top: max(53px, env(safe-area-inset-top)); bottom: max(7px, env(safe-area-inset-bottom));
     align-items: center;
   }
-  #app-root[data-venue="SPX100"] :is(.question-panel,.feedback-card) {
+  #app-root :is(.question-panel,.feedback-card) {
     max-height: 100%; overflow-y: auto; padding: 9px 11px; border-radius: 9px;
     background:#102129f7; border-color:#dfbf76;
   }
-  #app-root[data-venue="SPX100"] .question-badges { flex-wrap:wrap; }
-  #app-root[data-venue="SPX100"] .option-btn { min-height: 44px; padding: 6px 8px; }
-  #app-root[data-venue="SPX100"] .options-grid { gap: 5px; }
-  #app-root[data-venue="SPX100"] .question-stem { font-size:.84rem; margin:5px 0 8px; }
-  #app-root[data-venue="SPX100"] .block-indicator { background:#123832f5; color:#efffec; }
-  body:has(> #nl-badge-frame) #app-root[data-venue="SPX100"] :is(.question-overlay,.feedback-overlay) { bottom: max(52px, env(safe-area-inset-bottom)); }
+  #app-root .question-badges { flex-wrap:wrap; }
+  #app-root .option-btn { min-height: 44px; padding: 6px 8px; }
+  #app-root .options-grid { gap: 5px; }
+  #app-root .question-stem { font-size:.84rem; margin:5px 0 8px; }
+  #app-root .block-indicator { background:#123832f5; color:#efffec; }
+  body:has(> #nl-badge-frame) #app-root :is(.question-overlay,.feedback-overlay) { bottom: max(52px, env(safe-area-inset-bottom)); }
 }
 
 /* Keep both status messages visible when a long question needs another row. */
 @media (max-height: 560px) and (min-width: 560px) and (min-aspect-ratio: 13/10) {
-  #app-root[data-venue="SPX100"] .question-panel {
+  #app-root .question-panel {
     display:flex; flex-direction:column; overflow:hidden;
     padding:7px 10px; max-height:100%; min-height:0;
   }
-  #app-root[data-venue="SPX100"] .question-scroll-body {
+  #app-root .question-scroll-body {
     min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
   }
-  #app-root[data-venue="SPX100"] .question-footer-status {
+  #app-root .question-footer-status {
     flex:0 0 auto; padding-top:4px; align-items:center;
   }
-  #app-root[data-venue="SPX100"] .options-grid {margin-bottom:2px}
+  #app-root .options-grid {margin-bottom:2px}
   .player-meta, .player-meta.right {flex-direction:column; align-items:flex-start; gap:1px}
   .player-meta.right {align-items:flex-end}
+}
+
+.venue-view-actions { display:flex; align-items:center; gap:8px; }
+.venue-view-actions a { color:#fff1c8; background:#101b26ed; border:1px solid #b09656; border-radius:4px; padding:10px; font:650 .84rem/1.1 system-ui,sans-serif; }
+.venue-view-actions a:focus-visible { outline:3px solid #ffd470; outline-offset:3px; }
+@media (max-width:560px) {
+  .venue-view-actions { align-items:end; flex-direction:column-reverse; gap:5px; }
+}
+
+#app-root[data-venue="SPX101"] .touch-caption {
+  align-self:center; width:fit-content; max-width:100%; padding:3px 7px;
+  border-radius:3px; color:#fff3d9; background:#172730e8; letter-spacing:.045em;
+}
+#app-root[data-venue="SPX101"] .touch-btn { -webkit-tap-highlight-color:transparent; }
+#app-root[data-venue="SPX101"] .touch-btn:active { box-shadow:inset 0 0 0 2px #fff1c9; }
+
+@media (max-width:560px) {
+  #app-root[data-venue="SPX101"] .venue-view-selector { grid-template-columns:repeat(3,1fr); }
+}
+
+/* The reverse camera frames the illuminated Fieldhouse sign in the upper left. */
+.venue-viewer[data-view="baseline"] .venue-view-head { justify-content:flex-end; }
+.venue-viewer[data-view="baseline"] .venue-view-head > div:first-child {
+  position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }

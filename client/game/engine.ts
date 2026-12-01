@@ -10,6 +10,7 @@ export type { CampaignLook } from './characters/campaignLook';
 import { getAirPose } from '../../shared/rules/streetMoves';
 import { BallVisualController } from './animation/ballTrajectory';
 import { PlantMarks } from './animation/plantMarks';
+import { createIndoorHardwoodCanvas } from './court/indoorHardwood';
 import { drawBlacktopPaint } from './court/blacktopPaint';
 import { VenueCameras, portraitTurn, type VenueView } from './camera/venueCameras';
 import { CourtCameraController } from './camera/courtCamera';
@@ -44,6 +45,7 @@ export class CourtIqRenderer {
   private readonly venueCameras = new VenueCameras();
   private arena: CourtIqArena3D | null = null;
   private plantMarks: PlantMarks | null = null;
+  private tacticalHardwood: HTMLCanvasElement | null = null;
   private tacticalBlacktop: HTMLCanvasElement | null = null;
   private course: CourseCode = 'SPX101';
   private hemisphere: THREE.HemisphereLight | null = null;
@@ -212,7 +214,7 @@ export class CourtIqRenderer {
   }
 
   public get canViewCourtside(): boolean {
-    return this.course === 'SPX100' && this.qualityMode !== 'fallback2d' && !!this.renderer && this.webglAvailable;
+    return this.qualityMode !== 'fallback2d' && !!this.renderer && this.webglAvailable;
   }
   public setVenueView(view: VenueView | null): void {
     this.venueCameras.select(view, this.scene);
@@ -234,11 +236,12 @@ export class CourtIqRenderer {
     }
     if (this.hemisphere) {
       this.hemisphere.groundColor.setHex(beach ? 0x9e8761 : 0x1e293b);
-      this.hemisphere.intensity = beach ? 1.35 : 1.55;
+      this.hemisphere.intensity = beach ? 1.35 : 1.20;
     }
     if (this.keyLight) {
       this.keyLight.position.set(beach ? -9 : 5.8, beach ? 10 : 14.5, 8.2);
-      this.keyLight.color.setHex(beach ? 0xffe2b5 : 0xfff7ed);
+      this.keyLight.color.setHex(beach ? 0xffe2b5 : 0xfff1dc);
+      this.keyLight.intensity = beach ? 2.75 : 1.90;
     }
   }
 
@@ -302,8 +305,8 @@ export class CourtIqRenderer {
       courtsideView: this.venueCameras.view,
       rendering: {
         mode: this.qualityMode,
-        drawCalls: this.renderer?.info.render.calls ?? 0,
-        triangles: this.renderer?.info.render.triangles ?? 0,
+        drawCalls: this.qualityMode === 'fallback2d' ? 0 : this.renderer?.info.render.calls ?? 0,
+        triangles: this.qualityMode === 'fallback2d' ? 0 : this.renderer?.info.render.triangles ?? 0,
       },
       shotForecast: this.currentForecast,
       shotForecastBounds: this.forecastDecal?.screenBounds ?? null,
@@ -412,6 +415,8 @@ export class CourtIqRenderer {
       comboCount: attacker.trickCombo,
     });
     this.arena.update(realDeltaSec, nowSec, state.reducedMotion, {
+      handlerX: attacker.x,
+      handlerZ: attacker.z,
       phase: state.phase,
       shotClockSec: state.shotClockSec,
       onFire: anyOnFire,
@@ -421,6 +426,7 @@ export class CourtIqRenderer {
       sim: state.players[0],
       stunt: state.attackerSlot === 0 ? stunt : undefined,
       isAttacker: state.attackerSlot === 0,
+      indoorFloor: this.course === 'SPX101',
       showBlockEligibleRing: state.blockEligible,
       presentationDeltaSec,
       realDeltaSec,
@@ -431,6 +437,7 @@ export class CourtIqRenderer {
       stunt: state.attackerSlot === 1 ? stunt : undefined,
       slump: this.coachSlump,
       isAttacker: state.attackerSlot === 1,
+      indoorFloor: this.course === 'SPX101',
       showBlockEligibleRing: state.blockEligible,
       presentationDeltaSec,
       realDeltaSec,
@@ -478,7 +485,7 @@ export class CourtIqRenderer {
     }
     if (draw) {
       this.forecastDecal?.update(attacker, state.players[state.attackerSlot === 0 ? 1 : 0],
-        this.currentForecast, this.cameraCtrl.camera);
+        this.currentForecast, this.cameraCtrl.camera, this.course === 'SPX101' ? .78 : 1);
       this.renderer.render(this.scene, venueCamera ? this.venueCameras.camera : this.cameraCtrl.camera);
     }
   }
@@ -502,6 +509,7 @@ export class CourtIqRenderer {
     const ox = (w - courtSize) * 0.5;
     const oy = h * 0.1;
 
+    const mx = courtSize / 15, mz = courtSize * .88 / 14;
     if (beach) {
       if (!this.tacticalBlacktop) {
         this.tacticalBlacktop = document.createElement('canvas');
@@ -509,34 +517,36 @@ export class CourtIqRenderer {
         const surface = this.tacticalBlacktop.getContext('2d');
         if (surface) drawBlacktopPaint(surface, this.tacticalBlacktop.width);
       }
-      const mx = courtSize / 15, mz = courtSize * .88 / 14;
       ctx.drawImage(this.tacticalBlacktop, ox - 1.7 * mx, oy - 1.5 * mz, mx * 18.4, mz * 16.8);
     } else {
-      ctx.fillStyle = '#c88d48';
-      ctx.fillRect(ox, oy, courtSize, courtSize * .88);
+      this.tacticalHardwood ??= createIndoorHardwoodCanvas(768);
+      ctx.drawImage(this.tacticalHardwood, ox - 1.7 * mx, oy - 1.5 * mz, mx * 18.4, mz * 16.8);
     }
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(ox, oy, courtSize, courtSize * 0.88);
-
     const toX = (wx: number) => ox + ((wx + 7.5) / 15) * courtSize;
     const toY = (wz: number) => oy + ((wz + 6.5) / 14) * (courtSize * 0.88);
 
-    const paint = COURT_GEOMETRY.paint;
-    ctx.fillStyle = beach ? '#256965' : '#174c72';
-    ctx.fillRect(toX(paint.minX), toY(paint.minZ), toX(paint.maxX) - toX(paint.minX), toY(paint.maxZ) - toY(paint.minZ));
-    ctx.strokeRect(toX(paint.minX), toY(paint.minZ), toX(paint.maxX) - toX(paint.minX), toY(paint.maxZ) - toY(paint.minZ));
+    if (beach) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(ox, oy, courtSize, courtSize * 0.88);
 
-    // 3PT arc
-    ctx.beginPath();
-    ctx.arc(
-      toX(COURT_GEOMETRY.hoopX),
-      toY(COURT_GEOMETRY.hoopZ),
-      (COURT_GEOMETRY.threePointRadiusM / 15) * courtSize,
-      0.15 * Math.PI,
-      0.85 * Math.PI
-    );
-    ctx.stroke();
+      const paint = COURT_GEOMETRY.paint;
+      ctx.fillStyle = '#256965';
+      ctx.fillRect(toX(paint.minX), toY(paint.minZ), toX(paint.maxX) - toX(paint.minX), toY(paint.maxZ) - toY(paint.minZ));
+      ctx.strokeRect(toX(paint.minX), toY(paint.minZ), toX(paint.maxX) - toX(paint.minX), toY(paint.maxZ) - toY(paint.minZ));
+
+      // 3PT arc
+      ctx.beginPath();
+      ctx.arc(
+        toX(COURT_GEOMETRY.hoopX),
+        toY(COURT_GEOMETRY.hoopZ),
+        (COURT_GEOMETRY.threePointRadiusM / 15) * courtSize,
+        0.15 * Math.PI,
+        0.85 * Math.PI
+      );
+      ctx.stroke();
+
+    }
 
     // Hoop
     ctx.fillStyle = '#ff5722';

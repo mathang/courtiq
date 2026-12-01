@@ -15,8 +15,10 @@ import { DUNK_STYLES } from '../shared/rules/dunks';
 const fps = 60, width = 1280, height = 720;
 const source = new URL(process.env.COURTIQ_URL || 'http://127.0.0.1:4173/');
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(source.hostname), 'Use a local static release preview');
-source.searchParams.set('course', 'SPX100');
-const out = path.resolve(process.env.DUNK_OUT || 'output/dunk-inspection');
+const course = process.env.COURTIQ_COURSE || 'SPX100';
+assert.ok(['SPX100','SPX101'].includes(course), 'Unknown course');
+source.searchParams.set('course', course);
+const out = path.resolve(process.env.DUNK_OUT || (course === 'SPX101' ? 'output/arena-dunks' : 'output/dunk-inspection'));
 const ffmpeg = process.env.FFMPEG || 'ffmpeg';
 assert.equal(spawnSync(ffmpeg, ['-version']).status, 0, 'Set FFMPEG to an ffmpeg build with libx264');
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
@@ -59,9 +61,9 @@ try {
   await page.evaluate(() => window.advanceTime(0));
   await page.locator('#btn-start-solo').click();
   await page.waitForFunction(() => window.__inspectCourt.renderer.getPlayerAssetStates().every((s:string) => s==='ready'));
-  await page.evaluate(({fps,width,height}) => {
+  await page.evaluate(({fps,width,height,course}) => {
     const app = window.__inspectCourt;
-    if (app.selectedCourse !== 'SPX100' || !app.renderer.webglAvailable) throw Error('Expected the live coastal WebGL renderer');
+    if (app.selectedCourse !== course || !app.renderer.webglAvailable) throw Error('Expected the selected venue in the live WebGL renderer');
     const loaded = app.soloEngine, engine = app.renderer, graphics = engine.renderer;
     const gameCamera = engine.cameraCtrl.camera, shotCamera = gameCamera.clone();
     const output = document.createElement('canvas'), inset = document.createElement('canvas');
@@ -129,6 +131,9 @@ try {
         const p=match.players[0], ball=match.getBallPosition3D();
         // Mirror the shipping tick: phase effects (including net/meteor), then render the authoritative state.
         app.handlePhaseAudioEffects(match.phase,match.players,match.feedbackState,ball,0);
+        if (course === 'SPX101' && p.finishOutcome === 'basket' && p.finishResolutionSec >= .30 && !lastImpact) {
+          engine.triggerBasketCelebration(true);
+        }
         render(match,currentFrame/fps,true);
         const root=engine.chars[0].root.position;
         const body=engine.chars[0].body;
@@ -175,7 +180,7 @@ try {
       return {images,landed,frames:currentFrame,checkpoints,maxLift,motion:landed?motion:[],style:match.players[0].dunkStyle,
         week:match.players[0].campaignDunkLevel,outcome:match.players[0].finishOutcome};
     };
-  },{fps,width,height});
+  },{fps,width,height,course});
   for (const dunk of selected) {
     const filename=dunk.slug+'.mp4', target=path.join(clipDir,filename), tmp=target+'.partial.mp4';
     const seed = await page.evaluate(d => window.beginDunk(d), dunk);
@@ -235,7 +240,7 @@ try {
     const closestMotionPair=motionPairs.sort((a,b)=>a.separation-b.separation)[0];
     assert.ok(closestMotionPair.separation>.05,'Duplicate athlete motion: '+JSON.stringify(closestMotionPair));
     await writeFile(path.join(out,'manifest.json'), JSON.stringify({
-      fps,width,height,releaseAssets:assetHashes,motionVerification:{comparedPairs:motionPairs.length,closestMotionPair},method:'Scripted solo SPX100 possession in the built game, 60 fixed ticks/s. Seeded genuine makes, correct attacker and incorrect defender answers submitted on the first duel tick. Main view is a courtside inspection camera. Inset is the unmodified gameplay camera. Silent H.264 video.',clips
+      course,fps,width,height,releaseAssets:assetHashes,motionVerification:{comparedPairs:motionPairs.length,closestMotionPair},method:'Scripted solo '+course+' possession in the built game, 60 fixed ticks/s. Seeded genuine makes, correct attacker and incorrect defender answers submitted on the first duel tick. Main view is a courtside inspection camera. Inset is the unmodified gameplay camera. Silent H.264 video.',clips
     },null,2)+'\n');
   }
 } finally { await browser.close(); }

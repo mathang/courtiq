@@ -54,6 +54,7 @@ export interface PlayerRenderParams {
   realDeltaSec: number;
   ballPosition?: { x: number; y: number; z: number };
   inPlace?: boolean;
+  indoorFloor?: boolean;
   slump?: number;
 }
 
@@ -75,6 +76,10 @@ export class PlayerCharacter3D {
     THREE.PlaneGeometry,
     THREE.MeshBasicMaterial
   > | null = null;
+  private readonly footContacts: Array<{
+    bone: THREE.Object3D; mesh: THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>;
+  }> = [];
+  private readonly footWorld = new THREE.Vector3();
   private disposed = false;
   private initialized = false;
   private rotation = Math.PI;
@@ -211,6 +216,15 @@ export class PlayerCharacter3D {
         this.shadow.rotation.x = -Math.PI / 2;
         this.shadow.position.y = 0.009;
         this.root.add(this.shadow);
+        for (const side of ['l', 'r']) {
+          const bone = avatar.getObjectByName('foot_' + side);
+          if (!bone) continue;
+          const sole = new THREE.Mesh(this.shadow.geometry, this.shadow.material.clone());
+          sole.rotation.x = -Math.PI / 2;
+          sole.visible = false;
+          this.root.add(sole);
+          this.footContacts.push({bone, mesh:sole});
+        }
         this.fallback?.dispose();
         if (this.fallback) this.root.remove(this.fallback.root);
         this.fallback = null;
@@ -467,8 +481,21 @@ export class PlayerCharacter3D {
     this.ring.material.opacity = params.isAttacker ? 0.88 : 0.4;
     this.ring.scale.setScalar(p.streetMove ? 1.2 : 1);
     if (this.shadow) {
-      this.shadow.scale.setScalar(1 + Math.max(0, air.y) * 0.2);
-      this.shadow.material.opacity = 0.34 / (1 + Math.max(0, air.y) * 1.2);
+      this.shadow.visible = true;
+      this.shadow.scale.setScalar((params.indoorFloor ? 1.16 : 1) + Math.max(0, air.y) * 0.2);
+      this.shadow.material.opacity = (params.indoorFloor ? .52 : .34) / (1 + Math.max(0, air.y) * (params.indoorFloor ? .76 : 1.2));
+    }
+    for (const {bone, mesh} of this.footContacts) {
+      mesh.visible = Boolean(params.indoorFloor);
+      if (!mesh.visible) continue;
+      bone.getWorldPosition(this.footWorld);
+      const lift = Math.max(0, this.footWorld.y - .13);
+      mesh.visible = lift < .45;
+      if (!mesh.visible) continue;
+      mesh.position.set(this.footWorld.x - this.root.position.x, .014, this.footWorld.z - this.root.position.z);
+      mesh.rotation.z = this.visualYaw;
+      mesh.scale.set(.24 + lift * .28, .51 + lift * .35, 1);
+      mesh.material.opacity = .69 * (1 - lift / .45) ** 2;
     }
   }
   /** Use the existing upright roster pose while the lobby broadcasts a close-up. */
@@ -485,6 +512,7 @@ export class PlayerCharacter3D {
     this.rig?.posePortrait(back);
     this.ring.visible = this.contest.visible = this.fireRing.visible = false;
     if (this.shadow) this.shadow.visible = false;
+    for (const {mesh} of this.footContacts) mesh.visible = false;
   }
 
   /** A world-space contact point for asset verification, never used to decide game outcomes. */
@@ -500,6 +528,7 @@ export class PlayerCharacter3D {
   public dispose(): void {
     this.disposed = true;
     this.rig?.dispose();
+    for (const {mesh} of this.footContacts) mesh.material.dispose();
     this.shadow?.geometry.dispose();
     this.shadow?.material.map?.dispose();
     this.shadow?.material.dispose();

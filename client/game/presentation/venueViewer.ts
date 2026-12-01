@@ -1,3 +1,4 @@
+import type { CourseCode } from '../../../shared/content/courses';
 import type { CourtIqRenderer } from '../engine';
 import { venueViews, type VenueView } from '../camera/venueCameras';
 
@@ -21,11 +22,19 @@ export class VenueViewer {
       if(this.dialog.returnValue==='play') startPractice();
     });
   }
-  sync() {
+  sync(course: CourseCode) {
+    const beach = course === 'SPX100';
+    this.dialog.querySelector('#venue-camera-location')!.textContent = beach ? 'Alexandra Headland' : 'Campus Arena';
+    this.dialog.querySelector<HTMLAnchorElement>('#arena-films-link')!.hidden = beach;
+    for (const button of this.dialog.querySelectorAll<HTMLButtonElement>('[data-venue-view]')) {
+      const view = button.dataset.venueView;
+      button.hidden = (view === 'surf' || view === 'dolphins') ? !beach : (view === 'arena' || view === 'supporters' || view === 'baseline') && beach;
+    }
     this.entry.hidden=!this.renderer.canViewCourtside;
     if(this.entry.hidden && this.dialog.open) this.dialog.close();
   }
   private select(view:VenueView) {
+    this.dialog.dataset.view = view;
     for(const button of this.dialog.querySelectorAll<HTMLButtonElement>('[data-venue-view]')){
       button.setAttribute('aria-pressed',String(button.dataset.venueView===view));
     }

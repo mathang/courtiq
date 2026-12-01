@@ -73,7 +73,7 @@ function foreshoreSign() {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f8f2d9';
   ctx.font = '900 103px Helvetica Neue,Arial,sans-serif';
-  ctx.fillText('ALEX HEADLAND', 223, 158, 925);
+  ctx.fillText('Alex Heads', 223, 158, 925);
   ctx.font = 'bold 32px Helvetica Neue,Arial,sans-serif';
   ctx.fillStyle = '#a8d6bf';
   ctx.fillText('B L A C K T O P', 225, 252);

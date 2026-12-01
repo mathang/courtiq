@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { PlayerSimState } from '../../../shared/rules/matchStateMachine';
 
-export const venueViews = ['player','rival','surf','dolphins'] as const;
+export const venueViews = ['player','rival','surf','dolphins','arena','supporters','baseline'] as const;
 export type VenueView = typeof venueViews[number];
 export const portraitTurn = {player:0.53, rival:-0.52} as const;
 
@@ -17,10 +17,12 @@ export class VenueCameras {
   private cut = true;
   private elapsed = 0;
   private previous: THREE.Object3D | null = null;
+  private baselineLens: THREE.Object3D | null = null;
 
   select(view: VenueView | null, scene: THREE.Scene | null) {
     this.view=view;this.cut=true;this.elapsed=0;this.previous=null;
     this.surfers=[];this.pod=[];
+    this.baselineLens=view === 'baseline' ? scene?.getObjectByName('Baseline lens mount') ?? null : null;
     if(view && scene){
       for(const name of ['Surfer 1','Surfer 2']){
         const surfer=scene.getObjectByName(name);if(surfer)this.surfers.push(surfer);
@@ -45,6 +47,22 @@ export class VenueCameras {
       this.eye.set(p.x+Math.sin(angle)*distance,1.64,p.z+Math.cos(angle)*distance);
       this.aim.set(p.x,1.47,p.z);
       fov=vertical?42:33;
+    } else if (this.view === 'arena') {
+      const pan = quiet ? 0 : Math.sin(this.elapsed * .15) * .8;
+      this.eye.set(vertical ? -6.4 : -8.4, vertical ? 3.8 : 3.2, vertical ? 9.3 : 7.8);
+      this.aim.set(1.6 + pan, 3.15, -8.8);
+      fov = vertical ? 58 : 48;
+    } else if (this.view === 'baseline' && this.baselineLens) {
+      // The camera and the remote pan/tilt prop share one physical optical axis.
+      this.baselineLens.getWorldPosition(this.eye);
+      this.baselineLens.getWorldDirection(this.aim);
+      this.aim.multiplyScalar(10).add(this.eye);
+      fov = vertical ? 36 : 26;
+    } else if (this.view === 'supporters') {
+      const drift = quiet ? 0 : Math.sin(this.elapsed * .24) * .3;
+      this.eye.set(4.9, 2.0, -5.9);
+      this.aim.set(6.8 + drift, 1.8, -11.6);
+      fov = vertical ? 51 : 40;
     } else if(this.view==='surf' && this.surfers.length) {
       let surfer = this.previous;
       if (!surfer?.visible || surfer.userData.ridePhase < .06 || surfer.userData.ridePhase > .94) {

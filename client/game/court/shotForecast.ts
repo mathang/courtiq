@@ -76,6 +76,7 @@ export class ShotForecastDecal {
     defender: CourtPoint2D,
     percent: number | null,
     camera: THREE.PerspectiveCamera,
+    preferredScale = 1,
   ): void {
     const wasVisible = this.mesh.visible;
     this.mesh.visible = percent !== null;
@@ -106,12 +107,13 @@ export class ShotForecastDecal {
     for (const { x, z } of positions) {
       const distance = Math.hypot(x - attacker.x, z - attacker.z);
       const movement = wasVisible ? Math.hypot(x - previousX, z - previousZ) : 0;
-      for (const scale of [1, .82, .70]) {
+      for (const factor of [1, .82, .70]) {
+        const scale = preferredScale * factor;
         const bounds = this.projectBounds(x, z, WIDTH * scale / 2, DEPTH * scale / 2, [FLOOR_Y], camera);
         const edge = Math.max(0, .025 - bounds.left) + Math.max(0, bounds.right - .975)
           + Math.max(0, .14 - bounds.top) + Math.max(0, bounds.bottom - .865);
         const overlap = overlapFraction(bounds, attackerBounds) + overlapFraction(bounds, defenderBounds);
-        const score = edge * 65 + overlap * 8 + (1 - scale) * 1.35 + distance * .12 + movement * .045;
+        const score = edge * 65 + overlap * 8 + (1 - factor) * 1.35 + distance * .12 + movement * .045;
         if (score >= bestScore) continue;
         bestScore = score;
         this.screenBounds = bounds;

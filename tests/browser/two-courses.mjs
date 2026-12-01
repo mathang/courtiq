@@ -21,7 +21,8 @@ for (let win = 0; win < 35; win++) {
 }
 const save = {};
 for (const course of ['SPX101', 'SPX100']) saveCampaign(progress, { setItem: (key, value) => { save[key] = value; } }, course);
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({
+  channel: process.env.PW_CHANNEL || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
 try {
   for (const [course, touch] of [['SPX101', false], ['SPX100', true]]) {

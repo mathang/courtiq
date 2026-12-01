@@ -9,6 +9,7 @@ const packDir = 'content/approved-packs';
 const questions = (await Promise.all((await readdir(packDir)).filter(name => name.endsWith('.json'))
   .map(async name => JSON.parse(await readFile(`${packDir}/${name}`, 'utf8')).questions))).flat();
 const browser = await chromium.launch({
+  channel: process.env.PW_CHANNEL || undefined,
   args: process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 const report = [];

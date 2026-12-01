@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-const url = new URL('dunks/',process.env.COURTIQ_URL ?? 'http://127.0.0.1:4871/');
+const url = new URL(process.env.COURTIQ_COURSE === 'SPX101' ? 'dunks/arena/' : 'dunks/',process.env.COURTIQ_URL ?? 'http://127.0.0.1:4871/');
 const browser=await chromium.launch({channel:process.env.PW_CHANNEL || undefined});
 try {
   const page=await browser.newPage({viewport:{width:1280,height:800}});

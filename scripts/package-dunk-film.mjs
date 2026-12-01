@@ -7,8 +7,9 @@ import { DUNK_STYLES } from '../shared/rules/dunks.ts';
 import { CAMPAIGN_DUNKS } from '../shared/campaign/progression.ts';
 
 const source = path.resolve(process.argv[2] ?? 'output/dunk-inspection');
-const dest = path.resolve('public/dunks');
 const data = JSON.parse(await readFile(path.join(source, 'manifest.json'), 'utf8'));
+const indoor = data.course === 'SPX101';
+const dest = path.resolve(indoor ? 'public/dunks/arena' : 'public/dunks');
 assert.ok(Number.isFinite(data.fps) && data.fps >= 24);
 assert.equal(data.clips.length, DUNK_STYLES.length + CAMPAIGN_DUNKS.length);
 assert.equal(new Set(data.clips.map(c => c.filename)).size, data.clips.length);
@@ -33,6 +34,13 @@ for (const clip of data.clips) {
 await copyFile('public/assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf',path.join(dest,'film-title.ttf'));
 await copyFile('public/assets/venues/courtiq-icon.png',path.join(dest,'courtiq-icon.png'));
 await copyFile('public/assets/fonts/OFL.txt',path.join(dest,'FONT-LICENCE.txt'));
+if (indoor) {
+  const html = await readFile('public/dunks/index.html', 'utf8');
+  await writeFile(path.join(dest, 'index.html'), html
+    .replace('CourtIQ · Alexandra Headland', 'CourtIQ · Campus Arena')
+    .replace('SPX100 game renderer', 'SPX101 game renderer')
+    .replace('Dunk film room · CourtIQ', 'Campus Arena dunk film room · CourtIQ'));
+}
 const clips=data.clips.map(({name,slug,filename,group,week})=>({name,slug,filename,group,week}));
 await writeFile(path.join(dest,'recordings.js'),'window.dunkRecordings = '+JSON.stringify({fps:data.fps,clips},null,2)+';\n');
 console.log('Packaged '+clips.length+' recordings and posters');
