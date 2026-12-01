@@ -1,10 +1,10 @@
-import { matchPortrait } from './portrait';
+import { clearPlayerPortrait, drawPortrait, renderPlayerPortrait } from './portrait';
 import type { CampaignLook } from '../game/characters/campaignLook';
 import { characterForAppearance } from '../../shared/config/appearance';
 import { COURSE_INFO, COURSE_WEEKS, type CourseCode } from '../../shared/content/courses';
 import {
   CAMPAIGN_OPPONENTS, CAMPAIGN_DUNKS, COSMETICS, canChallenge,
-  type CampaignBoss, type CampaignProgress,
+  type CampaignBoss, type CampaignCosmetic, type CampaignProgress, type GearSlot,
 } from '../../shared/campaign/progression';
 
 interface Options {
@@ -14,7 +14,7 @@ interface Options {
   getAthlete: () => { pseudonym: string; appearancePreset: number; look: CampaignLook };
   weekTitle: (week: number) => string;
   onPlay: (week: number, bossIndex: number) => void;
-  onEquip: (itemId: string) => void;
+  onSetGear: (slot: GearSlot, itemId: string | null) => void;
   onReturnToLobby: () => void;
 }
 
@@ -22,7 +22,7 @@ interface ChallengeResult {
   week: number;
   boss: CampaignBoss;
   won: boolean;
-  cosmeticName?: string;
+  cosmetic?: CampaignCosmetic;
   dunkName?: string;
 }
 
@@ -39,22 +39,21 @@ function makeButton(label: string, action: () => void): HTMLButtonElement {
   return button;
 }
 
-function drawPortrait(portrait: HTMLElement, atlas: string, columns: number, tile: number): void {
-  portrait.style.backgroundImage = `url("/assets/matchup/${atlas}.webp")`;
-  portrait.style.backgroundSize = `${columns * 100}% ${columns * 100}%`;
-  const offset = 100 / (columns - 1);
-  portrait.style.backgroundPosition = `${tile % columns * offset}% ${Math.floor(tile / columns) * offset}%`;
-  portrait.dataset.portrait = `${atlas}-${tile}`;
-}
-
 export class CampaignUI {
   private week = 1;
   private view: 'map' | 'locker' | 'matchup' = 'map';
   private rival: CampaignBoss | null = null;
+  private reward: CampaignCosmetic | null = null;
 
   constructor(private options: Options) {
     el('btn-open-campaign').onclick = () => this.open();
-    el('btn-close-campaign').onclick = () => el<HTMLDialogElement>('campaign-dialog').close();
+    const dialog = el<HTMLDialogElement>('campaign-dialog');
+    el('btn-close-campaign').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => {
+      if (!dialog.open) clearPlayerPortrait(el('campaign-portrait-student'));
+    });
+    el('btn-equip-reward').onclick = () => this.resolveReward(true);
+    el('btn-keep-look').onclick = () => this.resolveReward(false);
     el('btn-campaign-locker').onclick = () => this.showView('locker');
     el('btn-campaign-map').onclick = () => this.showView('map');
     el<HTMLSelectElement>('campaign-week-select').onchange = e => {
@@ -89,20 +88,37 @@ export class CampaignUI {
 
   clearResult(): void {
     el('campaign-result').classList.add('hidden');
+    this.reward = null;
+    el('campaign-earned-reward').hidden = true;
   }
 
-  showResult({ week, boss, won, cosmeticName, dunkName }: ChallengeResult): void {
+  showResult({ week, boss, won, cosmetic, dunkName }: ChallengeResult): void {
     el('campaign-result').classList.remove('hidden');
     el('campaign-result-week').textContent = `${this.options.course()} · Week ${week} · ${boss.name}`;
     el('campaign-result-title').textContent = won ? `Victory against ${boss.name}` : 'Rematch available';
-    const awards = [];
-    if (cosmeticName) awards.push(`New gear: ${cosmeticName}`);
-    if (dunkName) awards.push(`New dunk: ${dunkName}. It will be your next dunk.`);
-    el('campaign-result-detail').textContent = awards.join(' · ')
-      || (won ? 'Replay complete. Your progress is saved.' : `Review your answers, then challenge ${boss.name} again.`);
+    el('campaign-result-detail').textContent = dunkName ? `New dunk: ${dunkName}. It will be your next dunk.`
+      : won ? '' : `Review your answers, then challenge ${boss.name} again.`;
+    this.reward = cosmetic ?? null;
+    el('campaign-earned-reward').hidden = !cosmetic;
+    if (cosmetic) {
+      el('campaign-reward-actions').hidden = false;
+      el('campaign-reward-swatch').style.backgroundColor = cosmetic.colour;
+      el('campaign-reward-message').textContent = `You unlocked ${cosmetic.name}`;
+    }
+  }
+
+  private resolveReward(equip: boolean): void {
+    if (!this.reward) return;
+    const { id, name, slot } = this.reward;
+    if (equip) this.options.onSetGear(slot, id);
+    this.reward = null;
+    el('campaign-reward-message').textContent = equip ? `${name} equipped.` : `${name} saved in your locker.`;
+    el('campaign-reward-actions').hidden = true;
+    el('btn-result-campaign').focus();
   }
 
   private showView(view: 'map' | 'locker'): void {
+    if (this.view === 'matchup') clearPlayerPortrait(el('campaign-portrait-student'));
     this.view = view;
     this.rival = null;
     this.refresh();
@@ -111,6 +127,11 @@ export class CampaignUI {
   private showMatchup(rival: CampaignBoss): void {
     this.rival = rival;
     this.view = 'matchup';
+    this.refresh();
+    el('campaign-matchup-title').focus();
+  }
+
+  private renderMatchup(rival: CampaignBoss): void {
     const course = this.options.course();
     const athlete = this.options.getAthlete();
     const character = characterForAppearance(athlete.appearancePreset);
@@ -119,18 +140,15 @@ export class CampaignUI {
     el('campaign-matchup-court').textContent = COURSE_INFO[course].court;
     el('campaign-matchup-student').textContent = athlete.pseudonym;
     el('campaign-matchup-character').textContent = character.label;
+    el('campaign-matchup-number').textContent = `No. ${athlete.look.jerseyNumber ?? 9}`;
     el('campaign-matchup-rival').textContent = rival.name;
     el('campaign-matchup-style').textContent = descriptions[rival.style];
-    const portrait = el('campaign-portrait-student');
-    drawPortrait(portrait, 'players', 2, character.id);
-    void matchPortrait(portrait, athlete.appearancePreset, athlete.look);
+    void renderPlayerPortrait(el('campaign-portrait-student'), athlete, 'matchup');
     if (rival.style === 'coach') {
       drawPortrait(el('campaign-portrait-rival'), 'players', 2, 2);
     } else {
       drawPortrait(el('campaign-portrait-rival'), `rivals-${Math.floor(ordinal / rivalsInAnAtlas) + 1}`, 3, ordinal % rivalsInAnAtlas);
     }
-    this.refresh();
-    el('campaign-matchup-title').focus();
   }
 
   refresh(): void {
@@ -158,6 +176,9 @@ export class CampaignUI {
     }
     if (this.view === 'map') this.renderMap(progress, nextWeek);
     if (this.view === 'locker') this.renderLocker(progress);
+    if (this.view === 'matchup' && this.rival && el<HTMLDialogElement>('campaign-dialog').open) {
+      this.renderMatchup(this.rival);
+    }
     if (focusAttr && focusValue && focus && !focus.isConnected) {
       el('campaign-' + this.view).querySelector<HTMLElement>(`[${focusAttr}="${CSS.escape(focusValue)}"]`)?.focus({ preventScroll: true });
     }
@@ -231,14 +252,15 @@ export class CampaignUI {
       if (!items.length) continue;
       const buttons = this.addLockerGroup(list, label);
       for (const item of items) {
-        const button = makeButton(item.name, () => this.options.onEquip(item.id));
+        const equipped = progress.equipped[category] === item.id;
+        const button = makeButton(item.name, () => this.options.onSetGear(category, equipped ? null : item.id));
         button.dataset.itemId = item.id;
         button.className = 'campaign-gear';
         const swatch = document.createElement('span');
         swatch.className = 'campaign-swatch';
         swatch.style.backgroundColor = item.colour;
         button.prepend(swatch);
-        button.setAttribute('aria-pressed', String(progress.equipped[category] === item.id));
+        button.setAttribute('aria-pressed', String(equipped));
         buttons.append(button);
       }
     }

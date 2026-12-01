@@ -1,6 +1,7 @@
 import { canAutoDunk, hasMeteorRange } from '../shared/rules/finishing';
 import { MULTIPLAYER_ENABLED } from '../shared/config/features';
-import { appearanceFor, characterForAppearance, opponentAppearance, paletteForAppearance, type CharacterId } from '../shared/config/appearance';
+import { appearanceFor, characterForAppearance, opponentAppearance, paletteForAppearance } from '../shared/config/appearance';
+import { loadPlayerProfile, savePlayerProfile, PLAYER_PROFILE_KEY, type PlayerProfile } from '../shared/config/playerProfile';
 import { DUNK_LABELS } from '../shared/rules/dunks';
 import { STREET_MOVES } from '../shared/rules/streetMoves';
 import { BUNDLED_QUESTION_PACKS, getCampaignWeekPack } from '../content/packRegistry';
@@ -52,10 +53,12 @@ import {
 } from './game/input/controls';
 
 import { CampaignUI } from './campaign/campaignUI';
+import { PlayerEditor } from './campaign/playerEditor';
+import { playerLook } from './game/characters/campaignLook';
 import { readQuestionCycle, saveQuestionCycle } from './campaign/questionCycle';
 import {
   campaignStorageKey, loadCampaign, saveCampaign, campaignOpponent, canChallenge, equipItem,
-  clearDunkDebut, unlockedDunkWeek, getCampaignDunk, recordWin, campaignLook, bossLook, type CampaignBoss,
+  clearDunkDebut, unlockedDunkWeek, getCampaignDunk, recordWin, unequipItem, bossLook, type CampaignBoss, type GearSlot,
   completionCode, COACH_CONCESSION, COACH_EMAIL,
 } from '../shared/campaign/progression';
 import { COURSE_CODES, COURSE_INFO, isCourseCode, type CourseCode } from '../shared/content/courses';
@@ -84,7 +87,7 @@ class CourtIqApp {
 
   private packs: QuestionPack[] = [...BUNDLED_QUESTION_PACKS];
   private soloPackSelection: string | null = null;
-  private selectedCharacter: CharacterId = 0;
+  private playerProfile = loadPlayerProfile();
   private soloEngine: AuthoritativeMatchEngine | null = null;
 
   // Online client state
@@ -128,9 +131,15 @@ class CourtIqApp {
     this.loadPreferences();
     this.configureMultiplayerAvailability();
     window.addEventListener('storage', (event) => {
+      if (event.key === PLAYER_PROFILE_KEY) {
+        this.playerProfile = loadPlayerProfile();
+        this.updateLobbyAppearance();
+        return;
+      }
       const course = COURSE_CODES.find(code => event.key === campaignStorageKey(code));
       if (!course) return;
       this.latestCampaignProgress(course);
+      if (course === this.selectedCourse && this.soloEngine?.phase === 'Lobby') this.updateCampaignLook();
       this.campaignUI.refresh();
     });
     window.addEventListener('pointerdown', () => this.sound.unlock(), { once: true, capture: true });
@@ -139,14 +148,20 @@ class CourtIqApp {
       course: () => this.selectedCourse,
       getProgress: () => this.campaignProgress,
       getDunks: () => this.dunkCollection(),
-      getAthlete: () => ({ ...this.getSelectedConfig(), look: campaignLook(this.campaignProgress) }),
+      getAthlete: () => ({ ...this.getSelectedConfig(), look: this.getPlayerLook() }),
       weekTitle: week => getCampaignWeekPack(week, this.selectedCourse).title.replace(/^SPX10[01]\s+Week\s+\d+\s*[:·-]?\s*/i, ''),
       onPlay: (week, bossIndex) => this.startCampaignMatch(week, bossIndex),
-      onEquip: itemId => this.equipCampaignItem(itemId),
+      onSetGear: (slot, itemId) => this.setCampaignGear(slot, itemId),
       onReturnToLobby: () => this.returnToLobby(),
     });
+    new PlayerEditor({
+      profile: () => this.playerProfile,
+      equipped: () => this.latestCampaignProgress().equipped,
+      name: () => this.getSelectedConfig().pseudonym,
+      save: (profile, replacedGear) => this.savePlayerLook(profile, replacedGear),
+    });
     this.syncCourseSelection();
-    this.updateCampaignLook();
+    this.updateLobbyAppearance();
     this.populatePackDropdown();
     this.bindUiEvents();
     this.renderRemapGrid();
@@ -301,7 +316,7 @@ class CourtIqApp {
         return;
       }
       if (e.code !== this.input.bindings.pause && ['settings-modal', 'tutorial-modal'].some((id) => !document.getElementById(id)?.classList.contains('hidden'))) return;
-      this.input.handleKeyDown(e);
+      if (!(e.target instanceof Element && e.target.closest('dialog[open]'))) this.input.handleKeyDown(e);
     });
 
     window.addEventListener('keyup', (e) => {
@@ -311,6 +326,7 @@ class CourtIqApp {
     window.addEventListener('blur', () => this.input.reset());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.input.reset(); });
     window.addEventListener('keydown', (e) => {
+      if (e.target instanceof Element && e.target.closest('dialog[open]')) return;
       if (e.code === 'KeyF' && !e.repeat && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLSelectElement)) {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void document.documentElement.requestFullscreen().catch(() => {});
@@ -348,17 +364,10 @@ class CourtIqApp {
 
     for (const button of document.querySelectorAll<HTMLButtonElement>('#lobby-character-picker [data-character]')) {
       button.addEventListener('click', () => {
-        this.selectedCharacter = Number(button.dataset.character) as CharacterId;
-        for (const choice of document.querySelectorAll('#lobby-character-picker [data-character]')) {
-          choice.setAttribute('aria-pressed', String(choice === button));
-        }
-        this.updateLobbyAppearance();
+        const appearancePreset = appearanceFor(Number(button.dataset.character), paletteForAppearance(this.getSelectedAppearance()));
+        this.savePlayerLook({ ...this.playerProfile, appearancePreset });
       });
     }
-    // Character and colour palette are independent choices.
-    document
-      .getElementById('select-appearance')
-      ?.addEventListener('change', () => this.updateLobbyAppearance());
 
     // Start Solo Match
     document
@@ -587,13 +596,14 @@ class CourtIqApp {
   }
 
   private getSelectedAppearance(): number {
-    return appearanceFor(this.selectedCharacter, Number((document.getElementById('select-appearance') as HTMLSelectElement)?.value || 0));
+    return this.playerProfile.appearancePreset;
   }
 
   private updateLobbyAppearance(): void {
     const palette = paletteForAppearance(this.getSelectedAppearance());
     for (const choice of document.querySelectorAll<HTMLButtonElement>('#lobby-character-picker [data-character]')) {
       const character = characterForAppearance(appearanceFor(Number(choice.dataset.character), palette));
+      choice.setAttribute('aria-pressed', String(character === characterForAppearance(this.getSelectedAppearance())));
       const image = choice.querySelector('img');
       if (image) image.src = `/assets/player/portrait-${character.key}${palette ? `-${palette}` : ''}.png`;
     }
@@ -601,6 +611,20 @@ class CourtIqApp {
       this.soloEngine.players[0].appearancePreset = this.getSelectedAppearance();
       this.soloEngine.players[1].appearancePreset = opponentAppearance(this.getSelectedAppearance());
     }
+    if (!this.soloEngine || this.soloEngine.phase === 'Lobby') this.updateCampaignLook();
+    this.campaignUI.refresh();
+  }
+
+  private savePlayerLook(profile: PlayerProfile, replacedGear?: ReadonlySet<GearSlot>): void {
+    this.playerProfile = profile;
+    savePlayerProfile(profile);
+    if (replacedGear?.size) {
+      let progress = this.latestCampaignProgress();
+      for (const slot of replacedGear) progress = unequipItem(progress, slot);
+      this.campaignSaves[this.selectedCourse] = progress;
+      saveCampaign(progress, undefined, this.selectedCourse);
+    }
+    this.updateLobbyAppearance();
   }
 
   private getSelectedConfig() {
@@ -679,8 +703,12 @@ class CourtIqApp {
     }
   }
 
+  private getPlayerLook() {
+    return playerLook(this.playerProfile, this.campaignProgress.equipped);
+  }
+
   private updateCampaignLook(boss: CampaignBoss | null = null): void {
-    this.renderer.setCampaignLook(campaignLook(this.campaignProgress), boss ? bossLook(boss) : {}, this.dunkCollection().unlocked);
+    this.renderer.setCampaignLook(this.getPlayerLook(), boss ? bossLook(boss) : {}, this.dunkCollection().unlocked);
   }
 
   private startCampaignMatch(week: number, bossIndex: number): void {
@@ -690,10 +718,13 @@ class CourtIqApp {
     this.startSoloMatch(false, getCampaignWeekPack(week, this.selectedCourse), boss);
   }
 
-  private equipCampaignItem(itemId: string): void {
-    this.campaignSaves[this.selectedCourse] = equipItem(this.latestCampaignProgress(), itemId);
-    saveCampaign(this.campaignProgress, undefined, this.selectedCourse);
-    this.updateCampaignLook();
+  private setCampaignGear(slot: GearSlot, itemId: string | null): void {
+    const before = this.latestCampaignProgress();
+    const next = itemId ? equipItem(before, itemId) : unequipItem(before, slot);
+    if (next === before) return;
+    this.campaignSaves[this.selectedCourse] = next;
+    saveCampaign(next, undefined, this.selectedCourse);
+    this.updateCampaignLook(this.campaignBoss);
     this.campaignUI.refresh();
   }
 
@@ -714,7 +745,7 @@ class CourtIqApp {
     if (progress !== result.progress) saveCampaign(this.campaignProgress, undefined, this.selectedCourse);
     this.campaignUI.showResult({
       week: boss.week, boss, won,
-      cosmeticName: result.cosmetic?.name, dunkName: result.dunk?.name,
+      cosmetic: result.cosmetic, dunkName: result.dunk?.name,
     });
     this.campaignUI.refresh();
   }

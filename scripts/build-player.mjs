@@ -55,6 +55,12 @@ for (const [name, color, roughness] of [
   ["TeamAccent", "#ffbd2d", 0.85],
   ["Ivory", "#f5f0e6", 0.82],
   ["Hair", "#211713", 0.96],
+  ["Brow", "#211713", 0.96],
+  ["Shorts", "#101e38", 0.94],
+  ["ShortsAccent", "#ffbd2d", 0.85],
+  ["Headband", "#ffbd2d", 0.85],
+  ["ArmSleeve", "#101e38", 0.94],
+  ["Uniform", "#ffffff", 0.86],
   ["Eyes", "#f5eee7", 0.4],
   ["Pupils", "#251d19", 0.5],
   ["Sole", "#c9c3b6", 0.85],
@@ -63,6 +69,8 @@ for (const [name, color, roughness] of [
     name,
     new THREE.MeshStandardMaterial({ name, color, roughness }),
   );
+materials.get("Uniform").vertexColors = true;
+const uniformZones = ["KitNavy", "Shorts", "ShortsAccent", "Headband", "ArmSleeve"];
 const clamp = THREE.MathUtils.clamp;
 const smooth = (a, b, x) => {
   const t = clamp((x - a) / (b - a), 0, 1);
@@ -194,7 +202,19 @@ const pantsField = ([x, y]) => Math.min(y - 0.65, 0.995 - y, 0.3 - Math.abs(x));
 const sockField = ([, y]) => Math.min(y - 0.105, 0.292 - y);
 const sockStripe = ([, y]) =>
   Math.max(Math.min(y - 0.254, 0.262 - y), Math.min(y - 0.277, 0.285 - y));
-const sleeveField = ([x, y]) => Math.min(x, y - 0.34, 0.65 - y);
+const legSleeveField = ([x, y]) => Math.min(x, y - 0.34, 0.65 - y);
+const bindPosition = name =>
+  original.worldToLocal(skeleton.getBoneByName(name).getWorldPosition(new THREE.Vector3()));
+const elbow = bindPosition("lowerarm_l");
+const wrist = bindPosition("hand_l");
+const forearm = wrist.clone().sub(elbow);
+const forearmLength = forearm.length();
+forearm.normalize();
+const forearmSide = Math.sign(elbow.x);
+function armSleeveField([x, y, z]) {
+  const distance = (x - elbow.x) * forearm.x + (y - elbow.y) * forearm.y + (z - elbow.z) * forearm.z;
+  return Math.min(forearmSide * x - .27, distance + forearmLength * .26, forearmLength * .89 - distance);
+}
 const headbandField = ([, y]) => Math.min(y - 1.742, 1.765 - y);
 let retainedTriangles = 0;
 for (let i = 0; i < source.index.count; i += 3) {
@@ -217,8 +237,8 @@ for (let i = 0; i < source.index.count; i += 3) {
         Math.abs(x) - (0.184 + 0.045 * smooth(0.65, 0.97, y)),
       ),
     );
-    emit(accent, "TeamAccent");
-    emit(navy, "KitNavy");
+    emit(accent, "ShortsAccent");
+    emit(navy, "Shorts");
   }
   [garment, poly] = split(poly, sockField);
   if (garment.length) {
@@ -226,10 +246,12 @@ for (let i = 0; i < source.index.count; i += 3) {
     emit(stripe, "KitNavy");
     emit(white, "Ivory");
   }
-  [garment, poly] = split(poly, sleeveField);
+  [garment, poly] = split(poly, legSleeveField);
   emit(garment, "KitNavy");
+  [garment, poly] = split(poly, armSleeveField);
+  emit(garment, "ArmSleeve");
   [garment, poly] = split(poly, headbandField);
-  emit(garment, "TeamAccent");
+  emit(garment, "Headband");
   emit(poly, "Skin");
 }
 function geometry(data) {
@@ -249,7 +271,7 @@ function geometry(data) {
 }
 function add(g, name, material, bone) {
   for (const key of Object.keys(g.attributes))
-    if (!["position", "normal", "uv", "skinIndex", "skinWeight"].includes(key))
+    if (!["position", "normal", "uv", "color", "skinIndex", "skinWeight"].includes(key))
       g.deleteAttribute(key);
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!g.attributes.uv)
@@ -286,12 +308,29 @@ function add(g, name, material, bone) {
   if (!parts.has(name)) parts.set(name, { material, geometries: [] });
   parts.get(name).geometries.push(g);
 }
-for (const [material, data] of bodyParts)
-  add(geometry(data), "Body_" + material, material);
+for (const [material, data] of bodyParts) {
+  const g = geometry(data);
+  const zone = uniformZones.indexOf(material);
+  if (zone < 0) {
+    add(g, "Body_" + material, material);
+    continue;
+  }
+  // Use vertex colours for these untextured areas so independent gear still draws in one call.
+  // The unused texture coordinates carry a region index through glTF optimisation.
+  const tint = materials.get(material).color;
+  const uv = g.attributes.uv;
+  const colours = new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3), 3);
+  for (let vertex = 0; vertex < uv.count; vertex++) {
+    uv.setXY(vertex, zone, 0);
+    colours.setXYZ(vertex, tint.r, tint.g, tint.b);
+  }
+  g.setAttribute("color", colours);
+  add(g, "Body_Uniform", "Uniform");
+}
 original.removeFromParent();
 const eyeSurfaces = [];
 for (const [name, material] of [
-  ["Eyebrows", "Hair"],
+  ["Eyebrows", "Brow"],
   ["Eyes", "Eyes"],
 ]) {
   const o = scene.getObjectByName(name);
@@ -574,6 +613,7 @@ for (const [name, { material, geometries }] of parts) {
   m.userData = {
     surface: name.startsWith("Body_") ? "continuous-body" : "attached-detail",
   };
+  if (material === "Uniform") m.userData.uniformZones = uniformZones;
   scene.add(m);
   m.bind(skeleton, original.bindMatrix);
   m.normalizeSkinWeights();

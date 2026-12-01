@@ -15,6 +15,7 @@ export function campaignStorageKey(course: CourseCode): string {
 }
 
 export type GearSlot = 'jersey' | 'shoes' | 'hair';
+export type RewardHair = 'hawk' | 'puffs' | 'crest';
 export interface CampaignBoss {
   week: number; index: number; name: string; difficulty: AiDifficultyId;
   style: CampaignRivalStyle; appearancePreset: number;
@@ -42,9 +43,23 @@ const shades = [
   ['Cobalt','#638dff'],['Mint','#67e3b5'],['Plum','#ac6bc7'],['Flame','#e84748'],
   ['Lemon','#e7d658'],['Ice','#96d6fa'],['Rose','#fa84c7'],['Silver','#c4c9d1'],
 ];
-export const COSMETICS = shades.flatMap(([name,colour], i) => (['jersey','shoes','hair'] as const).map(slot => ({
-  id: slot+'-'+i, name:name+' '+({jersey:'jersey',shoes:'high-tops',hair:'hairstyle'})[slot], slot,colour,
-})));
+const rewardHairStyles = ['hawk', 'puffs', 'crest'] as const;
+const rewardHairNames = { hawk: 'mohawk', puffs: 'twin puffs', crest: 'swept crest' };
+export interface CampaignCosmetic {
+  id: string;
+  name: string;
+  slot: GearSlot;
+  colour: string;
+  rewardHair?: RewardHair;
+}
+export const COSMETICS: readonly CampaignCosmetic[] = shades.flatMap(([name, colour], i) => {
+  const rewardHair = name === 'Rose' ? 'puffs' : rewardHairStyles[Number.parseInt(colour.slice(1), 16) % 3];
+  return [
+    { id: 'jersey-' + i, name: name + ' jersey', slot: 'jersey', colour },
+    { id: 'shoes-' + i, name: name + ' high-tops', slot: 'shoes', colour },
+    { id: 'hair-' + i, name: name + ' ' + rewardHairNames[rewardHair], slot: 'hair', colour, rewardHair },
+  ];
+});
 export interface CampaignProgress {
   version: 1;
   items: string[];
@@ -66,6 +81,13 @@ export function equipItem(progress: CampaignProgress, id: string): CampaignProgr
   return item ? { ...progress, equipped: { ...progress.equipped, [item.slot]: id } } : progress;
 }
 
+export function unequipItem(progress: CampaignProgress, slot: GearSlot): CampaignProgress {
+  if (!progress.equipped[slot]) return progress;
+  const equipped = { ...progress.equipped };
+  delete equipped[slot];
+  return { ...progress, equipped };
+}
+
 export function unlockedDunkWeek(progress: CampaignProgress): number {
   return Math.floor(progress.items.length / 3);
 }
@@ -84,7 +106,7 @@ export function recordWin(
   const remaining = COSMETICS.filter(item => !progress.items.includes(item.id));
   const cosmetic = fresh ? remaining[Math.min(remaining.length - 1, Math.floor(rng() * remaining.length))] : undefined;
   if (!cosmetic) return { progress, cosmetic, dunk: undefined };
-  const earned = equipItem({ ...progress, items: [...progress.items, cosmetic.id] }, cosmetic.id);
+  const earned: CampaignProgress = { ...progress, items: [...progress.items, cosmetic.id] };
   const dunk = boss.index === 2 && boss.week > previouslyUnlockedWeek ? getCampaignDunk(boss.week) : undefined;
   return { progress: dunk ? { ...earned, nextDunkWeek: dunk.week } : earned, cosmetic, dunk };
 }
@@ -121,7 +143,6 @@ export function saveCampaign(
   }
 }
 
-export function campaignLook(p:CampaignProgress) { return Object.fromEntries(COSMETICS.filter(c=>p.equipped[c.slot]===c.id).map(c=>[c.slot,c.colour])); }
 export function bossLook(boss: CampaignBoss) {
   if (boss.style === 'coach') {
     return {

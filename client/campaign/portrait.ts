@@ -1,65 +1,117 @@
-import { characterForAppearance, paletteForAppearance } from '../../shared/config/appearance';
-import { APPEARANCE_PRESETS } from '../game/characters/legacyPlayerCharacter';
+import * as THREE from 'three';
+import { characterForAppearance } from '../../shared/config/appearance';
 import type { CampaignLook } from '../game/characters/campaignLook';
+import { PlayerCharacter3D } from '../game/characters/playerCharacter';
 
-function rgb(hex: number): [number, number, number] {
-  return [hex >> 16 & 255, hex >> 8 & 255, hex & 255];
+interface PortraitSubject {
+  pseudonym: string;
+  appearancePreset: number;
+  look: CampaignLook;
 }
 
-const path = '/assets/matchup/players.webp';
-let loaded: Promise<HTMLImageElement> | undefined;
-
-function portraitSheet(): Promise<HTMLImageElement> {
-  if (!loaded) {
-    const image = new Image();
-    image.src = path;
-    loaded = image.decode().then(() => image).catch(error => { loaded = undefined; throw error; });
-  }
-  return loaded;
+export function drawPortrait(plate: HTMLElement, atlas: string, columns: number, tile: number): void {
+  plate.style.setProperty('--portrait-art', `url("/assets/matchup/${atlas}.webp")`);
+  plate.style.backgroundSize = `${columns * 100}% ${columns * 100}%`;
+  const offset = 100 / (columns - 1);
+  plate.style.backgroundPosition = `${tile % columns * offset}% ${Math.floor(tile / columns) * offset}%`;
+  plate.dataset.portrait = `${atlas}-${tile}`;
 }
 
-/** Keep the generated facial features and shading while applying the kit and palette used on court. */
-export async function matchPortrait(plate: HTMLElement, appearancePreset: number, look: CampaignLook): Promise<void> {
-  const palette = paletteForAppearance(appearancePreset);
-  const revision = [appearancePreset, look.hair, look.jersey].join(':');
-  plate.dataset.palette = revision;
-  plate.replaceChildren();
-  if (!palette && !look.hair && !look.jersey) return;
+let studio: { scene: THREE.Scene; renderer: THREE.WebGLRenderer } | null | undefined;
+function getStudio() {
+  if (studio !== undefined) return studio;
   try {
-    const sheet = await portraitSheet();
-    if (plate.dataset.palette !== revision) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 288;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) return;
-    const character = characterForAppearance(appearancePreset);
-    const side = sheet.width / 2;
-    context.drawImage(sheet, character.id * side, 0, side, side, 0, 0, canvas.width, canvas.height);
-    const frame = context.getImageData(0, 0, canvas.width, canvas.height);
-    const current = APPEARANCE_PRESETS[palette];
-    const skin = rgb(current.skinHex);
-    const base = rgb(APPEARANCE_PRESETS[0].skinHex);
-    const trims = look.jersey ? rgb(Number.parseInt(look.jersey.slice(1), 16)) : null;
-    const hair = rgb(look.hair ? Number.parseInt(look.hair.slice(1), 16) : current.hairHex);
-    for (let offset = 0; offset < frame.data.length; offset += 4) {
-      const [r, g, b] = frame.data.subarray(offset, offset + 3);
-      const y = Math.floor(offset / 4 / canvas.width) / canvas.height;
-      const x = offset / 4 % canvas.width / canvas.width;
-      const gold = r > 79 && r > b * 1.7 && g > r * .59;
-      if (trims && gold && (y > .61 || y > .22 && y < .31)) {
-        const shade = Math.min(1.26, (r * .29 + g * .66 + b * .05) / 155);
-        for (let channel = 0; channel < 3; channel++) {
-          frame.data[offset + channel] = frame.data[offset + channel] * .13 + trims[channel] * shade * .87;
-        }
-      } else if (palette && !gold && r > 62 && r > g * 1.16 && g > b * 1.13) {
-        for (let channel = 0; channel < 3; channel++) frame.data[offset + channel] += (skin[channel] - base[channel]) * .63;
-      } else if ((look.hair || palette) && x > .13 && x < .8 && y < .425 && r < 91 && r >= b * .91 && b < 53) {
-        for (let channel = 0; channel < 3; channel++) frame.data[offset + channel] += (hair[channel] - 21) * .66;
-      }
-    }
-    context.putImageData(frame, 0, 0);
-    plate.append(canvas);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xdcefff, 0x65514e, 1.65));
+    const key = new THREE.DirectionalLight(0xffe6cb, 2.85);
+    key.position.set(3, 4, 5);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xb0daff, .75);
+    fill.position.set(-3, 1.5, 4);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0x5ddad9, 2.5);
+    rim.position.set(-2, 2.5, -3);
+    scene.add(rim);
+    studio = { scene, renderer };
   } catch {
-    // The locally bundled artwork remains visible while the palette layer is unavailable.
+    studio = null;
+  }
+  return studio;
+}
+
+const latest = new WeakMap<HTMLElement, object>();
+
+export function clearPlayerPortrait(plate: HTMLElement): void {
+  latest.delete(plate);
+  plate.replaceChildren();
+  delete plate.dataset.rendered;
+  delete plate.dataset.framing;
+}
+
+/** Render the same mesh, rig and materials used on court, with a studio pose and camera. */
+export async function renderPlayerPortrait(
+  plate: HTMLElement, subject: PortraitSubject, framing: 'matchup' | 'front' | 'back',
+): Promise<void> {
+  if (plate.dataset.rendered !== 'player') {
+    drawPortrait(plate, 'players', 2, characterForAppearance(subject.appearancePreset).id);
+  }
+  const request = {};
+  latest.set(plate, request);
+  const view = getStudio();
+  const fallback = () => {
+    plate.replaceChildren();
+    drawPortrait(plate, 'players', 2, characterForAppearance(subject.appearancePreset).id);
+    plate.dataset.rendered = 'fallback';
+    delete plate.dataset.framing;
+  };
+  if (!view || view.renderer.getContext().isContextLost()) {
+    fallback();
+    return;
+  }
+  const player = new PlayerCharacter3D(0, subject.appearancePreset, subject.look);
+  try {
+    await player.ready;
+    if (latest.get(plate) !== request) return;
+    if (player.assetState !== 'ready' || view.renderer.getContext().isContextLost()) {
+      fallback();
+      return;
+    }
+    const full = framing !== 'matchup';
+    const back = framing === 'back';
+    const half = full ? 1.12 : .365;
+    const width = full ? 600 : 760;
+    const height = full ? 720 : 760;
+    const halfWidth = half * width / height;
+    const center = full ? 1.04 : 1.735;
+    const camera = new THREE.OrthographicCamera(-halfWidth, halfWidth, half, -half, .1, 10);
+    camera.position.set(.08, center + (full ? .14 : .05), 3.6);
+    camera.lookAt(0, center, 0);
+    player.posePortrait(subject.pseudonym, back ? Math.PI + .37 : full ? -.32 : .22, back);
+    view.scene.add(player.root);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    view.renderer.setSize(width, height, false);
+    view.renderer.render(view.scene, camera);
+    context.drawImage(view.renderer.domElement, 0, 0);
+    plate.replaceChildren(canvas);
+    plate.style.removeProperty('background-size');
+    plate.style.removeProperty('background-position');
+    plate.style.removeProperty('--portrait-art');
+    plate.dataset.portrait = `players-${characterForAppearance(subject.appearancePreset).id}`;
+    plate.dataset.rendered = 'player';
+    plate.dataset.framing = framing;
+  } catch {
+    if (latest.get(plate) === request) fallback();
+  } finally {
+    view.scene.remove(player.root);
+    player.dispose();
   }
 }

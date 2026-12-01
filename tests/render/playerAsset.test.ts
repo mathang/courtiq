@@ -110,14 +110,35 @@ describe("shipped streetball player: " + assetFile, () => {
         expect(
           weights.getX(i) + weights.getY(i) + weights.getZ(i) + weights.getW(i),
         ).toBeCloseTo(1, 4);
-      expect(
-        Array.from(o.geometry.attributes.position.array).every(Number.isFinite),
-      ).toBe(true);
+      const position = o.geometry.getAttribute('position');
+      for (let vertex = 0; vertex < position.count; vertex++) {
+        expect([position.getX(vertex), position.getY(vertex), position.getZ(vertex)].every(Number.isFinite)).toBe(true);
+      }
     });
     expect(bones).toBe(65);
     expect(meshes).toBeLessThanOrEqual(12);
     expect(triangles).toBeLessThan(40000);
     expect(bytes.byteLength).toBeLessThan(2_000_000);
+  });
+  it("packs the independent uniform regions into a single skinned surface", () => {
+    const uniform = asset.scene.getObjectByName('Body_Uniform');
+    expect(uniform).toBeInstanceOf(THREE.SkinnedMesh);
+    const { geometry } = uniform as THREE.SkinnedMesh;
+    const uv = geometry.getAttribute('uv');
+    const colour = geometry.getAttribute('color');
+    expect(colour.count).toBe(uv.count);
+    const zones = uniform!.userData.uniformZones as string[];
+    const regionNames = new Set(Array.from({ length: uv.count }, (_, vertex) => zones[uv.getX(vertex)]));
+    expect(regionNames).toEqual(new Set(['KitNavy', 'Shorts', 'ShortsAccent', 'Headband', 'ArmSleeve']));
+    const sleeve = zones.indexOf('ArmSleeve');
+    const position = geometry.getAttribute('position');
+    for (let vertex = 0; vertex < uv.count; vertex++) {
+      if (uv.getX(vertex) === sleeve) {
+        expect(position.getY(vertex)).toBeGreaterThan(1);
+        expect(Math.abs(position.getX(vertex))).toBeGreaterThan(.27 - 1e-5);
+      }
+    }
+    expect(asset.scene.getObjectByName('Detail_Brow')).toBeInstanceOf(THREE.SkinnedMesh);
   });
   it("shares garment boundaries with the body through bent poses", () => {
     const a = actor(),

@@ -9,7 +9,7 @@ import {
   LegacyPlayerCharacter3D,
 } from "./legacyPlayerCharacter";
 import { poseCampaignBody, type CampaignStunt } from '../animation/campaignDunk';
-import { addHairStyle, addRosterHair, type CampaignLook } from './campaignLook';
+import { addRewardHair, addRosterHair, type CampaignLook } from './campaignLook';
 import { StreetballRig } from "./streetballRig";
 import { smoothMotion } from "../../../shared/rules/motionCurves";
 import { characterForAppearance, normaliseAppearancePreset, paletteForAppearance } from "../../../shared/config/appearance";
@@ -68,6 +68,7 @@ export class PlayerCharacter3D {
   private readonly canvas = document.createElement("canvas");
   private readonly texture: THREE.CanvasTexture;
   private ownedMaterials: THREE.Material[] = [];
+  private uniformGeometry: THREE.BufferGeometry | null = null;
   constructor(
     private slot: PlayerSlot,
     private presetId = 0,
@@ -89,6 +90,20 @@ export class PlayerCharacter3D {
         avatar.scale.setScalar(1.05 * (this.look.heightScale ?? 1));
         const preset =
           APPEARANCE_PRESETS[paletteForAppearance(this.presetId)];
+        const skin = this.look.skin ? new THREE.Color(this.look.skin)
+          : new THREE.Color(preset.skinHex).lerp(new THREE.Color(0xbc815b), 0.18);
+        const accent = this.look.trim ?? this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de);
+        const kit = new THREE.Color(this.look.trim ?? this.look.jersey ?? '#101e38');
+        if (this.look.jersey && !this.look.trim) kit.multiplyScalar(.30);
+        const accessory = (colour: string | undefined, fallback: THREE.Color) =>
+          colour === 'none' ? skin : colour ? new THREE.Color(colour) : fallback;
+        const uniformColours: Record<string, THREE.Color> = {
+          KitNavy: kit,
+          Shorts: this.look.shorts ? new THREE.Color(this.look.shorts) : kit,
+          ShortsAccent: this.look.shorts ? kit : new THREE.Color(accent),
+          Headband: accessory(this.look.headband, new THREE.Color(accent)),
+          ArmSleeve: accessory(this.look.armSleeve, skin),
+        };
         avatar.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return;
           o.castShadow = true;
@@ -98,20 +113,27 @@ export class PlayerCharacter3D {
           const m = source.clone();
           this.ownedMaterials.push(m);
           o.material = m;
-          if (m.name === "Skin") {
-            if (this.look.skin) m.color.set(this.look.skin);
-            else m.color.setHex(preset.skinHex).lerp(new THREE.Color(0xbc815b), 0.18);
-          }
-          if (m.name === "Hair") {
-            m.color.set(this.look.hair ?? preset.hairHex);
-            if (this.look.hairStyle && o.name.startsWith('Detail_Hair')) o.visible = false;
-          }
-          if (this.look.jersey && m.name === "KitNavy") {
-            m.color.set(this.look.trim ?? this.look.jersey).multiplyScalar(this.look.trim ? 1 : .30);
-          }
-          if (m.name === "TeamAccent") {
-            m.color.set(this.look.trim ?? this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de));
-            this.accentMaterial = m;
+          switch (m.name) {
+            case "Skin":
+              m.color.copy(skin);
+              break;
+            case "Hair":
+              m.color.set(this.look.hair ?? preset.hairHex);
+              if (this.look.hairStyle) o.visible = false;
+              break;
+            case "Brow":
+              m.color.setHex(preset.hairHex);
+              break;
+            case "KitNavy":
+              m.color.copy(kit);
+              break;
+            case "Uniform":
+              this.colourUniform(o, uniformColours);
+              break;
+            case "TeamAccent":
+              m.color.set(accent);
+              this.accentMaterial = m;
+              break;
           }
           if (this.look.shoes && /^Shoe_(Upper|Accent|Sole)/i.test(o.name)) {
             m.color.set(this.look.shoes);
@@ -126,10 +148,10 @@ export class PlayerCharacter3D {
         this.body.add(avatar);
         this.root.add(this.body);
         this.rig = new StreetballRig(avatar, this.body, gltf.animations);
-        if (this.look.hairStyle && this.look.hair) {
-          this.campaignHair = addRosterHair(avatar, this.look.hair, this.look.hairStyle);
-        } else if (this.look.hair) {
-          this.campaignHair = addHairStyle(avatar, this.look.hair);
+        if (this.look.rewardHair && this.look.hair) {
+          this.campaignHair = addRewardHair(avatar, this.look.hair, this.look.rewardHair);
+        } else if (this.look.hairStyle) {
+          this.campaignHair = addRosterHair(avatar, this.look.hair ?? '#' + new THREE.Color(preset.hairHex).getHexString(), this.look.hairStyle);
         }
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 64;
@@ -170,6 +192,30 @@ export class PlayerCharacter3D {
         this.assetState = "fallback";
       });
   }
+  private colourUniform(mesh: THREE.Mesh, tints: Readonly<Record<string, THREE.Color>>): void {
+    const zones = mesh.userData.uniformZones as string[] | undefined;
+    const original = mesh.geometry;
+    const regions = original.getAttribute('uv');
+    const originalColours = original.getAttribute('color');
+    if (!zones || !regions || !originalColours) return;
+
+    // The glTF buffer interleaves floats and skin indices. Share its original
+    // attribute views and replace only the colour buffer owned by this athlete.
+    const geometry = new THREE.BufferGeometry();
+    geometry.setIndex(original.getIndex());
+    for (const [name, attribute] of Object.entries(original.attributes)) {
+      if (name !== 'color') geometry.setAttribute(name, attribute);
+    }
+    const colours = new THREE.Float32BufferAttribute(new Float32Array(regions.count * 3), 3);
+    for (let vertex = 0; vertex < regions.count; vertex++) {
+      const tint = tints[zones[Math.round(regions.getX(vertex))]];
+      if (tint) colours.setXYZ(vertex, tint.r, tint.g, tint.b);
+      else colours.setXYZ(vertex, originalColours.getX(vertex), originalColours.getY(vertex), originalColours.getZ(vertex));
+    }
+    geometry.setAttribute('color', colours);
+    mesh.geometry = this.uniformGeometry = geometry;
+  }
+
   private floorRing(inner: number, outer: number, color: number) {
     const mesh = new THREE.Mesh(
       new THREE.RingGeometry(inner, outer, 48),
@@ -212,7 +258,16 @@ export class PlayerCharacter3D {
         ctx.arc(center, 570, 220, .18 * Math.PI, .82 * Math.PI);
         ctx.stroke();
       }
-    } else if (this.look.jersey) {
+    } else if (this.look.jerseyPattern === 'pinstripe') {
+      ctx.fillStyle = "rgba(255,255,255,.28)";
+      for (let x = 0; x < 1024; x += 40) ctx.fillRect(x, 0, 5, 1024);
+    } else if (this.look.jerseyPattern === 'panel') {
+      ctx.fillStyle = "rgba(9,22,41,.26)";
+      for (const center of [256, 768]) {
+        ctx.fillRect(center - 252, 0, 137, 1024);
+        ctx.fillRect(center + 115, 0, 137, 1024);
+      }
+    } else if (this.look.jerseyPattern === 'diagonal' || (!this.look.jerseyPattern && this.look.jersey)) {
       ctx.fillStyle = "rgba(255,255,255,.17)";
       for (let y = 75; y < 1024; y += 180) {
         ctx.beginPath();
@@ -328,6 +383,14 @@ export class PlayerCharacter3D {
       this.shadow.material.opacity = 0.34 / (1 + Math.max(0, air.y) * 1.2);
     }
   }
+  public posePortrait(name: string, turn: number, back: boolean): void {
+    this.printName(name);
+    this.body.rotation.y = turn;
+    this.rig?.posePortrait(back);
+    this.ring.visible = this.contest.visible = this.fireRing.visible = false;
+    if (this.shadow) this.shadow.visible = false;
+  }
+
   /** A world-space contact point for asset verification, never used to decide game outcomes. */
   public getPalmPosition(): THREE.Vector3 | null {
     return this.rig?.palm.clone() ?? null;
@@ -347,6 +410,7 @@ export class PlayerCharacter3D {
     this.fallback?.dispose();
     this.campaignHair?.geometry.dispose();
     if (this.campaignHair) (this.campaignHair.material as THREE.Material).dispose();
+    this.uniformGeometry?.dispose();
     this.ownedMaterials.forEach((m) => m.dispose());
     this.texture.dispose();
     for (const ring of [this.ring, this.contest, this.fireRing]) {

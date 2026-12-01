@@ -80,21 +80,33 @@ export class LegacyPlayerCharacter3D {
     const isSky = characterForAppearance(appearancePreset).key === 'sky';
     const skin = new THREE.MeshStandardMaterial({ color: look.skin ?? preset.skinHex, roughness: 0.65 });
     const jersey = new THREE.MeshStandardMaterial({ color: look.jersey ?? (slot === 0 ? 0xfdb913 : 0x00a8e8), roughness: 0.75 });
-    const shorts = new THREE.MeshStandardMaterial({ color: slot === 0 ? 0x082a48 : 0x082f49, roughness: 0.8 });
+    const shorts = new THREE.MeshStandardMaterial({ color: look.shorts ?? (slot === 0 ? 0x082a48 : 0x082f49), roughness: 0.8 });
     const shoes = new THREE.MeshStandardMaterial({ color: look.shoes ?? (slot === 0 ? 0xf8fafc : 0x183147), roughness: 0.5 });
-    const band = new THREE.MeshStandardMaterial({ color: look.trim ?? preset.headbandHex });
+    const band = new THREE.MeshStandardMaterial({ color: look.headband === 'none' ? skin.color : look.headband ?? look.trim ?? preset.headbandHex });
     const hair = new THREE.MeshStandardMaterial({ color: look.hair ?? preset.hairHex, roughness: 1 });
     const torso = this.mesh(new THREE.CylinderGeometry(isSky ? 0.26 : 0.285, 0.21, 0.50, 20), jersey, this.body, 0, 1.23, 0);
     torso.scale.z = 0.64;
     this.ellipsoid(this.body, shorts, 0, 0.91, 0, 0.245, 0.18, 0.15);
     this.mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.13, 12), skin, this.body, 0, 1.54, 0);
     this.ellipsoid(this.body, skin, 0, 1.73, 0, 0.16, 0.20, 0.155);
-    const cap = this.ellipsoid(this.body, hair, 0, 1.86, -0.015, preset.hairStyle === 'afro' ? 0.205 : 0.16,
-      preset.hairStyle === 'afro' ? 0.18 : 0.09, preset.hairStyle === 'afro' ? 0.19 : 0.15);
-    cap.visible = look.hairStyle !== 'bald';
-    if (isSky || preset.hairStyle === 'ponytail') this.ellipsoid(this.body, hair, 0, 1.79, -0.20, 0.065, 0.14, 0.065);
-    const headband = this.mesh(new THREE.CylinderGeometry(0.163, 0.163, 0.045, 20), band, this.body, 0, 1.82, 0);
-    headband.scale.z = 0.96;
+    if (look.hairStyle !== 'bald') {
+      const full = look.hairStyle === 'high' || look.hairStyle === 'curl';
+      this.ellipsoid(this.body, hair, 0, 1.86, -.015, .16, full ? .15 : .09, .15);
+      if (look.hairStyle === 'tied' || (isSky && !look.hairStyle)) {
+        this.ellipsoid(this.body, hair, 0, 1.79, -.20, .065, .14, .065);
+      }
+      if (look.hairStyle === 'braid' || look.rewardHair === 'puffs') {
+        const puffs = look.rewardHair === 'puffs';
+        for (const side of [-1, 1]) this.ellipsoid(this.body, hair, side * .13, puffs ? 1.99 : 1.77, -.09, .069, puffs ? .07 : .13, .067);
+      }
+      if (look.rewardHair === 'hawk' || look.rewardHair === 'crest' || look.hairStyle === 'swept') {
+        this.ellipsoid(this.body, hair, 0, 1.96, -.015, look.rewardHair === 'hawk' ? .058 : .14, .08, .12);
+      }
+    }
+    if (look.headband !== 'none') {
+      const headband = this.mesh(new THREE.CylinderGeometry(.163, .163, .045, 20), band, this.body, 0, 1.82, 0);
+      headband.scale.z = .96;
+    } else band.dispose();
     // Small facial details keep the face readable without external assets.
     const eyes = new THREE.MeshStandardMaterial({ color: 0x111827 });
     for (const side of [-1, 1]) this.ellipsoid(this.body, eyes, side * 0.055, 1.75, 0.146, 0.018, 0.013, 0.012);
@@ -107,7 +119,7 @@ export class LegacyPlayerCharacter3D {
     const nameplate = this.mesh(new THREE.PlaneGeometry(0.38, 0.075), new THREE.MeshBasicMaterial({ map: this.nameTexture, transparent: true, depthWrite: false }), this.body, 0, 1.415, -0.186);
     nameplate.rotation.y = Math.PI;
     this.leftArm = this.arm(-0.28, skin, jersey);
-    this.rightArm = this.arm(0.28, skin, jersey);
+    this.rightArm = this.arm(0.28, skin, jersey, look.armSleeve);
     this.leftLeg = this.leg(-0.125, skin, shorts, shoes);
     this.rightLeg = this.leg(0.125, skin, shorts, shoes);
     this.body.scale.setScalar(this.look.heightScale ?? 1);
@@ -124,13 +136,14 @@ export class LegacyPlayerCharacter3D {
   private ellipsoid(parent: THREE.Object3D, mat: THREE.Material, x: number, y: number, z: number, sx: number, sy: number, sz: number): THREE.Mesh {
     const m = this.mesh(new THREE.SphereGeometry(1, 16, 12), mat, parent, x, y, z); m.scale.set(sx, sy, sz); return m;
   }
-  private arm(x: number, skin: THREE.Material, kit: THREE.Material): LimbRig {
+  private arm(x: number, skin: THREE.Material, kit: THREE.Material, sleeve?: string): LimbRig {
     const pivot = new THREE.Group(); pivot.position.set(x, 1.45, 0); this.body.add(pivot);
     this.ellipsoid(pivot, kit, 0, 0, 0, 0.09, 0.10, 0.095);
     this.mesh(new THREE.CapsuleGeometry(0.062, 0.19, 4, 12), skin, pivot, 0, -0.15, 0);
     const joint = new THREE.Group(); joint.position.y = -0.29; pivot.add(joint);
     this.ellipsoid(joint, skin, 0, 0, 0, 0.059, 0.06, 0.059);
-    this.mesh(new THREE.CapsuleGeometry(0.048, 0.19, 4, 12), skin, joint, 0, -0.14, 0);
+    const forearm = sleeve && sleeve !== 'none' ? new THREE.MeshStandardMaterial({ color: sleeve, roughness: .85 }) : skin;
+    this.mesh(new THREE.CapsuleGeometry(0.048, 0.19, 4, 12), forearm, joint, 0, -0.14, 0);
     this.ellipsoid(joint, skin, 0, -0.30, 0.015, 0.055, 0.07, 0.035);
     return { pivot, joint };
   }

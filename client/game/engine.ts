@@ -553,12 +553,28 @@ export class CourtIqRenderer {
       ctx.beginPath();
       ctx.arc(px, py, 14, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#091324';
-      ctx.font = 'bold 12px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      if (look.hair) {
+      if (look.shorts) {
+        ctx.fillStyle = look.shorts;
+        ctx.fillRect(px - 9, py + 6, 18, 5);
+      }
+      if (look.hair && look.hairStyle !== 'bald') {
         ctx.fillStyle = look.hair;
         ctx.fillRect(px - 9, py - 13, 18, 4);
+        if (look.rewardHair === 'puffs') {
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(px + side * 7, py - 14, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      if (look.headband && look.headband !== 'none') {
+        ctx.fillStyle = look.headband;
+        ctx.fillRect(px - 9, py - 9, 18, 2);
+      }
+      if (look.armSleeve && look.armSleeve !== 'none') {
+        ctx.fillStyle = look.armSleeve;
+        ctx.fillRect(px + 10, py - 4, 5, 9);
       }
       if (look.shoes) {
         ctx.fillStyle = look.shoes;
@@ -566,10 +582,11 @@ export class CourtIqRenderer {
         ctx.fillRect(px + 3, py + 10, 9, 4);
       }
       ctx.restore();
-      ctx.fillStyle = '#091324';
+      ctx.fillStyle = look.jersey && new THREE.Color(look.jersey).getHSL({ h: 0, s: 0, l: 0 }).l < .35
+        ? '#ffffff' : '#091324';
       ctx.font = 'bold 12px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(p.pseudonym.slice(0, 4), px, py + 4);
+      ctx.fillText(look.jerseyNumber?.toString() ?? p.pseudonym.slice(0, 4), px, py + 4);
     }
 
     // Ball

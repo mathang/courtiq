@@ -159,7 +159,7 @@
 .matchup-roster { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
 .matchup-athlete { min-width: 0; margin: 0; border: 1px solid #86a9b8; border-top: 3px solid #50dfce; border-radius: 8px; overflow: hidden; background: #122236; }
 .matchup-rival { border-top-color: #f1b758; }
-.matchup-portrait { aspect-ratio: 1; background: #16283a no-repeat; }
+.matchup-portrait { aspect-ratio: 1; background: #16283a var(--portrait-art, none) no-repeat; }
 .matchup-versus {
   align-self: center; color: #ffe49d; font-size: clamp(1.2rem, 4vw, 2.3rem); font-weight: 950;
   font-style: italic; letter-spacing: -.09em; transform: translateY(-14px);
@@ -168,7 +168,22 @@
 .matchup-athlete strong { font-size: clamp(.96rem, 3vw, 1.5rem); line-height: 1.1; }
 .matchup-athlete small { color: #bacfdf; font-size: clamp(.7rem, 2.1vw, .86rem); }
 .matchup-actions { margin-top: 14px; }
-.matchup-actions .campaign-action { padding-inline: 20px; }
+.matchup-actions .campaign-action { padding-inline: 20px; flex-shrink: 0; }
+.matchup-secondary, .campaign-locker-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.campaign-locker-header { justify-content: space-between; margin-bottom: 8px; }
+.campaign-earned-reward { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; flex-basis: 100%; }
+.campaign-earned-reward[hidden], #campaign-reward-actions[hidden] { display: none; }
+#campaign-reward-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+@media (max-width: 420px) {
+  .matchup-actions { align-items: flex-end; }
+  .matchup-secondary { gap: 5px; }
+  .matchup-actions button { min-height: 40px; }
+}
 @media (orientation: landscape) and (max-height: 540px) {
   .matchup-roster { width: min(100%, 480px); margin-inline: auto; }
   .matchup-portrait { width: min(100%, 26vh); margin-inline: auto; }

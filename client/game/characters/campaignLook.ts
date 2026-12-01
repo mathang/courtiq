@@ -1,11 +1,18 @@
 import * as THREE from 'three';
+import { COSMETICS, type CampaignProgress, type RewardHair } from '../../../shared/campaign/progression';
+import type { JerseyPattern, PlayerProfile } from '../../../shared/config/playerProfile';
 import type { RivalHair } from '../../../shared/config/rivalAppearance';
 
 export interface CampaignLook {
   shoes?: string;
   jersey?: string;
+  jerseyPattern?: JerseyPattern;
   hair?: string;
   hairStyle?: RivalHair;
+  rewardHair?: RewardHair;
+  shorts?: string;
+  headband?: string;
+  armSleeve?: string;
   skin?: string;
   trim?: string;
   jerseyNumber?: number;
@@ -13,30 +20,49 @@ export interface CampaignLook {
 }
 
 export function sameLook(a: CampaignLook, b: CampaignLook): boolean {
-  return a.shoes === b.shoes && a.jersey === b.jersey && a.hair === b.hair
-    && a.hairStyle === b.hairStyle && a.skin === b.skin && a.trim === b.trim
+  return a.shoes === b.shoes && a.jersey === b.jersey && a.jerseyPattern === b.jerseyPattern && a.hair === b.hair
+    && a.hairStyle === b.hairStyle && a.rewardHair === b.rewardHair
+    && a.shorts === b.shorts && a.headband === b.headband && a.armSleeve === b.armSleeve
+    && a.skin === b.skin && a.trim === b.trim
     && a.jerseyNumber === b.jerseyNumber && a.heightScale === b.heightScale;
 }
 
-/** Attach a new silhouette in the model's bind pose, then let the head bone carry it. */
-export function addHairStyle(avatar: THREE.Object3D, colour: string): THREE.Mesh | null {
+export function playerLook(profile: PlayerProfile, equipped: CampaignProgress['equipped']): CampaignLook {
+  const gear = (slot: keyof CampaignProgress['equipped']) => COSMETICS.find(item => item.id === equipped[slot]);
+  const hair = gear('hair');
+  const jersey = gear('jersey');
+  return {
+    hair: hair?.colour ?? (profile.hair || undefined),
+    hairStyle: hair ? undefined : profile.hairStyle || undefined,
+    rewardHair: hair?.rewardHair,
+    jersey: jersey?.colour ?? (profile.jersey || undefined),
+    jerseyPattern: jersey ? undefined : profile.jerseyPattern || undefined,
+    shorts: profile.shorts || undefined,
+    shoes: gear('shoes')?.colour ?? (profile.shoes || undefined),
+    headband: profile.headband || undefined,
+    armSleeve: profile.armSleeve || undefined,
+    jerseyNumber: profile.jerseyNumber ?? undefined,
+  };
+}
+
+/** Attach the earned silhouette to the same head bone that carries the standard hair. */
+export function addRewardHair(avatar: THREE.Object3D, colour: string, style: RewardHair): THREE.Mesh | null {
   const head = avatar.getObjectByName('Head');
   if (!head) return null;
   
   const tint = new THREE.Color(colour);
-  const style = tint.getHex() % 3;
-  const parts = style === 0 ? 7 : style === 1 ? 2 : 5;
+  const parts = style === 'hawk' ? 7 : style === 'puffs' ? 2 : 5;
   const geometry = new THREE.SphereGeometry(1, 12, 8);
   const material = new THREE.MeshStandardMaterial({ color: tint, roughness: .91 });
   const hair = new THREE.InstancedMesh(geometry, material, parts);
   const strand = new THREE.Object3D();
   for (let i = 0; i < parts; i++) {
     const t = i / (parts - 1);
-    if (style === 0) {
+    if (style === 'hawk') {
       strand.position.set(0, 1.855 + .025 * Math.sin(t * Math.PI), .086 - .18 * t);
       strand.scale.set(.033, .072, .035);
-    } else if (style === 1) {
-      strand.position.set(i === 0 ? -.09 : .09, 1.87, -.04);
+    } else if (style === 'puffs') {
+      strand.position.set(i === 0 ? -.095 : .095, 1.903, -.031);
       strand.scale.set(.065, .071, .062);
     } else {
       strand.position.set(-.074 + t * .148, 1.852 + .022 * Math.sin(t * Math.PI), -.008);
