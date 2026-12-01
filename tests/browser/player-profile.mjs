@@ -64,6 +64,7 @@ try {
     await page.locator(card).waitFor();
     const original = await page.locator(card).evaluate(canvas => canvas.toDataURL());
     assert.equal(await page.locator('#campaign-matchup-character').innerText(), 'Sky');
+    assert.equal(await page.locator('#campaign-matchup-number').innerText(), 'No. 27');
     await click('#btn-matchup-customise');
     await page.selectOption('#profile-hair', '#e777a6');
     await click('#btn-cancel-player-editor');

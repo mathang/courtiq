@@ -194,14 +194,25 @@ export class PlayerCharacter3D {
   }
   private colourUniform(mesh: THREE.Mesh, tints: Readonly<Record<string, THREE.Color>>): void {
     const zones = mesh.userData.uniformZones as string[] | undefined;
-    const regions = mesh.geometry.getAttribute('uv');
-    if (!zones || !regions || !mesh.geometry.hasAttribute('color')) return;
-    const geometry = mesh.geometry.clone();
-    const colours = geometry.getAttribute('color');
+    const original = mesh.geometry;
+    const regions = original.getAttribute('uv');
+    const originalColours = original.getAttribute('color');
+    if (!zones || !regions || !originalColours) return;
+
+    // The glTF buffer interleaves floats and skin indices. Share its original
+    // attribute views and replace only the colour buffer owned by this athlete.
+    const geometry = new THREE.BufferGeometry();
+    geometry.setIndex(original.getIndex());
+    for (const [name, attribute] of Object.entries(original.attributes)) {
+      if (name !== 'color') geometry.setAttribute(name, attribute);
+    }
+    const colours = new THREE.Float32BufferAttribute(new Float32Array(regions.count * 3), 3);
     for (let vertex = 0; vertex < regions.count; vertex++) {
       const tint = tints[zones[Math.round(regions.getX(vertex))]];
       if (tint) colours.setXYZ(vertex, tint.r, tint.g, tint.b);
+      else colours.setXYZ(vertex, originalColours.getX(vertex), originalColours.getY(vertex), originalColours.getZ(vertex));
     }
+    geometry.setAttribute('color', colours);
     mesh.geometry = this.uniformGeometry = geometry;
   }
 

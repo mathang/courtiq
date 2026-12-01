@@ -83,15 +83,15 @@ export async function renderPlayerPortrait(
     }
     const full = framing !== 'matchup';
     const back = framing === 'back';
-    const half = full ? 1.12 : .465;
+    const half = full ? 1.12 : .365;
     const width = full ? 600 : 760;
     const height = full ? 720 : 760;
     const halfWidth = half * width / height;
-    const center = full ? 1.04 : 1.57;
+    const center = full ? 1.04 : 1.735;
     const camera = new THREE.OrthographicCamera(-halfWidth, halfWidth, half, -half, .1, 10);
     camera.position.set(.08, center + (full ? .14 : .05), 3.6);
     camera.lookAt(0, center, 0);
-    player.posePortrait(subject.pseudonym, back ? Math.PI + .37 : full ? -.32 : .28, back);
+    player.posePortrait(subject.pseudonym, back ? Math.PI + .37 : full ? -.32 : .22, back);
     view.scene.add(player.root);
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -102,6 +102,9 @@ export async function renderPlayerPortrait(
     view.renderer.render(view.scene, camera);
     context.drawImage(view.renderer.domElement, 0, 0);
     plate.replaceChildren(canvas);
+    plate.style.removeProperty('background-size');
+    plate.style.removeProperty('background-position');
+    plate.style.removeProperty('--portrait-art');
     plate.dataset.portrait = `players-${characterForAppearance(subject.appearancePreset).id}`;
     plate.dataset.rendered = 'player';
     plate.dataset.framing = framing;

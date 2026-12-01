@@ -140,6 +140,7 @@ export class CampaignUI {
     el('campaign-matchup-court').textContent = COURSE_INFO[course].court;
     el('campaign-matchup-student').textContent = athlete.pseudonym;
     el('campaign-matchup-character').textContent = character.label;
+    el('campaign-matchup-number').textContent = `No. ${athlete.look.jerseyNumber ?? 9}`;
     el('campaign-matchup-rival').textContent = rival.name;
     el('campaign-matchup-style').textContent = descriptions[rival.style];
     void renderPlayerPortrait(el('campaign-portrait-student'), athlete, 'matchup');
