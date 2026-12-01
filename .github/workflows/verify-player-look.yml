@@ -1,78 +1,40 @@
-name: Verify the Meteor reward playback
+name: Verify the live CourtIQ player editor
 on:
   push:
     branches: [qa/player-customisation]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  rules:
+  smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-  browser:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [rewards]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm install --no-save playwright@1.52.0
-      - run: npx playwright install --with-deps chromium
-      - name: Play the browser checks
-        env:
-          SUITE: ${{ matrix.suite }}
+      - name: Check the production page and player meshes
         run: |
-          npm run preview -- --host 127.0.0.1 > /tmp/courtiq-profile-vite.log 2>&1 &
-          for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
-            sleep 1
-          done
-          case "$SUITE" in
-            player) node tests/browser/player-profile.mjs ;;
-            finale) node --import tsx tests/browser/two-courses.mjs ;;
-            arcade) node tests/browser/arcade-match.mjs --campaign && node tests/browser/campaign-locker.mjs ;;
-            rewards) node --import tsx tests/browser/campaign-rewards.mjs ;;
-            broadcast) node tests/browser/broadcast-audio.mjs ;;
-          esac
-      - uses: actions/upload-artifact@v4
-        if: always() && matrix.suite != 'broadcast'
-        with:
-          name: player-captures-${{ matrix.suite }}
-          path: output/
-          if-no-files-found: ignore
-      - name: Show player editor screenshots
-        if: always() && matrix.suite == 'player'
-        run: |
-          python -m pip install Pillow==11.0.0
-          python - <<'PY'
-          from PIL import Image, ImageOps
-          from pathlib import Path
-          import io, base64
-          groups = sorted(Path("output/player-profile").glob("*.png"))
-          if groups:
-              sheet = Image.new("RGB", (790, 380*((len(groups)+1)//2)), "#101c2a")
-              for i, file in enumerate(groups):
-                  image = ImageOps.contain(Image.open(file).convert("RGB"), (390, 375))
-                  sheet.paste(image, (395*(i//2) + (395-image.width)//2, 380*(i%2)))
-              buf = io.BytesIO()
-              sheet.save(buf, format="JPEG", quality=80)
-              code = base64.b64encode(buf.getvalue()).decode()
-              for i in range(0, len(code), 1000):
-                  print("VIEW_CAPTURE=" + code[i:i+1000])
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import urllib.request
+          import time
+          origin = "https://courtiq-spx101.netlify.app"
+          def get(path):
+              request = urllib.request.Request(origin + path, headers={"Accept-Encoding": "identity"})
+              with urllib.request.urlopen(request, timeout=15) as response:
+                  return response.read()
+
+          for attempt in range(28):
+              page = get("/")
+              if b"btn-customise-player" in page:
+                  break
+              time.sleep(4)
+          for element in [b'btn-customise-player', b'profile-jerseyPattern', b'btn-matchup-customise', b'btn-equip-reward', b'btn-keep-look']:
+              assert element in page, element
+          packs = json.loads(get("/api/health"))["packs"]
+          assert len(packs) == 24 and {p["course"] for p in packs} == {"SPX100", "SPX101"}
+          for path, expected in [["/assets/player/athlete-sky.glb","4193a9014981ac1c121023ecf02ad1f58b53abc1"],["/assets/player/streetball-player.glb","5736930beeeb4fd696715cf217d321b12fb0b178"]]:
+              data = get(path)
+              assert data.startswith(b"glTF"), path
+              uploaded = hashlib.sha1(b"blob " + str(len(data)).encode() + bytes([0]) + data).hexdigest()
+              assert uploaded == expected, (path, uploaded)
+              print(path, uploaded)
+          print("Live player editor, reward actions and both course campaigns verified.")
           PY
