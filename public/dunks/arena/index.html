@@ -23,7 +23,7 @@
     .screen{overflow:hidden;border-radius:8px;border:1px solid var(--edge);background:#050c0f}
     video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#050c0f}
     .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-top:1px solid var(--edge)}
-    .frame-steps,.speed{display:flex;align-items:center;gap:7px}
+    .frame-steps,.speed,.marks{display:flex;align-items:center;gap:7px}
     button,select,.download{font:inherit;color:var(--text)}
     button,select{cursor:pointer;background:#20383e;border:1px solid var(--edge);border-radius:5px}
     .tools button,select,.download{font-size:.84rem;font-weight:700;padding:7px 11px;min-height:38px}
@@ -33,7 +33,17 @@
     .detail{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 12px}
     .meta{font-size:.78rem;color:var(--gold);margin-bottom:5px;font-weight:750}
     .download{color:var(--gold);white-space:nowrap}
+    .flight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:16px 0;border-block:1px solid var(--edge)}
+    .flight div{padding:10px 4px}
+    .flight dt{color:var(--muted);font-size:.78rem}
+    .flight dd{margin:2px 0;font:700 clamp(1.1rem,2.6vw,1.6rem)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+    .marks{flex-wrap:wrap}
+    .marks button{padding-inline:9px}
     .method{color:var(--muted);max-width:78ch;font-size:.87rem}
+    .trajectory{margin:12px 0 4px;padding:10px;background:#102127;border:1px solid var(--edge);border-radius:6px}
+    .trajectory canvas{display:block;width:100%;height:180px}
+    .trajectory figcaption{padding:5px 3px 0;color:var(--text);font-variant-numeric:tabular-nums}
+    .method summary{cursor:pointer}
     nav{padding:14px 14px 8px;border:1px solid var(--edge);background:var(--panel);border-radius:8px;max-height:calc(100vh - 120px);overflow:auto}
     h3{font-size:.75rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:4px 6px 8px}
     nav section+section{margin-top:18px}
@@ -43,6 +53,7 @@
     .week{font:600 .74rem ui-monospace,monospace;color:var(--muted);min-width:3em}
     #load-error{margin-top:10px;color:#f7bf96}
     @media(max-width:800px){.layout{grid-template-columns:1fr}nav{max-height:none}header{margin-bottom:14px}main{padding:15px}.tools{padding:8px}.method{font-size:.82rem}nav button{min-height:44px}.tools button,select{min-height:44px}}
+    @media(max-width:560px){.flight{grid-template-columns:repeat(2,minmax(0,1fr))}.marks{order:3;width:100%}.marks button{flex:1}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
   </style>
 </head>
@@ -57,26 +68,51 @@
           <button id="back" type="button" aria-label="Previous frame">−1 frame</button>
           <button id="forward" type="button" aria-label="Next frame">+1 frame</button>
         </div>
+        <div class="marks" role="group" aria-label="Jump to a moment">
+          <button type="button" data-mark="takeoff">Takeoff</button>
+          <button type="button" data-mark="apex">Apex</button>
+          <button type="button" data-mark="rim">Rim</button>
+          <button type="button" data-mark="landing">Landing</button>
+        </div>
         <label class="speed">Speed <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
       </div>
     </div>
     <div class="detail"><div><p id="meta" class="meta"></p><h2 id="title" aria-live="polite"></h2></div><a id="download" class="download" download>Download MP4</a></div>
-    <p class="method">Recorded from the SPX101 game renderer. Each clip uses a controlled made basket so you can compare the gather, rotation, ball release and landing. The question-reading interval is skipped.</p>
+    <dl class="flight" aria-label="Modelled jump measurements">
+      <div><dt>Peak rise</dt><dd id="rise"></dd></div>
+      <div><dt>Vertical takeoff</dt><dd id="velocity"></dd></div>
+      <div><dt>Model airtime</dt><dd id="airtime"></dd></div>
+      <div><dt>Horizontal distance</dt><dd id="distance"></dd></div>
+    </dl>
+    <p class="method" id="pace"></p>
+    <details class="method"><summary>How the jump is measured</summary>
+      <figure class="trajectory"><canvas id="flight-plot" role="img" aria-label="Projectile trajectory from takeoff to landing, with a dot tracking the video"></canvas><figcaption id="flight-position"></figcaption></figure>
+      <p>The SPX101 game renderer follows a simulated projectile under gravity (9.81 m/s²). Rise is measured above takeoff. Airtime and horizontal distance run from takeoff to landing at the same height. The film skips the quiz pause.</p>
+    </details>
     <p id="load-error" hidden>Please download the MP4 to play this recording in a local video player.</p>
   </section>
   <nav aria-label="Dunk library" id="library"></nav>
 </div>
 </main>
 <script src="recordings.js"></script>
+<script src="trajectory.js"></script>
 <script>
   const library = document.getElementById('library'), video = document.getElementById('clip');
   const speed = document.getElementById('speed'), download = document.getElementById('download');
   const entries = window.dunkRecordings.clips;
+  const selectFlight = bindDunkTrajectory(video, window.dunkRecordings);
   let chosen;
   function select(clip) {
     chosen = clip;
     document.getElementById('title').textContent = clip.name;
     document.getElementById('meta').textContent = clip.group === 'campaign' ? 'Campaign · Week ' + clip.week : 'Standard dunk';
+    const f=clip.flight;
+    document.getElementById('rise').textContent=f.peakRiseM.toFixed(2)+' m';
+    document.getElementById('velocity').textContent=f.verticalTakeoffMps.toFixed(2)+' m/s';
+    document.getElementById('airtime').textContent=f.airtimeSec.toFixed(2)+' s';
+    document.getElementById('distance').textContent=f.distanceM.toFixed(2)+' m';
+    document.getElementById('pace').textContent=f.heightMultiplier.toFixed(2).replace(/\.?0+$/,'')
+      +'× standard jump height · Game motion at '+f.playbackRate.toFixed(2).replace(/\.?0+$/,'')+'× model speed.';
     for (const button of library.querySelectorAll('button')) button.setAttribute('aria-current',String(button.dataset.slug === clip.slug));
     const active = library.querySelector('[aria-current="true"]');
     if (active && library.scrollHeight > library.clientHeight) {
@@ -92,6 +128,7 @@
     video.playbackRate = Number(speed.value);
     download.href = video.src;
     download.download = clip.filename;
+    selectFlight(clip);
   }
   for (const [group,label] of [['base','Standard dunks'],['campaign','Campaign signatures']]) {
     const groupEntries = entries.filter(item=>item.group === group);
@@ -115,6 +152,13 @@
     video.pause();
     const fps=window.dunkRecordings.fps;
     video.currentTime=Math.max(0,Math.min(video.duration-.5/fps,(Math.round(video.currentTime*fps)+direction)/fps));
+  }
+  for(const button of document.querySelectorAll('[data-mark]')) {
+    button.addEventListener('click',()=>{
+      video.pause();
+      const frame=chosen.checkpoints[button.dataset.mark];
+      video.currentTime=(frame+.25)/window.dunkRecordings.fps;
+    });
   }
   document.getElementById('back').addEventListener('click',()=>stepFrame(-1));
   document.getElementById('forward').addEventListener('click',()=>stepFrame(1));

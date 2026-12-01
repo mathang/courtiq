@@ -2,6 +2,7 @@ import type {
   MatchPhase,
   PlayerSimState,
 } from "../../../shared/rules/matchStateMachine";
+import { dunkTiming } from "../../../shared/rules/dunkFlight";
 import type { Vector3D } from "../../../shared/rules/shot";
 export type PossessionCue =
   | "bounce"
@@ -48,14 +49,18 @@ export class PossessionCueTracker {
       this.reset();
       return [];
     }
+    const flight = p.finishKind === "dunk" ? dunkTiming(p.campaignDunkLevel) : null;
+    const takeoffSec = flight?.gatherSec ?? 0.16;
+    const landingSec = flight?.landingResolutionSec ?? 0.78;
+    const rimSec = flight?.rimResolutionSec ?? Infinity;
     if (paused) {
       this.lastY = null;
       this.velocity = 0;
       this.phase = phase;
       this.finishTime = p.finishKind ? p.finishElapsedSec : -1;
-      this.takeoff = p.finishElapsedSec >= 0.16;
-      this.impact = p.finishResolutionSec >= 0.3;
-      this.landed = p.finishResolutionSec >= 0.78;
+      this.takeoff = p.finishElapsedSec >= takeoffSec;
+      this.impact = p.finishResolutionSec >= rimSec;
+      this.landed = p.finishResolutionSec >= landingSec;
       this.move = p.streetMove;
       this.swipe = d.defenseAction;
       return [];
@@ -88,19 +93,19 @@ export class PossessionCueTracker {
         this.takeoff = this.impact = this.landed = false;
         cues.push("gather");
       }
-      if (!this.takeoff && p.finishElapsedSec >= 0.16) {
+      if (!this.takeoff && p.finishElapsedSec >= takeoffSec) {
         this.takeoff = true;
         cues.push("takeoff");
       }
       if (
         p.finishKind === "dunk" &&
         !this.impact &&
-        p.finishResolutionSec >= 0.3
+        p.finishResolutionSec >= rimSec
       ) {
         this.impact = true;
         cues.push(p.finishOutcome ?? "miss");
       }
-      if (!this.landed && p.finishResolutionSec >= 0.78) {
+      if (!this.landed && p.finishResolutionSec >= landingSec) {
         this.landed = true;
         cues.push("land");
       }

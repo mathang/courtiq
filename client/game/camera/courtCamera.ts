@@ -5,9 +5,10 @@ import type {
   PlayerSimState,
 } from "../../../shared/rules/matchStateMachine";
 import type { Vector3D } from "../../../shared/rules/shot";
-import { MountedGameCamera, PlayfieldLens, type GameplayView } from "./gameplayViews";
+import { dunkCraneTravel, MountedGameCamera, PlayfieldLens, type GameplayView } from "./gameplayViews";
 export { gameplayViews, type GameplayView } from "./gameplayViews";
 import { getAirPose } from "../../../shared/rules/streetMoves";
+import { dunkTiming } from "../../../shared/rules/dunkFlight";
 
 /** Phone-landscape class: wide and short enough that height, not width, limits framing. */
 export function isShortLandscapeViewport(width: number, height: number): boolean {
@@ -25,6 +26,7 @@ export class CourtCameraController {
   private cutOnUpdate = false;
   private readonly mountedCamera = new MountedGameCamera();
   private readonly indoorLens = new PlayfieldLens();
+  private readonly flightLens = new PlayfieldLens();
   private indoorLensActive = false;
   private readonly right = new THREE.Vector3();
   private fittingCamera: THREE.PerspectiveCamera;
@@ -95,44 +97,28 @@ export class CourtCameraController {
     const attacker = players[params.attackerSlot ?? 0],
       defender = players[(params.attackerSlot ?? 0) === 0 ? 1 : 0];
     const shot = Boolean(attacker.finishKind);
+    const flight = attacker.finishKind === "dunk" ? dunkTiming(attacker.campaignDunkLevel) : null;
     const duel = phase === "QuestionReady" || phase === "Duel";
     const attackPose = getAirPose(attacker),
       defendPose = getAirPose(defender);
     const approach =
       phase === "Possession" &&
       Math.hypot(attacker.x, attacker.z - COURT_GEOMETRY.hoopZ) < 4.1;
-    const splitDuel = (duel || phase === "Resolution" || phase === "Feedback") && this.width >= 560 && isShortLandscapeViewport(this.width,this.height);
+    // The quiz occupies the court only once the dunk is suspended; use the full
+    // playfield for the actual rise and descent.
+    const needsQuizSpace = flight ? phase === "Duel" || phase === "Feedback" : duel;
+    const answering = needsQuizSpace || (!flight && (phase === "Resolution" || phase === "Feedback"));
+    const splitDuel = answering && this.width >= 560 && isShortLandscapeViewport(this.width,this.height);
     this.safeRect = {
       top: params.safeTop ?? 0.12,
-      bottom: splitDuel ? .91 : duel ? (params.safeBottom ?? 0.55) : .855,
+      bottom: splitDuel ? .91 : needsQuizSpace ? (params.safeBottom ?? .55) : .855,
     };
-    if (shot && !this.wasFinishing) {
-      const end = getAirPose({
-        ...attacker,
-        finishElapsedSec: 0.84,
-        finishResolutionSec: 0.3,
-      });
-      this.shotSide =
-        Math.abs(end.x) > 0.06 ? Math.sign(end.x) : Math.sign(attacker.x) || 1;
-    }
+    if (shot && !this.wasFinishing) this.shotSide = Math.sign(attacker.x) || 1;
+    const openingShot = shot && !this.wasFinishing;
+    const returnedToCourt = !shot && this.wasFinishing;
     this.wasFinishing = shot;
     const cut = this.cutOnUpdate;
     this.cutOnUpdate = false;
-    if (reducedMotion && this.gameplayView === 'broadcast') {
-      this.mode = "steady";
-      this.impact = 0;
-      this.viewCenter = 0.5;
-      this.horizontalCenter = splitDuel && !params.coastalCourt ? .235 : .5;
-      this.currentPos.set(0, 8.8, 11.6);
-      this.currentLookAt.set(0, 1.35, -1.7);
-      if (this.horizontalCenter !== .5) this.compose(this.camera, .5, this.horizontalCenter);
-      else this.camera.clearViewOffset();
-      this.camera.position.copy(this.currentPos);
-      this.camera.lookAt(this.currentLookAt);
-      this.camera.fov = this.camera.aspect < 1 ? 56 : 44;
-      this.camera.updateProjectionMatrix();
-      return;
-    }
     const midX = (players[0].x + players[1].x) * 0.5,
       midZ = (players[0].z + players[1].z) * 0.5;
     const look = new THREE.Vector3(midX * .72, 1.3, midZ * .70 + COURT_GEOMETRY.hoopZ * .30);
@@ -162,7 +148,7 @@ export class CourtCameraController {
     }
     if (shot && (duel || phase === "Resolution")) {
       this.mode = duel
-        ? attacker.finishElapsedSec < 0.84
+        ? attacker.finishElapsedSec + 1e-6 < (flight?.holdElapsedSec ?? .84)
           ? "gather"
           : "hang"
         : "finish";
@@ -183,6 +169,14 @@ export class CourtCameraController {
       points.push(new THREE.Vector3(pose.x, pose.y + 2.12, pose.z));
     };
     include(attackPose);
+    if (flight) {
+      // A tucked or inverted finisher extends sideways of the root. Protect the
+      // silhouette and give the airborne player a ground reference at the basket.
+      points.push(new THREE.Vector3(COURT_GEOMETRY.hoopX, .05, COURT_GEOMETRY.hoopZ));
+      for (const dx of [-.85,.85]) for (const dz of [-.8,.8]) {
+        points.push(new THREE.Vector3(attackPose.x+dx, attackPose.y+.92, attackPose.z+dz));
+      }
+    }
     if (
       this.gameplayView !== 'broadcast' || !shot ||
       Math.hypot(defendPose.x - attackPose.x, defendPose.z - attackPose.z) < 2.8
@@ -206,8 +200,42 @@ export class CourtCameraController {
       }
     }
     this.subjects = points;
+    // The broadcast jib and steady tripod keep the ball, player and rim inside the playfield.
+    if (this.gameplayView === 'broadcast' && (flight || reducedMotion)) {
+      if (reducedMotion) {
+        this.mode = "steady";
+        this.impact = 0;
+        this.currentPos.set(0, 8.8, 11.6);
+        this.currentLookAt.set(0, 1.35, -1.7);
+      } else {
+        // A jib rises alongside the big arcs. From up here the viewer can read
+        // the athlete against the court and gauge the drop to the rim.
+        const crane = dunkCraneTravel(attackPose.y);
+        position.set(this.shotSide * (5.6 - 2.35 * crane), 3.8 + 8.7 * crane, 2.85 - 4.4 * crane);
+        look.set(attackPose.x * .62, 1.35 + attackPose.y * .81,
+          attackPose.z * .57 + COURT_GEOMETRY.hoopZ * .43);
+        const alpha = cut ? 1 : 1-Math.exp(-dt*5.6);
+        this.currentPos.lerp(position,alpha);
+        this.currentLookAt.lerp(look,alpha);
+      }
+      this.camera.position.copy(this.currentPos);
+      this.camera.lookAt(this.currentLookAt);
+      this.camera.updateMatrixWorld(true);
+      if (cut || openingShot) {
+        this.flightLens.centerX = this.horizontalCenter;
+        this.flightLens.centerY = this.viewCenter;
+      }
+      const margin = this.width < this.height ? .07 : .045;
+      const right = splitDuel ? .46 : 1-margin;
+      this.flightLens.fit(this.camera, points, this.width, this.height,
+        {left:margin, right, top:this.safeRect.top+.014, bottom:this.safeRect.bottom-.014},
+        dt,cut || (returnedToCourt && reducedMotion),reducedMotion,flight ? 24 : this.camera.aspect < 1 ? 56 : 44);
+      this.horizontalCenter = this.flightLens.centerX;
+      this.viewCenter = this.flightLens.centerY;
+      this.indoorLensActive = false;
+      return;
+    }
     if (this.gameplayView !== 'broadcast') {
-      const answering = duel || phase === 'Resolution' || phase === 'Feedback';
       if (answering && !splitDuel) this.safeRect.bottom = params.safeBottom ?? .55;
       if (reducedMotion) this.mode = 'steady';
       const portrait = this.width < this.height;
@@ -215,13 +243,13 @@ export class CourtCameraController {
         ? SHORT_LANDSCAPE_SIDE_MARGIN : portrait ? .085 : .045;
       look.set(
         attackPose.x * .49 + defendPose.x * .27,
-        1.22 + attackPose.y * .38 + defendPose.y * .12,
+        1.22 + attackPose.y * (flight ? .8 : .38) + defendPose.y * .12,
         attackPose.z * .49 + defendPose.z * .27 + COURT_GEOMETRY.hoopZ * .24,
       );
       this.mountedCamera.update(this.camera, this.gameplayView, points, look, this.width, this.height,
         {left: outerMargin, right: splitDuel ? .465 : 1 - outerMargin,
          top: this.safeRect.top + .022, bottom: this.safeRect.bottom - .022},
-        dt, reducedMotion, cut);
+        dt, reducedMotion, cut || (returnedToCourt && reducedMotion), flight ? attackPose.y : 0);
       return;
     }
     let center = duel

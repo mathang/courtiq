@@ -1,3 +1,4 @@
+import { dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
 import * as THREE from "three";
 import type { PlayerSimState } from "../../../shared/rules/matchStateMachine";
 import { dunkRig } from "../../../shared/rules/dunks";
@@ -271,7 +272,11 @@ export class StreetballRig {
       shot = p.finishKind === "jump",
       jump = p.defenseAction === "jump";
     const r = p.finishResolutionSec;
-    const airborne = (dunk && r < 0.78) || shot || jump;
+    const flight = dunkTiming(p.campaignDunkLevel);
+    const rimTime = flight.rimResolutionSec;
+    const landTime = flight.landingResolutionSec;
+    const airProgress = dunk ? dunkFlightClock(p, flight) / flight.airtimeSec : 0;
+    const airborne = (dunk && r < landTime) || shot || jump;
     if ((dunk && !this.wasDunk) || (airborne && !this.wasAirborne)) {
       this.feet.forEach((f) => {
         f.gather = f.last?.clone() ?? null;
@@ -290,8 +295,8 @@ export class StreetballRig {
     this.wasDunk = dunk;
     this.wasAirborne = airborne;
     const landing =
-      dunk && r > 0.65 && r < 1.15
-        ? Math.sin(unit((r - 0.65) / 0.5) * Math.PI)
+      dunk && r > landTime && r < landTime + .40
+        ? Math.sin(unit((r - landTime) / .40) * Math.PI)
         : 0;
     const moveU = p.streetMove
       ? unit(p.moveElapsedSec / STREET_MOVES[p.streetMove].duration)
@@ -504,15 +509,14 @@ export class StreetballRig {
 
       if (airborne) {
         const tuck = dunk
-          ? Math.sin(unit(p.finishElapsedSec / 0.84) * Math.PI * 0.86) *
-            (1 - smoothMotion((r - 0.04) / 0.38))
+          ? Math.sin(airProgress * Math.PI)
           : jump
             ? Math.sin(unit(p.defenseElapsedSec / 0.88) * Math.PI)
             : shot
               ? 0.22 * Math.sin(unit(p.finishElapsedSec / 0.72) * Math.PI * 0.85)
               : 0.15;
         const airFlair =
-          dunk && p.finishElapsedSec >= 0.22 && r < 0.28
+          dunk && p.finishElapsedSec >= 0.22 && r < rimTime
             ? smoothMotion((p.finishElapsedSec - 0.22) / 0.2)
             : 0;
         const airWidth = dunk
@@ -537,10 +541,10 @@ export class StreetballRig {
             ? (side > 0 ? 0.12 : 0.05) * (p.lastTrick === "stepback" ? 1.4 : 1) * tuck
             : (side > 0 ? -0.27 : 0.19) * tuck;
         local = v(airWidth, airY + 0.095 + airLift, airSweepZ);
-        if (dunk && r > .24) {
+        if (dunk && r > rimTime) {
           // Reach down with the first foot. The trailing knee stays soft until
           // the final approach to court level; both soles settle for contact.
-          const recovery = Math.sin(Math.PI * unit((r - .24) / .54));
+          const recovery = Math.sin(Math.PI * unit((r - rimTime) / (landTime - rimTime)));
           local.y += (side > 0 ? .035 : .145) * recovery;
           local.z += side * .095 * recovery;
         }
@@ -720,7 +724,7 @@ export class StreetballRig {
         ? (-0.12 - (options.stunt?.legwork.weight ?? 0) * (side > 0 ? .08 : .27)) *
           (dunk
             ? smoothMotion((p.finishElapsedSec - 0.12) / 0.1) *
-              (r >= 0.3 ? smoothMotion(Math.max(0, airY) / 0.12) : 1)
+              (r >= rimTime ? smoothMotion(Math.max(0, airY) / 0.12) : 1)
             : 1)
         : groundedContact
           ? 0
@@ -839,13 +843,13 @@ export class StreetballRig {
     let rightBlockGrip = 0;
     if (dunk) {
       const rig = dunkRig(p),
-        release = 1 - smoothMotion((r - 0.34) / 0.6);
+        release = 1 - smoothMotion((r - rimTime - .04) / 0.6);
       const actionRight = this.canonicalPoint(
         v(rig.hand.x, rig.hand.y, rig.hand.z),
         airY,
         p.facingAngle + rig.twist,
       );
-      if (ball && r < 0.3) {
+      if (ball && r < rimTime) {
         const point = v(ball.x, ball.y, ball.z),
           space = this.body.parent!.parent;
         if (space) space.localToWorld(point);
@@ -874,7 +878,7 @@ export class StreetballRig {
       }
       right.lerp(actionRight, release);
       left.lerp(actionLeft, release);
-      contact = 1 - smoothMotion((r - 0.3) / 0.2);
+      contact = 1 - smoothMotion((r - rimTime) / 0.2);
     } else if (shot) {
       const raise = smoothMotion(p.finishElapsedSec / 0.2),
         releaseSnap = smoothMotion((p.finishElapsedSec - 0.26) / 0.2),
@@ -946,7 +950,7 @@ export class StreetballRig {
       const alpha =
         step <= 0
           ? 0
-          : dunk && r < 0.3
+          : dunk && r < rimTime
             ? Math.max(base, smoothMotion(p.finishElapsedSec / 0.18))
             : shot && r < 0
               ? Math.max(base, smoothMotion(p.finishElapsedSec / 0.1))

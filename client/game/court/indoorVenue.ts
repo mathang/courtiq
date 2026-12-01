@@ -137,28 +137,41 @@ export function createIndoorVenue() {
   for(let x=-18.6;x<=18.6;x+=.33) {
     box(timber,x,5.50,15.70,.11,3.78,.19,true);
   }
+  // Pitch the fieldhouse high enough for the 9.2 m Meteor rise, including its rotating arms.
+  const halfSpan = 18.25, eaveHeight = 8, ridgeHeight = 15.8;
+  const pitch = (ridgeHeight - eaveHeight) / halfSpan;
+  const roofHeight = (x: number) => ridgeHeight - Math.abs(x) * pitch;
   // A hanging pitched truss on each transverse bay. The structural members share one draw per finish.
   for (const z of [-14.9,-7.1,.7,8.5,15.2]) {
     for(const s of [-1,1]) {
       bar(rafters,s*18.25,0,z,s*18.25,7.96,z,.38,.35);
       bar(timber,s*18.05,6.55,z,s*14.2,8.65,z,.36,.36);
-      bar(rafters,s*18.25,8.0,z,0,11.6,z,.24,.35);
-      bar(chords,s*18.25,7.04,z,0,10.64,z,.15,.18);
+      bar(rafters,s*18.25,8.0,z,0,ridgeHeight,z,.24,.35);
+      bar(chords,s*18.25,7.04,z,0,ridgeHeight-.96,z,.15,.18);
       for(let j=0;j<7;j++) {
         const a=j/7,b=(j+1)/7;
-        bar(chords,s*18.25*(1-a),7.10+3.6*a,z,s*18.25*(1-b),7.96+3.6*b,z,.077,.075,true);
-        if(j%2===0) bar(rafters,s*18.25*(1-a),7.08+3.6*a,z,s*18.25*(1-a),7.96+3.6*a,z,.08,.08,true);
+        bar(chords,s*18.25*(1-a),7.10+(ridgeHeight-eaveHeight)*a,z,s*18.25*(1-b),7.96+(ridgeHeight-eaveHeight)*b,z,.077,.075,true);
+        if(j%2===0) bar(rafters,s*18.25*(1-a),7.08+(ridgeHeight-eaveHeight)*a,z,s*18.25*(1-a),7.96+(ridgeHeight-eaveHeight)*a,z,.08,.08,true);
       }
     }
   }
-  for(let x=-18;x<=18;x+=1.5) {
-    const y=11.7-Math.abs(x)*.197;
-    box(roof,x,y+.17,.1,1.53,.19,35.1);
-    box(rafters,x,y+.02,.1,.08,.13,35,true);
+  for (const side of [-1, 1]) {
+    // A single continuous sheet on each slope avoids daylight between ceiling panels.
+    pose.position.set(side*halfSpan/2,roofHeight(halfSpan/2)+.2,.1);
+    pose.rotation.set(0,0,-side*Math.atan(pitch));
+    pose.scale.set(Math.hypot(halfSpan,ridgeHeight-eaveHeight)+.06,.19,35.4);
+    record(roof,false);
+    for (let x=.75; x<halfSpan; x+=1.5) {
+      const y=roofHeight(x);
+      box(rafters,side*x,y+.04,.1,.08,.13,35,true);
+      for (const [z, wallTop] of [[-17.5,10.6],[16.4,10.9]]) {
+        if (y+.35 > wallTop) box(roof,side*x,(wallTop+y+.35)/2,z,1.51,y+.35-wallTop,.36);
+      }
+    }
   }
   for(const s of [-1,1]) for(const z of [-13.2,-6.0,1.5,9.0]) {
     const x=s*12.15, y=8.73;
-    bar(chords,x,y+.50,z,x,y,z,.06);
+    bar(chords,x,roofHeight(x)-.1,z,x,y,z,.06);
     box(night,x,y-.01,z,1.36,.25,.61);
     for(let i=0;i<3;i++) {
       box(fixture,x+(i-1)*.43,y-.14,z,.35,.04,.46);
@@ -166,7 +179,7 @@ export function createIndoorVenue() {
     }
   }
   for(const x of [-9.32,-5.52]) {
-    const chord=10.64-Math.abs(x)*.197;
+    const chord=roofHeight(x)-.96;
     bar(rafters,x,chord,-14.9,x,chord,-7.1,.12,.16);
     bar(rafters,x,4.45,-11.64,x,chord,-11.64,.095,.1);
     bar(chords,x,4.75,-11.64,x,chord-.06,-13.65,.055,.065,true);
@@ -177,7 +190,7 @@ export function createIndoorVenue() {
     const lamp=new THREE.SpotLight(side<0?0xffdbb7:0xc4ecff,side<0?275:235,25,.64,.65,2);
     const z=side<0?-3.4:2.1;
     lamp.position.set(side*6.4,9.8,z);
-    bar(chords,side*6.4,10.36,z,side*6.4,9.96,z,.07);
+    bar(chords,side*6.4,roofHeight(6.4)-.1,z,side*6.4,9.96,z,.07);
     box(night,side*6.4,9.92,z,1.57,.20,.64);
     for(const i of [-1,0,1]) box(fixture,side*6.4+i*.49,9.81,z,.43,.04,.55);
     lamp.target.position.set(side*2.0,0,side<0?-1.3:2.1);

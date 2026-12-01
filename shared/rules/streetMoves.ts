@@ -1,7 +1,7 @@
-import { DUNK_TAKEOFF_SEC, DUNK_FINISH_HAND, DUNK_HOLD_HEIGHT } from "./dunks";
+import { dunkAirPose } from './dunkFlight';
 import { COURT_GEOMETRY, STREET_FLOW_CONFIG } from "../config/balance";
 import type { PlayerSimState } from "./matchStateMachine";
-import { motionCurve, smoothMotion } from "./motionCurves";
+import { smoothMotion } from "./motionCurves";
 
 export type StreetMove = "crossover" | "spin" | "eurostep" | "stepback";
 export const STREET_MOVES: Record<
@@ -113,35 +113,5 @@ export function getAirPose(p: PlayerSimState): {
       progress: res < 0 ? rise * 0.65 : 0.65 + land * 0.35,
     };
   }
-  const r = p.finishResolutionSec;
-  const takeoff = Math.min(1, t / DUNK_TAKEOFF_SEC);
-  const finish = r < 0 ? 0 : Math.min(1, r / 0.3);
-  const closeLaunch =
-    Math.hypot(COURT_GEOMETRY.hoopX - p.x, COURT_GEOMETRY.hoopZ - p.z) < 0.8;
-  const progress = closeLaunch
-    ? smoothMotion(t / 0.22)
-    : smoothMotion(takeoff) * 0.64 + smoothMotion(finish) * 0.36;
-  const dx = COURT_GEOMETRY.hoopX - p.x;
-  const dz = COURT_GEOMETRY.hoopZ - p.z;
-  const landing = r < 0.3 ? 0 : smoothMotion((r - 0.3) / 0.48);
-  const yaw = p.facingAngle + (p.dunkStyle === "reverse" ? Math.PI : 0);
-  const handX =
-    Math.cos(yaw) * DUNK_FINISH_HAND.x + Math.sin(yaw) * DUNK_FINISH_HAND.z;
-  const handZ =
-    -Math.sin(yaw) * DUNK_FINISH_HAND.x + Math.cos(yaw) * DUNK_FINISH_HAND.z;
-  const elevationBoost = p.onFire ? 0.14 : p.trickCombo >= 2 ? 0.08 : 0;
-  return {
-    x: p.x + (dx - handX) * progress,
-    z: p.z + (dz - handZ) * progress,
-    y:
-      (motionCurve(Math.min(t, DUNK_TAKEOFF_SEC), [
-        [0, 0, 0],
-        [0.1, -0.13, 0],
-        [0.23, 0.58, 6.2],
-        [0.48, 1.84 + elevationBoost * 0.6, 0],
-        [DUNK_TAKEOFF_SEC, DUNK_HOLD_HEIGHT + elevationBoost, 0],
-      ])) *
-      (1 - landing),
-    progress,
-  };
+  return dunkAirPose(p);
 }

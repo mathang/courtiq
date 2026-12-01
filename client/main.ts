@@ -3,6 +3,7 @@ import { MULTIPLAYER_ENABLED } from '../shared/config/features';
 import { appearanceFor, characterForAppearance, opponentAppearance, paletteForAppearance } from '../shared/config/appearance';
 import { loadPlayerProfile, savePlayerProfile, PLAYER_PROFILE_KEY, type PlayerProfile } from '../shared/config/playerProfile';
 import { DUNK_LABELS } from '../shared/rules/dunks';
+import { dunkFlight } from '../shared/rules/dunkFlight';
 import { STREET_MOVES } from '../shared/rules/streetMoves';
 import { BUNDLED_QUESTION_PACKS, getCampaignWeekPack } from '../content/packRegistry';
 import {
@@ -1260,7 +1261,8 @@ class CourtIqApp {
       ?.classList.toggle('hidden', !showTouch);
 
     // Question panel
-    const immediateReview = eng.phase !== 'Feedback' ? eng.getSoloAnswerReview() : null;
+    const landingDunk = eng.phase === 'Resolution' && eng.players[att].finishKind === 'dunk';
+    const immediateReview = eng.phase !== 'Feedback' && !landingDunk ? eng.getSoloAnswerReview() : null;
     const inQuestion =
       eng.phase === 'Duel' &&
       activeDuel !== null && !immediateReview;
@@ -1289,7 +1291,7 @@ class CourtIqApp {
       .getElementById('feedback-overlay')
       ?.classList.toggle('hidden', eng.phase !== 'Feedback' && !immediateReview);
     if (eng.phase === 'Feedback' && eng.feedbackState) {
-      this.renderFeedbackPanel(eng.feedbackState);
+      this.renderFeedbackPanel(eng.feedbackState, eng.players);
     } else if (immediateReview && activeDuel) {
       this.renderAnswerReview(activeDuel.duelId, immediateReview, null,
         eng.phase === 'Duel' ? `${eng.players[1].pseudonym} is thinking. Your answer is locked.` : 'Shot resolving…');
@@ -1470,7 +1472,7 @@ class CourtIqApp {
       .getElementById('feedback-overlay')
       ?.classList.toggle('hidden', snap.phase !== 'Feedback');
     if (snap.phase === 'Feedback' && snap.feedbackState) {
-      this.renderFeedbackPanel(snap.feedbackState);
+      this.renderFeedbackPanel(snap.feedbackState, snap.players);
     }
 
     const inResults = snap.phase === 'MatchEnd';
@@ -1719,13 +1721,29 @@ class CourtIqApp {
 
   private lastReviewDuelId: string | null = null;
 
-  private renderFeedbackPanel(fb: FeedbackBannerState): void {
+  private renderFeedbackPanel(fb: FeedbackBannerState, players: readonly PlayerSimState[]): void {
     const slot = this.onlineSnapshot?.yourSlot ?? 0;
     const answer = fb.learningBySlot?.[slot];
     this.renderAnswerReview(fb.duelId, answer ? {
       questionStem: fb.questionStem ?? '', correctOptionText: fb.correctOptionText,
       explanation: fb.explanation, sourceRef: fb.sourceRef, topic: fb.topic, answer,
     } : null, fb);
+
+    const details = document.getElementById('fb-dunk-flight') as HTMLDetailsElement;
+    if (!details.hidden) return;
+    // Possession has already changed hands when final feedback arrives.
+    const shooter = players.find(p => p.finishKind === 'dunk');
+    if (!shooter) return;
+    const flight = dunkFlight(shooter);
+    const name = getCampaignDunk(shooter.campaignDunkLevel ?? 0)?.name ?? DUNK_LABELS[shooter.dunkStyle];
+    const multiplier = Number(flight.heightMultiplier.toFixed(2));
+    document.getElementById('fb-flight-peak')!.textContent =
+      `${name} · ${flight.peakRiseM.toFixed(2)} m peak rise · ${multiplier}× standard height`;
+    document.getElementById('fb-flight-vertical')!.textContent = `${flight.verticalTakeoffMps.toFixed(2)} m/s`;
+    document.getElementById('fb-flight-forward')!.textContent = `${flight.horizontalTakeoffMps.toFixed(2)} m/s`;
+    document.getElementById('fb-flight-time')!.textContent = `${flight.airtimeSec.toFixed(2)} s`;
+    document.getElementById('fb-flight-distance')!.textContent = `${flight.distanceM.toFixed(2)} m`;
+    details.hidden = false;
   }
 
   private renderAnswerReview(duelId: string, review: QuestionAnswerReview | null,
@@ -1771,6 +1789,9 @@ class CourtIqApp {
     // Focus/announce only once, rather than once per animation frame or timer tick.
     if (duelId !== this.lastReviewDuelId) {
       this.lastReviewDuelId = duelId;
+      const flight = document.getElementById('fb-dunk-flight') as HTMLDetailsElement;
+      flight.open = false;
+      flight.hidden = true;
       if (detail) detail.open = false;
       const card = document.querySelector('.feedback-card');
       if (card) card.scrollTop = 0;

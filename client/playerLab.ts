@@ -7,9 +7,11 @@ import { BUNDLED_QUESTION_PACKS } from "../content/packRegistry";
 import { COURT_GEOMETRY } from "../shared/config/balance";
 import {
   dunkBallPosition,
+  dunkReboundPosition,
   DUNK_FINISH_HAND,
   type DunkStyle,
 } from "../shared/rules/dunks";
+import { dunkTiming } from "../shared/rules/dunkFlight";
 import { smoothMotion } from "../shared/rules/motionCurves";
 import { getAirPose } from "../shared/rules/streetMoves";
 import { appearanceFor, CHARACTERS, type CharacterId } from "../shared/config/appearance";
@@ -297,10 +299,13 @@ host.addEventListener("keydown", (e) => {
   }
 });
 function render(dt: number) {
-  let t = time % 3.1;
+  const flight = dunkTiming(sim.campaignDunkLevel);
+  const resume = flight.holdElapsedSec + .28;
+  const touchdown = resume + flight.landingResolutionSec;
+  let t = time % Math.max(3.1,touchdown+.75);
   if (
     queuedMode &&
-    ((mode === "dunk" && t > 1.94) || (mode === "block" && t > 0.89))
+    ((mode === "dunk" && t > touchdown+.12) || (mode === "block" && t > 0.89))
   ) {
     const next = queuedMode;
     setMode(next);
@@ -368,21 +373,16 @@ function render(dt: number) {
   if (action === "dunk") {
     sim.finishKind = "dunk";
     sim.animState = "shoot";
-    sim.finishElapsedSec = Math.min(0.84, t);
-    sim.finishResolutionSec = t > 1.15 ? t - 1.15 : -1;
+    sim.finishElapsedSec = Math.min(flight.holdElapsedSec, t);
+    sim.finishResolutionSec = t >= resume ? t - resume : -1;
     sim.dunkBallStart = dribbleBallPosition(
       { ...sim, streetMove: null, animState: "dribble" },
       mode === "flow" ? 3.6 : 0,
     );
-    ballPos = dunkBallPosition(sim, getAirPose(sim));
-    if (t > 1.45) {
-      const d = t - 1.45;
-      ballPos = {
-        x: COURT_GEOMETRY.hoopX,
-        z: COURT_GEOMETRY.hoopZ,
-        y: Math.max(0.12, 3.17 - 1.5 * d - 4.9 * d * d),
-      };
-    }
+    const body = getAirPose(sim);
+    ballPos = sim.finishResolutionSec < flight.rimResolutionSec
+      ? dunkBallPosition(sim,body)
+      : dunkReboundPosition(sim,"basket");
   } else if (action === "block") {
     sim.defenseAction = t < 0.88 ? "jump" : null;
     sim.defenseElapsedSec = t;

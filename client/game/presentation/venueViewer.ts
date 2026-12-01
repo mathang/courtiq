@@ -25,7 +25,7 @@ export class VenueViewer {
   sync(course: CourseCode) {
     const beach = course === 'SPX100';
     this.dialog.querySelector('#venue-camera-location')!.textContent = beach ? 'Alexandra Headland' : 'Campus Arena';
-    this.dialog.querySelector<HTMLAnchorElement>('#arena-films-link')!.hidden = beach;
+    this.dialog.querySelector<HTMLAnchorElement>('#venue-films-link')!.href = beach ? '/dunks/' : '/dunks/arena/';
     for (const button of this.dialog.querySelectorAll<HTMLButtonElement>('[data-venue-view]')) {
       const view = button.dataset.venueView;
       button.hidden = (view === 'surf' || view === 'dolphins') ? !beach : (view === 'arena' || view === 'supporters' || view === 'baseline') && beach;

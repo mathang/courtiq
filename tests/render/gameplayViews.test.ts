@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
 import { AuthoritativeMatchEngine, type MatchPhase } from '../../shared/rules/matchStateMachine';
+import { dunkFlight } from '../../shared/rules/dunkFlight';
+import { getAirPose } from '../../shared/rules/streetMoves';
+import { dunkBallPosition } from '../../shared/rules/dunks';
 import { COURT_GEOMETRY } from '../../shared/config/balance';
 import { CourtCameraController, gameplayViews } from '../../client/game/camera/courtCamera';
 
@@ -77,6 +80,40 @@ describe('live camera angles', () => {
     for(const p of camera.snapshot().subjects) {
       expect(p.y).toBeGreaterThan(.16);
       expect(p.y).toBeLessThan(.48);
+    }
+  });
+  it('shows the whole Meteor, ball and rim from takeoff to landing on each camera', () => {
+    for (const [width,height] of [[1280,720],[390,844],[844,390]]) {
+      for (const angle of gameplayViews) for (const quiet of [false,true]) {
+        for (const [x,z] of [[1.3,-1.92],[-5.9,-3.15],[4.6,-.65],[.25,-5.1]]) {
+          const camera = new CourtCameraController(width/height), pair = players(), p = pair[0];
+          camera.resize(width,height);
+          camera.setGameplayView(angle);
+          Object.assign(p,{x,z,finishKind:'dunk',dunkStyle:'windmill',campaignDunkLevel:12,
+            facingAngle:Math.atan2(-x,COURT_GEOMETRY.hoopZ-z)});
+          const flight = dunkFlight(p);
+          for (const [phase,elapsed,resolution] of [
+            ['QuestionReady',0,-1], ['QuestionReady',flight.holdElapsedSec*.6,-1],
+            ['Duel',flight.holdElapsedSec,-1], ['Resolution',flight.holdElapsedSec,flight.rimResolutionSec],
+            ['Resolution',flight.holdElapsedSec,flight.landingResolutionSec],
+          ] as const) {
+            p.finishElapsedSec=elapsed; p.finishResolutionSec=resolution;
+            const ballPos = dunkBallPosition(p,getAirPose(p));
+            for (let frame=0;frame<20;frame++) camera.update({phase,players:pair,ballPos,
+              safeTop:.17,safeBottom:.46,reducedMotion:quiet,deltaSec:1/60,coastalCourt:false});
+            const {subjects,safeRect} = camera.snapshot();
+            const split = phase === 'Duel' && width === 844;
+            expect(subjects.length).toBeGreaterThan(5);
+            for (const dot of subjects) {
+              expect(dot.x).toBeGreaterThan(.02);
+              expect(dot.x).toBeLessThan(split ? .475 : .98);
+              expect(dot.y).toBeGreaterThan(safeRect.top);
+              expect(dot.y).toBeLessThan(safeRect.bottom);
+            }
+            if (phase !== 'Duel') expect(safeRect.bottom).toBeGreaterThan(.83);
+          }
+        }
+      }
     }
   });
   it('keeps each reduced-motion mount stationary while the players move and shots trigger impact', () => {

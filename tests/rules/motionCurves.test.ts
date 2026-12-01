@@ -1,3 +1,4 @@
+import { dunkTiming } from '../../shared/rules/dunkFlight';
 import { describe, it, expect } from "vitest";
 import { AuthoritativeMatchEngine } from "../../shared/rules/matchStateMachine";
 import { BUNDLED_QUESTION_PACKS } from "../../content/packRegistry";
@@ -31,12 +32,12 @@ describe("continuous basketball motion", () => {
       return getAirPose(p).y;
     };
     const h = 1e-5;
-    for (const t of [0.1, 0.23, 0.48, 0.84])
+    for (const t of [.09, dunkTiming().gatherSec, .48, dunkTiming().holdElapsedSec])
       expect(
         Math.abs((y(t) - y(t - h)) / h - (y(t + h) - y(t)) / h),
       ).toBeLessThan(0.02);
   });
-  it("eases both ends of the landing without a position jump", () => {
+  it("descends from a stationary apex and touches down continuously", () => {
     const p = player();
     p.finishKind = "dunk";
     p.finishElapsedSec = 0.84;
@@ -45,9 +46,11 @@ describe("continuous basketball motion", () => {
       return getAirPose(p).y;
     };
     const h = 1e-5;
-    for (const t of [0.3, 0.78])
-      expect(Math.abs((y(t + h) - y(t - h)) / (2 * h))).toBeLessThan(0.01);
-    expect(y(0.78)).toBe(0);
+    const landing = dunkTiming().landingResolutionSec;
+    expect(Math.abs(y(h) - y(0)) / h).toBeLessThan(.01);
+    expect(y(landing - h)).toBeCloseTo(h * dunkTiming().verticalTakeoffMps, 8);
+    expect(y(landing)).toBe(0);
+    expect(y(landing + h)).toBe(0);
   });
   it("uses one windmill sweep and holds the ball forward of the torso at the rim", () => {
     const p = player();
@@ -56,8 +59,11 @@ describe("continuous basketball motion", () => {
     let previous = -Infinity,
       first = 0,
       last = 0;
-    for (let i = 0; i <= 84; i++) {
-      p.finishElapsedSec = i / 100;
+    const flight = dunkTiming();
+    for (let i = 0; i <= 200; i++) {
+      const time = i / 200 * (flight.holdElapsedSec + flight.rimResolutionSec);
+      p.finishElapsedSec = time;
+      p.finishResolutionSec = time < flight.holdElapsedSec ? -1 : time - flight.holdElapsedSec;
       const a = dunkRig(p).arm;
       if (i === 0) first = a;
       last = a;

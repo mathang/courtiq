@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CourtCameraController } from "../../client/game/camera/courtCamera";
+import { dunkTiming } from "../../shared/rules/dunkFlight";
 import { PossessionCueTracker } from "../../client/game/presentation/possessionCues";
 import {
   createCourtSound,
@@ -201,6 +202,24 @@ describe("possession presentation", () => {
       frame("Resolution");
     }
     expect(events).toEqual(["gather", "takeoff", "basket", "land"]);
+  });
+  it("plays the Meteor rim and shoe contacts at their modeled times during descent", () => {
+    const engine = match(), p = engine.players[0], tracker = new PossessionCueTracker();
+    p.campaignDunkLevel = 12;
+    p.finishKind = "dunk";
+    p.finishOutcome = "basket";
+    const flight = dunkTiming(p.campaignDunkLevel);
+    tracker.update("QuestionReady", engine.players, 0, {x: 0, y: 1, z: 0});
+    p.finishElapsedSec = flight.holdElapsedSec;
+    tracker.update("Duel", engine.players, 0, {x: 0, y: 10, z: 0});
+    const resolve = (t: number) => {
+      p.finishResolutionSec = t;
+      return tracker.update("Resolution", engine.players, 0, {x: 0, y: 3, z: 0});
+    };
+    expect(resolve(flight.rimResolutionSec - .01)).toEqual([]);
+    expect(resolve(flight.rimResolutionSec)).toEqual(["basket"]);
+    expect(resolve(flight.landingResolutionSec - .01)).toEqual([]);
+    expect(resolve(flight.landingResolutionSec)).toEqual(["land"]);
   });
   it("does not replay stale launch or impact sounds after pause and resume", () => {
     const engine = match(),

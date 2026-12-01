@@ -1,13 +1,22 @@
 import * as THREE from 'three';
+import { FINAL_DUNK_LEVEL } from '../../../shared/campaign/progression';
+import { dunkTiming } from '../../../shared/rules/dunkFlight';
 
 export const gameplayViews = ['broadcast', 'sideline', 'baseline'] as const;
 export type GameplayView = (typeof gameplayViews)[number];
 type MountedView = Exclude<GameplayView, 'broadcast'>;
 type ScreenRect = { left: number; right: number; top: number; bottom: number };
 
+const maximumRiseM = dunkTiming(FINAL_DUNK_LEVEL).peakRiseM;
+
+/** A ground-level shot for standard dunks, rising smoothly alongside the larger arcs. */
+export function dunkCraneTravel(riseM: number): number {
+  return THREE.MathUtils.smoothstep(riseM, 1.5, maximumRiseM);
+}
+
 /**
- * Two fixed camera positions inside the venue shell. Framing uses an optical zoom and
- * sensor shift, so a wide possession can never pull the lens through a wall or a stand.
+ * Sideline and baseline positions stay inside the venue shell. The jibs rise alongside
+ * high dunks, while reduced motion uses fixed tripods at court level.
  */
 export class MountedGameCamera {
   private readonly aim = new THREE.Vector3();
@@ -15,11 +24,15 @@ export class MountedGameCamera {
   private readonly lens = new PlayfieldLens();
 
   update(camera: THREE.PerspectiveCamera, view: MountedView, points: THREE.Vector3[], focus: THREE.Vector3,
-    width: number, height: number, safe: ScreenRect, dt: number, quiet: boolean, cut: boolean): void {
+    width: number, height: number, safe: ScreenRect, dt: number, quiet: boolean, cut: boolean, dunkRise: number): void {
     const steadyHeight = quiet ? 1.35 : 0;
     // From this baseline corner, the sight line to the rim passes outside the glass backboard.
-    if (view === 'baseline') camera.position.set(7.92, 5.45 + steadyHeight, -7.57);
-    else camera.position.set(quiet ? -11.3 : -8.75, 5.05 + steadyHeight, 1.7);
+    const crane = quiet ? 0 : dunkCraneTravel(dunkRise);
+    if (view === 'baseline') {
+      camera.position.set(7.92 - 4.15 * crane, 5.45 + steadyHeight + 6.65 * crane, -7.57);
+    } else {
+      camera.position.set(quiet ? -11.3 : -8.75 + 5.7 * crane, 5.05 + steadyHeight + 7.4 * crane, 1.7 - 5.35 * crane);
+    }
 
     if (quiet) this.target.set(0, 1.45, -.3);
     else this.target.copy(focus);

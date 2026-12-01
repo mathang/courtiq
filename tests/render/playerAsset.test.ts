@@ -1,3 +1,5 @@
+import { dunkTiming } from '../../shared/rules/dunkFlight';
+import { campaignStunt, poseCampaignBody, moveHeldBall } from '../../client/game/animation/campaignDunk';
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
@@ -228,6 +230,57 @@ describe("shipped streetball player: " + assetFile, () => {
           `${style} at ${elapsed}`,
         ).toBeLessThan(0.15);
       }
+  });
+  it("keeps the rendered hand on the ball through signature spins and the entire descent to the rim", () => {
+    for (const level of [0, 6, 12]) {
+      const a = actor(), p = player(), flight = dunkTiming(level);
+      Object.assign(p, { x: 1.3, z: -1.7, facingAngle: Math.atan2(-1.3, -3.55), finishKind: "dunk",
+        dunkStyle: "windmill", campaignDunkLevel: level, dunkBallStart: null });
+      const hand = a.model.getObjectByName("hand_l")!;
+      const fingertips: Array<{mesh:THREE.SkinnedMesh,vertices:number[]}> = [];
+      a.model.traverse(mesh=>{
+        if (!(mesh instanceof THREE.SkinnedMesh)) return;
+        const a=mesh.geometry.attributes;
+        const vertices:number[]=[];
+        for(let v=0;v<a.skinIndex.count;v++) {
+          const name=mesh.skeleton.bones[a.skinIndex.getX(v)].name;
+          if (/^(?:hand|(?:index|middle|ring|pinky|thumb)_\d+)_l$/.test(name) && a.skinWeight.getX(v)>.5) vertices.push(v);
+        }
+        if(vertices.length) fingertips.push({mesh,vertices});
+      });
+      expect(fingertips.length).toBeGreaterThan(0);
+      const worst = {gap:0,t:0};
+      for (let frame = 0; frame <= Math.ceil((flight.holdElapsedSec + flight.rimResolutionSec) * 60); frame++) {
+        const t = Math.min(frame / 60, flight.holdElapsedSec + flight.rimResolutionSec - 1e-6);
+        p.finishElapsedSec=t;
+        p.finishResolutionSec=t>=flight.holdElapsedSec?t-flight.holdElapsedSec:-1;
+        const pose=getAirPose(p), ball=dunkBallPosition(p, pose);
+        const target=new THREE.Vector3(pose.x,0,pose.z);
+        if (!frame) a.root.position.copy(target);
+        else a.root.position.lerp(target,1-Math.exp(-32/60));
+        a.body.position.set(0,pose.y,0); a.body.rotation.set(0,p.facingAngle,0);
+        const stunt=campaignStunt(p,level,12,false);
+        a.rig.update(p,true,(p.finishResolutionSec<0?.14:1)/60,ball,{stunt});
+        poseCampaignBody(a.body,stunt);
+        const drawn=new THREE.Vector3(ball.x,ball.y,ball.z);
+        if (stunt) moveHeldBall(drawn,stunt,a.root.position);
+        if (t < .25) continue;
+        const gap=drawn.distanceTo(hand.localToWorld(new THREE.Vector3(0,.075,0)));
+        if (gap>worst.gap) Object.assign(worst,{gap,t});
+        if (frame%12===0) {
+          a.root.updateMatrixWorld(true);
+          const closest = Math.min(...fingertips.map(({mesh,vertices})=>{
+            mesh.skeleton.update();
+            const vertex = new THREE.Vector3();
+            let min = Infinity;
+            for(const i of vertices) min=Math.min(min,mesh.localToWorld(mesh.getVertexPosition(i,vertex)).distanceTo(drawn));
+            return min;
+          }));
+          expect(closest,'skinned hand at '+t+'s, tier '+level).toBeLessThan(.15);
+        }
+      }
+      expect(worst.gap, 'level '+level+' worst at '+worst.t+'s').toBeLessThan(.17);
+    }
   });
   it("plants both feet in the idle and defensive stance", () => {
     for (const isAttacker of [true, false]) {
@@ -480,7 +533,8 @@ describe("shipped streetball player: " + assetFile, () => {
           if(triangles.length)headSurfaces.push({mesh:object,triangles});
         });
         for (const outcome of ["miss", "block"] as const)
-          for (const r of [0.35, 0.4, 0.45, 0.5, 0.55, 0.65, 0.75]) {
+          for (const afterImpact of [.015, .05, .1, .15, .2, .25, .35, .45]) {
+            const r = dunkTiming().rimResolutionSec + afterImpact;
             p.finishResolutionSec = r;
             const air = getAirPose(p);
             a.root.position.set(air.x, 0, air.z);
@@ -489,7 +543,7 @@ describe("shipped streetball player: " + assetFile, () => {
             a.rig.update(p, true, 1 / 60);
             a.root.updateMatrixWorld(true);
             for(const {mesh} of headSurfaces)mesh.skeleton.update();
-            const b = dunkReboundPosition(p, air, outcome),
+            const b = dunkReboundPosition(p, outcome),
               center = new THREE.Vector3(b.x, b.y, b.z);
             let closest=Infinity;
             for(const {mesh,triangles} of headSurfaces)for(const ids of triangles){

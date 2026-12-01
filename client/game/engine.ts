@@ -8,6 +8,7 @@ import { CampaignEffects, FIREWORKS_SECONDS } from './animation/campaignEffects'
 import { sameLook, type CampaignLook } from './characters/campaignLook';
 export type { CampaignLook } from './characters/campaignLook';
 import { getAirPose } from '../../shared/rules/streetMoves';
+import { dunkTiming } from '../../shared/rules/dunkFlight';
 import { BallVisualController } from './animation/ballTrajectory';
 import { PlantMarks } from './animation/plantMarks';
 import { createIndoorHardwoodCanvas } from './court/indoorHardwood';
@@ -147,7 +148,7 @@ export class CourtIqRenderer {
         this.container.clientHeight || window.innerHeight
       );
       const observer = new ResizeObserver(() => this.updateOverlayBounds());
-      for (const element of [document.getElementById('hud-top'), document.querySelector('.question-panel')]) {
+      for (const element of [document.getElementById('hud-top'), document.querySelector('.question-panel'), document.querySelector('.feedback-card')]) {
         if (element) observer.observe(element);
       }
       this.scene.add(this.arena.group);
@@ -342,12 +343,12 @@ export class CourtIqRenderer {
   private updateOverlayBounds(): void {
     const h = this.container.clientHeight || window.innerHeight;
     const hud = document.getElementById('hud-top')?.getBoundingClientRect();
-    const panel = document.querySelector('.question-panel')?.getBoundingClientRect();
-    const visible = !document.getElementById('question-overlay')?.classList.contains('hidden');
+    const panel = document.querySelector('#question-overlay:not(.hidden) .question-panel, #feedback-overlay:not(.hidden) .feedback-card')
+      ?.getBoundingClientRect();
     const top = Math.min(0.3, Math.max(0.09, (hud?.bottom ?? h * 0.1) / h + 0.02));
     this.overlayBounds = {
       top,
-      bottom: visible && panel?.height ? Math.max(top + 0.16, Math.min(0.58, panel.top / h - 0.025)) : 0.55
+      bottom: panel?.height ? Math.max(top + 0.16, Math.min(0.58, panel.top / h - 0.025)) : 0.55
     };
   }
 
@@ -462,7 +463,6 @@ export class CourtIqRenderer {
     this.arena.setBackboardVisible(this.fireworkTime <= .52);
     this.campaignEffects?.updateVictory(seconds);
     this.campaignEffects?.update(this.fireworkTime, this.meteorScale, this.displayedBall, state.reducedMotion ? 0 : nowSec);
-    this.ballCtrl.ballMesh.visible = this.meteorScale < .28;
     this.ballCtrl.update({
       pos: this.displayedBall,
       phase: state.phase,
@@ -470,7 +470,7 @@ export class CourtIqRenderer {
       deltaSec: realDeltaSec,
       onFire: attacker.onFire || this.meteorScale > .01,
       comboCount: attacker.trickCombo,
-      heldForDunk: attacker.finishKind === 'dunk' && attacker.finishResolutionSec < .30,
+      heldForDunk: attacker.finishKind === 'dunk' && attacker.finishResolutionSec < dunkTiming(attacker.campaignDunkLevel).rimResolutionSec,
     });
 
     this.plantMarks?.update(state.players, realDeltaSec, this.course === 'SPX100' && state.phase === 'Possession' && !state.reducedMotion);
@@ -521,7 +521,17 @@ export class CourtIqRenderer {
 
     const courtSize = Math.min(w * 0.85, h * 0.65);
     const ox = (w - courtSize) * 0.5;
-    const oy = h * 0.1;
+    const finisher = state.players[state.attackerSlot];
+    const dunking = finisher.finishKind === 'dunk';
+    const liftScale = dunking ? courtSize / 28 : 0;
+    const floorOffset = (z: number) => ((z + 6.5) / 14) * (courtSize * .88);
+    let oy = h * 0.1;
+    if (dunking) {
+      const air = getAirPose(finisher);
+      const highest = Math.min(floorOffset(air.z) - (air.y + .95) * liftScale,
+        floorOffset(this.displayedBall.z) - this.displayedBall.y * liftScale);
+      oy = Math.max(oy, h * this.overlayBounds.top + 16 - highest);
+    }
 
     const mx = courtSize / 15, mz = courtSize * .88 / 14;
     if (beach) {
@@ -537,7 +547,7 @@ export class CourtIqRenderer {
       ctx.drawImage(this.tacticalHardwood, ox - 1.7 * mx, oy - 1.5 * mz, mx * 18.4, mz * 16.8);
     }
     const toX = (wx: number) => ox + ((wx + 7.5) / 15) * courtSize;
-    const toY = (wz: number) => oy + ((wz + 6.5) / 14) * (courtSize * 0.88);
+    const toY = (wz: number) => oy + floorOffset(wz);
 
     if (beach) {
       ctx.strokeStyle = '#ffffff';
@@ -567,7 +577,7 @@ export class CourtIqRenderer {
     ctx.beginPath();
     ctx.arc(
       toX(COURT_GEOMETRY.hoopX),
-      toY(COURT_GEOMETRY.hoopZ),
+      toY(COURT_GEOMETRY.hoopZ) - COURT_GEOMETRY.hoopY * liftScale,
       9,
       0,
       Math.PI * 2
@@ -598,17 +608,16 @@ export class CourtIqRenderer {
     for (const slot of [0, 1] as const) {
       const p = state.players[slot];
       const signature = this.activeSignature && slot === state.attackerSlot;
-      const air = signature ? getAirPose(p) : { x: p.x, y: 0, z: p.z };
+      const air = dunking ? getAirPose(p) : { x: p.x, y: 0, z: p.z };
       const px = toX(air.x);
       const floorY = toY(air.z);
-      const py = floorY - air.y * courtSize / 16;
-      if (signature) {
+      const py = floorY - (air.y + .95) * liftScale;
+      if (dunking) {
         ctx.fillStyle = 'rgba(38,28,20,.32)';
         ctx.beginPath();
         ctx.ellipse(px, floorY, 14, 5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (slot === state.attackerSlot && this.meteorScale > .65) continue;
       ctx.save();
       if (signature && rotation) {
         // Project a rotating jersey into the top-down plane; names remain upright.
@@ -670,8 +679,8 @@ export class CourtIqRenderer {
     ctx.beginPath();
     ctx.arc(
       toX(this.displayedBall.x),
-      toY(this.displayedBall.z) - (this.activeSignature ? this.displayedBall.y * courtSize / 25 : 0),
-      8 + this.displayedBall.y * 1.5 + 12 * this.meteorScale,
+      toY(this.displayedBall.z) - this.displayedBall.y * liftScale,
+      dunking ? 6 + 2 * this.meteorScale : 8 + this.displayedBall.y * 1.5,
       0,
       Math.PI * 2
     );

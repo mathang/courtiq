@@ -1,3 +1,4 @@
+import { dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
 import * as THREE from 'three';
 import { dunkRig } from '../../../shared/rules/dunks';
 import { getAirPose, STREET_MOVES } from '../../../shared/rules/streetMoves';
@@ -241,7 +242,8 @@ export class LegacyPlayerCharacter3D {
       this.rightArm.joint.rotation.x = 0;
       this.leftArm.pivot.rotation.set(rig.guideArm, 0, p.dunkStyle === 'windmill' ? -0.7 : -0.05);
       this.leftArm.joint.rotation.x = 0;
-      const tuck = Math.sin(Math.min(1, p.finishElapsedSec / 0.84) * Math.PI);
+      const flight = dunkTiming(p.campaignDunkLevel);
+      const tuck = Math.sin(dunkFlightClock(p, flight) / flight.airtimeSec * Math.PI);
       this.leftLeg.pivot.rotation.x = -0.65 * tuck;
       this.rightLeg.pivot.rotation.x = 0.9 * tuck;
       this.leftLeg.joint.rotation.x = 1.2 * tuck;

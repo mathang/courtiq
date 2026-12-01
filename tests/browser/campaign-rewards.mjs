@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { dunkFlight } from '../../shared/rules/dunkFlight.ts';
 import { newCampaign, campaignOpponent, recordWin, saveCampaign } from '../../shared/campaign/progression.ts';
 
 // Model-generated progress lets this final-week visual regression start after the season.
@@ -12,17 +13,18 @@ for (let week = 1; week <= 12; week++) {
     progress = recordWin(progress, campaignOpponent(week, index), true).progress;
   }
 }
-saveCampaign(progress, storage);
+const baseUrl = process.env.COURTIQ_URL ?? 'http://127.0.0.1:4173';
+const course = new URL(baseUrl).searchParams.get('course') || 'SPX101';
+saveCampaign(progress, storage, course);
 const [key, value] = [...savedMap][0];
 const save = { key, value };
 
-const baseUrl = process.env.COURTIQ_URL ?? 'http://127.0.0.1:4173';
-const out = 'output/campaign-finale';
+const out = process.env.REVIEW_OUT || 'output/campaign-finale';
 await mkdir(out, { recursive: true });
 const dir = 'content/approved-packs';
-const bank = (await Promise.all((await readdir(dir)).filter(f => f.endsWith('.json')).map(async f =>
+const bank = (await Promise.all((await readdir(dir)).filter(f => f.startsWith(course.toLowerCase()+'-') && f.endsWith('.json')).map(async f =>
   JSON.parse(await readFile(dir + '/' + f, 'utf8')).questions))).flat();
-const browser = await chromium.launch({ args: process.platform === 'darwin'
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL, args: process.platform === 'darwin'
   ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   let scored = false;
@@ -82,13 +84,15 @@ try {
       await page.close();
       continue;
     }
-    for (let frame = 0; frame < 24 && (await state()).phase === 'QuestionReady'; frame++) await step(75);
+    const flight = dunkFlight(gather.players[0]);
+    assert.equal(flight.heightMultiplier, 5);
+    for (let frame = 0; frame < Math.ceil(flight.holdElapsedSec / .075) + 6 && (await state()).phase === 'QuestionReady'; frame++) await step(75);
     const live = await state();
     assert.equal(live.phase, 'Duel');
     assert.equal(live.presentation.campaign.activeSignature, 12);
     assert.equal(live.players[0].campaignDunkDebut, 0);
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).nextDunkWeek, save.key), 0);
-    assert.ok(live.presentation.campaign.meteor > 0.65, 'Signature must visibly transform the player');
+    assert.ok(live.presentation.campaign.meteor > 0.65, 'The held Meteor basketball should glow at the apex');
     await page.screenshot({path: out + '/meteor.png'});
     const stem = (await page.locator('#q-stem-text').innerText()).trim();
     const q = bank.find(q => q.stem === stem);
@@ -105,21 +109,36 @@ try {
       current = await state();
     }
     let burst = false;
-    for (let n = 0; n < 45 && (current.phase === 'Resolution' || current.phase === 'Feedback'); n++) {
+    for (let n = 0; n < Math.ceil(flight.landingResolutionSec / .045) + 20 && (current.phase === 'Resolution' || current.phase === 'Feedback'); n++) {
       await step(45);
       current = await state();
+      if (current.phase === 'Resolution') assert.ok(await page.locator('#feedback-overlay').isHidden(), 'Keep the descent and landing visible');
       if (current.presentation.campaign.fireworks) {
         assert.equal(current.players[0].finishOutcome, 'basket', 'Backboard celebration requires a made dunk');
         await page.screenshot({path: out + '/fireworks.png'});
         await step(1550);
         assert.equal((await state()).presentation.campaign.fireworks, false);
+        assert.equal((await state()).phase, 'Feedback');
+        const summary = page.locator('#fb-dunk-flight summary');
+        assert.ok(await summary.isVisible());
+        assert.equal(await page.locator('#fb-dunk-flight').evaluate(el => el.open), false);
+        await summary.click();
+        assert.match(await page.locator('#fb-flight-peak').innerText(), /Meteor Dunk · 9.20 m peak rise · 5×/);
+        assert.equal(await page.locator('#fb-flight-vertical').innerText(), flight.verticalTakeoffMps.toFixed(2)+' m/s');
+        assert.equal(await page.locator('#fb-flight-forward').innerText(), flight.horizontalTakeoffMps.toFixed(2)+' m/s');
+        assert.equal(await page.locator('#fb-flight-distance').innerText(), flight.distanceM.toFixed(2)+' m');
+        assert.equal(await page.locator('#fb-flight-time').innerText(), flight.airtimeSec.toFixed(2)+' s');
+        await page.screenshot({path: out + '/flight-stats.png'});
+        await page.locator('#btn-next-possession').click();
+        await step(30);
+        assert.equal((await state()).phase, 'Possession');
         scored = burst = true;
         break;
       }
       if (current.phase === 'Feedback') break;
     }
     assert.deepEqual(errors, []);
-    console.log('Finale shot', attempt + 1, { phase: current.phase, score: current.score, burst });
+    console.log('Finale shot', attempt + 1, { phase: (await state()).phase, score: (await state()).score, burst });
     await page.close();
   }
   assert.ok(scored, 'Expected a made inside-arc finale dunk and backboard fireworks');

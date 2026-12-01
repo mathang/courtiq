@@ -35,7 +35,7 @@ describe('Arcade dunks and risk/reward defense',()=>{
     expect(e.players[0].finishKind).toBe('dunk');expect(DUNK_STYLES).toContain(e.players[0].dunkStyle);
     e.players[0].dunkStyle=style; // Exercise each rig after authoritative random selection.
     expect(e.getBallPosition3D()).toEqual(before);
-    step(e,500);expect(getAirPose(e.players[0]).y).toBeGreaterThan(1.6);
+    step(e,800);expect(getAirPose(e.players[0]).y).toBeCloseTo(1.84, 6);
     const rig=dunkRig(e.players[0]);
     if(style==='360')expect(rig.twist).toBeGreaterThan(Math.PI);
     if(style==='windmill')expect(rig.arm).toBeGreaterThan(0); // Single clockwise sweep, rather than repeated revolutions.

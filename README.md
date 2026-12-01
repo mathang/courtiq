@@ -17,6 +17,8 @@
 
 During a 3D match, choose **Camera** for Broadcast, Sideline or Baseline. Press **C** to cycle as you play. CourtIQ remembers your angle on this browser.
 
+The four standard dunks have a 1.84 m rise. Each campaign unlock adds one third of that height, up to Meteor at 9.20 m. The jump model uses gravity of 9.81 m/s². A higher dunk takes longer to play so its flips stay readable. Open **Dunk biomechanics** after a dunk to see the takeoff velocity, airtime and horizontal distance for that attempt.
+
 ## SPX101 Campus Arena
 
 Choose **Start practice match** to play in the Sunshine Coast Fieldhouse. Select **Courtside cameras** in the lobby for the arena bowl, supporter section, athlete portraits or the live baseline camera. The seven-segment clock above the glass uses the same possession timer as the game. The seated crowd follows play and reacts when a basket lands. [Play SPX101](https://courtiq-spx101.netlify.app/?course=SPX101&difficulty=hard) · [Indoor dunk film room](https://courtiq-spx101.netlify.app/dunks/arena/) · [Five-round playtest](docs/verification/2026-12-01-fieldhouse/playtests.md)

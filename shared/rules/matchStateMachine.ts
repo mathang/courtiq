@@ -1,3 +1,4 @@
+import { dunkTiming } from './dunkFlight';
 import { FINAL_DUNK_LEVEL, getCampaignDunk } from '../campaign/progression';
 import { buildQuestionAnswerReview, buildStudentQuestionFeedback, QuestionAnswerReview, StudentQuestionFeedback } from './learningFeedback';
 import { adaptiveQuestionWindowMs, createAdaptiveQuestionTimingState, updateAdaptiveQuestionTiming, type TimingAdjustment } from './adaptiveQuestionTiming';
@@ -13,7 +14,7 @@ import {
 } from './dribble';
 import { DefenseAction, DEFENSE_CONFIG, canStealBall, isDefenseAction, isFullAnkleBreak, isStealRecovery, trickWrongFootSec, ANKLE_BREAK_CONFIG } from './defense';
 import { stepPlayerMotion, MotionTarget } from './contact';
-import { DunkStyle, DUNK_TAKEOFF_SEC, DUNK_LABELS, isDunkStyle, dunkBallPosition, dunkReboundPosition } from './dunks';
+import { DunkStyle, DUNK_LABELS, isDunkStyle, dunkBallPosition, dunkReboundPosition } from './dunks';
 import { canTriggerOrChainTrick, getAirPose, isStreetMove, STREET_MOVES, StreetMove } from './streetMoves';
 import {
   AI_DIFFICULTY_PRESETS,
@@ -1145,11 +1146,9 @@ export class AuthoritativeMatchEngine {
       this.activeDuel.readyClients[0] &&
       this.activeDuel.readyClients[1];
 
-    // Transition into Duel once initial release animation (~320ms) finishes and clients are ready (or bounded 800ms preload timeout)
-    if (
-      (bothReady && this.questionReadyTimerMs >= (this.players[this.scoreState.currentAttacker].finishKind === 'dunk' ? DUNK_TAKEOFF_SEC * 1000 : 320)) ||
-      this.questionReadyTimerMs >= 1200
-    ) {
+    // The quiz freezes the projectile at its apex. Slow high-tier moves can outlast asset preload.
+    const holdMs = finisher.finishKind === 'dunk' ? dunkTiming(finisher.campaignDunkLevel).holdElapsedSec * 1000 : 320;
+    if (this.questionReadyTimerMs >= holdMs && (bothReady || this.questionReadyTimerMs >= 1200)) {
       this.phase = 'Duel';
     }
   }
@@ -1342,7 +1341,9 @@ export class AuthoritativeMatchEngine {
 
     this.ballFlight = stepBallPostResolution(this.ballFlight, realDeltaSec);
 
-    if (
+    const finisher = this.players[this.scoreState.currentAttacker];
+    const landed = finisher.finishKind !== 'dunk' || finisher.finishResolutionSec >= dunkTiming(finisher.campaignDunkLevel).landingResolutionSec + .24;
+    if (landed &&
       this.ballFlight.stage === 'recovery' &&
       this.ballFlight.recoveryElapsedSec >= 0.65
     ) {
@@ -1639,15 +1640,17 @@ export class AuthoritativeMatchEngine {
   }
 
   public getBallPosition3D(): Vector3D {
-    const finisher = this.players[this.scoreState.currentAttacker];
-    if (finisher.finishKind === 'dunk' && (this.phase === 'QuestionReady' || this.phase === 'Duel' || this.phase === 'Resolution')) {
+    const attacker = this.players[this.scoreState.currentAttacker];
+    // Scoring advances the possession at Feedback, while the previous shot is still settling.
+    const finisher = this.phase === 'Feedback' ? this.players.find(p => p.finishKind) ?? attacker : attacker;
+    if (finisher.finishKind === 'dunk' && (this.phase === 'QuestionReady' || this.phase === 'Duel' || this.phase === 'Resolution' || this.phase === 'Feedback')) {
       const pose = getAirPose(finisher);
       const r = finisher.finishResolutionSec;
       const outcome = this.activeDuel?.resolvedOutcome?.outcome;
-      if (r < 0.30) {
+      if (r < dunkTiming(finisher.campaignDunkLevel).rimResolutionSec) {
         return dunkBallPosition(finisher, pose);
       }
-      return dunkReboundPosition(finisher, pose, outcome);
+      return dunkReboundPosition(finisher, outcome);
     }
     if (this.ballFlight) {
       const flightPos = evaluateBallPosition(this.ballFlight);
@@ -1656,9 +1659,7 @@ export class AuthoritativeMatchEngine {
       }
       return flightPos;
     }
-    const att = this.scoreState.currentAttacker;
-    const p = this.players[att];
-    return dribbleBallPosition(p,(this.rules.movementClockMs-this.movementClockRemainingMs)/1000);
+    return dribbleBallPosition(attacker,(this.rules.movementClockMs-this.movementClockRemainingMs)/1000);
   }
 
   public getLearningSummaries(): [PlayerLearningSummary, PlayerLearningSummary] {

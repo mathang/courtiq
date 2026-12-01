@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DUNK_TAKEOFF_SEC } from '../../../shared/rules/dunks';
+import { dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
 import { smoothMotion } from '../../../shared/rules/motionCurves';
 import { getAirPose } from '../../../shared/rules/streetMoves';
 import type { PlayerSimState } from '../../../shared/rules/matchStateMachine';
@@ -7,7 +7,6 @@ import type { PlayerSimState } from '../../../shared/rules/matchStateMachine';
 export interface CampaignStunt {
   turn: THREE.Quaternion;
   pivotHeight: number;
-  lift: number;
   fireball: number;
   legwork: SignatureLegwork;
 }
@@ -18,13 +17,17 @@ const lateralAxis = new THREE.Vector3();
 const forwardAxis = new THREE.Vector3();
 const rotation = new THREE.Quaternion();
 
-// Complete the final part of the trick on the way from the held question pose to the rim.
+// Turn about the athlete's centre while the shared projectile carries them to the ring.
 export function campaignStunt(p: PlayerSimState, tier: number, finale: number, reducedMotion: boolean): CampaignStunt | undefined {
-  if (p.finishKind !== 'dunk' || !tier || p.finishResolutionSec >= .30) return;
-  const takeoff = smoothMotion((p.finishElapsedSec - .12) / (DUNK_TAKEOFF_SEC - .12));
-  const finish = smoothMotion(Math.max(0, p.finishResolutionSec) / .30);
-  const u = .72 * takeoff + .28 * finish;
-  const arc = Math.sin(Math.PI * u);
+  if (p.finishKind !== 'dunk' || !tier) return;
+  const flight = dunkTiming(tier);
+  if (p.finishResolutionSec >= flight.rimResolutionSec) return;
+  const travel = dunkFlightClock(p, flight) / flight.rimSec;
+  // Use near-constant rotation through the middle so a triple flip can be counted.
+  const easeWindow = .14;
+  const ramp = (t: number) => t * t / (2 * easeWindow);
+  const u = (travel < easeWindow ? ramp(travel) : travel > 1 - easeWindow
+    ? 1 - easeWindow - ramp(1 - travel) : travel - easeWindow / 2) / (1 - easeWindow);
   const fullTurn = Math.PI * 2 * u;
   const [twists, flips, rolls] = TURNS[Math.min(tier, TURNS.length) - 1];
   const spin = reducedMotion ? 0 : fullTurn;
@@ -33,15 +36,15 @@ export function campaignStunt(p: PlayerSimState, tier: number, finale: number, r
   const turn = new THREE.Quaternion().setFromAxisAngle(yawAxis, twists * spin);
   turn.multiply(rotation.setFromAxisAngle(lateralAxis, flips * spin));
   turn.multiply(rotation.setFromAxisAngle(forwardAxis, rolls * spin));
-  const fireball = tier === finale ? smoothMotion(takeoff / .40) * (1 - finish) : 0;
+  const extend = smoothMotion((travel - .77) / .23);
+  const fireball = tier === finale ? smoothMotion(travel / .24) * (1 - extend) : 0;
   return {
     turn, pivotHeight: getAirPose(p).y + .95,
-    lift: reducedMotion ? 0 : arc * (.07 + .038 * tier),
     fireball,
     legwork: {
       shape: rolls && !twists ? 'barrel' : twists && flips ? 'twistingFlip' : flips ? 'flip' : 'twist',
-      weight: smoothMotion((p.finishElapsedSec - .15) / .24) * (1 - finish) * (reducedMotion ? .45 : 1),
-      spot: smoothMotion((p.finishElapsedSec - .39) / .45),
+      weight: smoothMotion(travel / .25) * (1 - extend) * (reducedMotion ? .45 : 1),
+      spot: smoothMotion((travel - .36) / .46),
       extraFold: Math.min(3, twists + flips + rolls) * .018,
     },
   };
@@ -63,7 +66,7 @@ const ANKLES: Record<LegShape, readonly [lead: Ankle, trail: Ankle]> = {
   twist: [[.135, .47, .18], [.15, .32, -.30]],
   flip: [[.16, .56, .13], [.17, .51, -.03]],
   twistingFlip: [[.11, .54, .16], [.155, .39, -.25]],
-  barrel: [[.23, .37, .14], [.12, .56, -.19]],
+  barrel: [[.23, .29, .14], [.12, .58, -.19]],
 };
 
 export function poseSignatureAnkle(target: THREE.Vector3, side: number, airHeight: number, legs: SignatureLegwork): void {
@@ -83,17 +86,14 @@ const TURNS: readonly (readonly [number, number, number])[] = [
 ];
 
 export function poseCampaignBody(body: THREE.Group, stunt?: CampaignStunt): void {
-  body.visible = !stunt || stunt.fireball < .65;
   if (!stunt) return;
   locations.set(0, stunt.pivotHeight, 0);
   body.position.sub(locations).applyQuaternion(stunt.turn).add(locations);
-  body.position.y += stunt.lift;
   body.quaternion.premultiply(stunt.turn);
 }
 
 export function moveHeldBall(pos: THREE.Vector3, stunt: CampaignStunt, root: THREE.Vector3): THREE.Vector3 {
   locations.set(root.x, stunt.pivotHeight, root.z);
   pos.sub(locations).applyQuaternion(stunt.turn).add(locations);
-  pos.y += stunt.lift;
   return pos;
 }

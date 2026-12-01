@@ -50,11 +50,12 @@ try {
   await page.click('[data-course="SPX100"]');
   await page.click('#btn-venue-cameras');
   assert.deepEqual(await views(),['player','rival','surf','dolphins']);
-  assert.ok(await page.locator('#arena-films-link').isHidden());
+  assert.ok(await page.locator('#venue-films-link').isVisible());
+  assert.equal(await page.locator('#venue-films-link').getAttribute('href'), '/dunks/');
   await page.keyboard.press('Escape');
   await page.click('[data-course="SPX101"]');
   await page.click('#btn-venue-cameras');
-  assert.ok(await page.locator('#arena-films-link').isVisible());
+  assert.equal(await page.locator('#venue-films-link').getAttribute('href'), '/dunks/arena/');
   assert.deepEqual(errors,[]);
   await writeFile(out+'/modes.json',JSON.stringify({url:url.href,errors,samples},null,2));
   console.log('Tested High → Low → 2D possession → High, reduced motion and both venues. Render samples',samples);

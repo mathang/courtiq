@@ -35,12 +35,20 @@ await copyFile('public/assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf',path.jo
 await copyFile('public/assets/venues/courtiq-icon.png',path.join(dest,'courtiq-icon.png'));
 await copyFile('public/assets/fonts/OFL.txt',path.join(dest,'FONT-LICENCE.txt'));
 if (indoor) {
+  await copyFile('public/dunks/trajectory.js',path.join(dest,'trajectory.js'));
   const html = await readFile('public/dunks/index.html', 'utf8');
   await writeFile(path.join(dest, 'index.html'), html
     .replace('CourtIQ · Alexandra Headland', 'CourtIQ · Campus Arena')
     .replace('SPX100 game renderer', 'SPX101 game renderer')
     .replace('Dunk film room · CourtIQ', 'Campus Arena dunk film room · CourtIQ'));
 }
-const clips=data.clips.map(({name,slug,filename,group,week})=>({name,slug,filename,group,week}));
+const clips=data.clips.map(({name,slug,filename,group,week,checkpoints,flight})=>{
+  const {heightMultiplier,peakRiseM,verticalTakeoffMps,airtimeSec,distanceM,playbackRate}=flight;
+  const flightData={heightMultiplier,peakRiseM,verticalTakeoffMps,airtimeSec,distanceM,playbackRate};
+  for(const n of Object.values(flightData)) assert.ok(Number.isFinite(n)&&n>0);
+  const {takeoff,apex,rim,landing}=checkpoints;
+  assert.ok(takeoff<apex && apex<rim && rim<landing);
+  return {name,slug,filename,group,week,checkpoints:{takeoff,apex,rim,landing},flight:flightData};
+});
 await writeFile(path.join(dest,'recordings.js'),'window.dunkRecordings = '+JSON.stringify({fps:data.fps,clips},null,2)+';\n');
 console.log('Packaged '+clips.length+' recordings and posters');

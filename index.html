@@ -362,6 +362,17 @@
             <span id="fb-outcome-pill" class="fb-outcome-pill hidden"></span>
             <span id="fb-streak-text" class="fb-streak-text"></span>
           </div>
+          <details id="fb-dunk-flight" class="fb-detail fb-dunk-flight" hidden>
+            <summary>Dunk biomechanics</summary>
+            <p id="fb-flight-peak"></p>
+            <dl>
+              <div><dt>Upward takeoff velocity</dt><dd id="fb-flight-vertical"></dd></div>
+              <div><dt>Horizontal takeoff speed</dt><dd id="fb-flight-forward"></dd></div>
+              <div><dt>Time in the air</dt><dd id="fb-flight-time"></dd></div>
+              <div><dt>Horizontal distance</dt><dd id="fb-flight-distance"></dd></div>
+            </dl>
+            <p class="fb-flight-note">The arcade model uses gravity of 9.81 m/s². Distance equals horizontal speed × airtime. Airtime excludes slow motion and the question pause.</p>
+          </details>
           <div class="fb-meta-row">
             <span id="fb-wait-status" class="small-muted" role="status"></span>
             <button id="btn-next-possession" class="small-cta-btn" type="button">
@@ -599,7 +610,7 @@
         <header class="venue-view-head">
           <div><p id="venue-camera-location">Campus Arena</p><h2 id="venue-viewer-title">Courtside cameras</h2></div>
           <div class="venue-view-actions">
-            <a href="/dunks/arena/" id="arena-films-link" hidden>Dunk film room</a>
+            <a href="/dunks/arena/" id="venue-films-link">Dunk film room</a>
             <button type="button" id="venue-back" aria-label="Return to lobby">← Lobby</button>
           </div>
         </header>

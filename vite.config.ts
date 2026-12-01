@@ -8,11 +8,14 @@ export default defineConfig({
     configureServer(server) {
       // Vite's SPA fallback intercepts directory indexes in public during development.
       server.middlewares.use((request, response, next) => {
-        if (request.url === '/dunks') {
-          response.writeHead(301, { Location: '/dunks/' }).end();
-          return;
+        const url = new URL(request.url ?? '/', 'http://localhost');
+        if (/^\/dunks(?:\/arena)?\/?$/.test(url.pathname)) {
+          if (!url.pathname.endsWith('/')) {
+            response.writeHead(301, {Location: url.pathname + '/' + url.search}).end();
+            return;
+          }
+          request.url = url.pathname + 'index.html' + url.search;
         }
-        if (request.url?.split('?')[0] === '/dunks/') request.url = request.url.replace('/dunks/', '/dunks/index.html');
         next();
       });
     },

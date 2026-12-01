@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { campaignStunt, moveHeldBall, poseCampaignBody, poseSignatureAnkle } from '../../client/game/animation/campaignDunk';
 import { AuthoritativeMatchEngine } from '../../shared/rules/matchStateMachine';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
-import { DUNK_TAKEOFF_SEC } from '../../shared/rules/dunks';
+import { dunkTiming } from '../../shared/rules/dunkFlight';
 
 function finisher() {
   const engine = new AuthoritativeMatchEngine({
@@ -23,9 +23,12 @@ describe('campaign dunk presentation', () => {
     const previous = new THREE.Quaternion();
     let travelled = 0;
     // Include the time spent holding the question pose before finishing at the rim.
-    for (let n = 0; n <= 360; n++) {
-      player.finishElapsedSec = Math.min(n / 150, DUNK_TAKEOFF_SEC);
-      player.finishResolutionSec = n < 300 ? -1 : (n - 300) / 200;
+    const flight = dunkTiming(tier);
+    player.campaignDunkLevel = tier;
+    for (let n = 0; n <= 600; n++) {
+      player.finishElapsedSec = n / 600 * (flight.holdElapsedSec + 1 + flight.rimResolutionSec + .01);
+      const sinceAnswer = player.finishElapsedSec - flight.holdElapsedSec - 1;
+      player.finishResolutionSec = sinceAnswer >= 0 ? sinceAnswer : -1;
       const rotation = campaignStunt(player, tier, 12, false)?.turn ?? new THREE.Quaternion();
       travelled += previous.angleTo(rotation);
       previous.copy(rotation);
@@ -36,7 +39,7 @@ describe('campaign dunk presentation', () => {
 
   it('holds a distinct articulated stance through the question and extends it before landing', () => {
     const p = finisher();
-    p.finishElapsedSec = DUNK_TAKEOFF_SEC;
+    p.finishElapsedSec = 10;
     p.finishResolutionSec = -1;
     const ankle = (tier: number, side: number, reduced = false) => {
       const resting = new THREE.Vector3(side * .16, .095, 0);
@@ -50,7 +53,7 @@ describe('campaign dunk presentation', () => {
     expect(ankle(8, -1).y - barrel.y).toBeGreaterThan(.30);
     expect(ankle(3, -1).y).toBeGreaterThan(.5);
     expect(ankle(3, -1, true).y).toBeLessThan(ankle(3, -1).y);
-    p.finishResolutionSec = .2999;
+    p.finishResolutionSec = dunkTiming(3).rimResolutionSec - 1e-5;
     expect(ankle(3, 1).distanceTo(new THREE.Vector3(.16, .095, 0))).toBeLessThan(1e-5);
   });
 
@@ -68,9 +71,11 @@ describe('campaign dunk presentation', () => {
     const ball = body.localToWorld(hand.clone());
     poseCampaignBody(body, stunt);
     expect(moveHeldBall(ball, stunt, root.position).distanceTo(body.localToWorld(hand.clone()))).toBeLessThan(1e-5);
+    p.finishElapsedSec = dunkTiming(12).holdElapsedSec;
     const finale = campaignStunt(p, 12, 12, false)!;
+    expect(finale.fireball).toBeGreaterThan(.9);
     poseCampaignBody(body, finale);
-    expect(body.visible).toBe(false);
+    expect(body.visible).toBe(true);
     poseCampaignBody(body);
     expect(body.visible).toBe(true);
     expect(campaignStunt(p, 6, 12, true)!.turn.angleTo(new THREE.Quaternion())).toBeCloseTo(0);

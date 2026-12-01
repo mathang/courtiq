@@ -1,3 +1,4 @@
+import { dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
 import * as THREE from "three";
 import type { PlayerSimState } from "../../../shared/rules/matchStateMachine";
 import { STREET_MOVES } from "../../../shared/rules/streetMoves";
@@ -59,12 +60,15 @@ export class BasketballAnimator {
     const idle = attacker ? "court_idle" : "court_defend";
     let time: number | null = null;
     if (p.finishKind === "dunk") {
-      if (p.finishResolutionSec >= 0.3) {
-        this.active = p.finishResolutionSec < 1.15 ? "court_land" : idle;
-        time = Math.min(1, Math.max(0, (p.finishResolutionSec - 0.3) / 0.85));
+      const flight = dunkTiming(p.campaignDunkLevel);
+      if (p.finishResolutionSec >= flight.rimResolutionSec) {
+        const landClipSec = flight.landingResolutionSec - flight.rimResolutionSec + .42;
+        const sinceRim = p.finishResolutionSec - flight.rimResolutionSec;
+        this.active = sinceRim < landClipSec ? "court_land" : idle;
+        time = Math.min(1, sinceRim / landClipSec);
       } else {
         this.active = "court_dunk_" + p.dunkStyle;
-        time = Math.min(1, p.finishElapsedSec / 0.84);
+        time = .16 * Math.min(1, p.finishElapsedSec / flight.gatherSec) + .84 * dunkFlightClock(p, flight) / flight.rimSec;
       }
     } else if (p.finishKind === "jump") {
       this.active =

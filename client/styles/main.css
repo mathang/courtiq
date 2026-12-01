@@ -1308,6 +1308,13 @@ body:has(> #nl-badge-frame) .touch-controls {
 .fb-detail summary:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
 .fb-detail p { font-size:.86rem; line-height:1.45; }
 .fb-detail .fb-source-ref { font-size:.76rem; overflow-wrap:anywhere; }
+#fb-dunk-flight { margin: 4px 0 8px; }
+.fb-dunk-flight summary { min-height: 38px; }
+#fb-flight-peak { margin: 0 0 8px; font-weight: 700; color: var(--text-main); }
+.fb-dunk-flight dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px 16px; margin: 0; }
+.fb-dunk-flight dt, .fb-dunk-flight .fb-flight-note { color: var(--text-muted); font-size: .75rem; }
+.fb-dunk-flight dd { margin: 2px 0 0; color: var(--text-main); font-size: .98rem; font-variant-numeric: tabular-nums; }
+.fb-dunk-flight .fb-flight-note { margin: 8px 0 10px; }
 .fb-game-result { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:10px 0; }
 .fb-game-result .fb-outcome-pill { background:rgba(255,255,255,.09); color:var(--text-muted); font-size:.7rem; margin:0; }
 .fb-game-result .fb-streak-text { font-size:.78rem; margin:0; }

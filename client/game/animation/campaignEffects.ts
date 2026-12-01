@@ -67,7 +67,7 @@ export class CampaignEffects {
           #include <colorspace_fragment>
         }`,
     });
-    this.meteor = new THREE.Mesh(new THREE.SphereGeometry(.46, 28, 20), flame);
+    this.meteor = new THREE.Mesh(new THREE.SphereGeometry(.16, 28, 20), flame);
     this.meteor.visible = false;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
@@ -141,7 +141,7 @@ export class CampaignEffects {
       this.meteor.position.copy(pos);
       this.halo.position.copy(pos);
       this.meteor.scale.setScalar(meteorScale);
-      this.halo.scale.setScalar(1.8 * meteorScale);
+      this.halo.scale.setScalar(.58 * meteorScale);
       this.meteor.material.uniforms.uTime.value = now;
     }
   }
