@@ -62,15 +62,24 @@ try {
       await page.waitForFunction(() => JSON.parse(window.render_game_to_text()).playerModels.every(m => m === 'ready'));
       await step(0);
     }
+    await page.locator('#lobby-options summary').click();
+    await page.selectOption('#select-ai-difficulty', 'beginner');
+    await page.locator('#lobby-options summary').click();
     await page.locator('#btn-start-solo').click();
     await step(30);
     const first = await state();
     assert.equal(first.players[0].campaignDunkUnlocked, 12);
     assert.equal(first.players[0].campaignDunkDebut, 12);
     if (first.possessionCountdownMs > 0) await step(first.possessionCountdownMs + 25);
+    const side = attempt % 2 === 0 ? 'KeyA' : 'KeyD';
     await page.keyboard.down('KeyW');
     await page.keyboard.down('KeyL');
-    await step(500);
+    await page.keyboard.down(side);
+    // Release at the edge of Meteor range while the defender is still away from the lane.
+    const radius = player => Math.hypot(player.x, player.z + 5.25);
+    const frames = 14;
+    for (let n = 0; n < frames && radius((await state()).players[0]) >= 6.65; n++) await step(45);
+    await page.keyboard.up(side);
     await page.keyboard.up('KeyW');
     await page.keyboard.up('KeyL');
     const release = (await state()).players[0];
@@ -101,7 +110,16 @@ try {
     await page.keyboard.press('Digit' + (index + 1));
     let current = await state();
     for (let n = 0; n < 100 && current.phase === 'Duel'; n++) {
-      await step(160);
+      // Fix the outcome roll only during the duel so renderer UUIDs cannot change the fixture.
+      await page.evaluate(() => {
+        const random = Math.random;
+        Math.random = () => .015;
+        try {
+          window.advanceTime(160);
+        } finally {
+          Math.random = random;
+        }
+      });
       current = await state();
     }
     let burst = false;
@@ -119,7 +137,7 @@ try {
       if (current.phase === 'Feedback') break;
     }
     assert.deepEqual(errors, []);
-    console.log('Finale shot', attempt + 1, { phase: current.phase, score: current.score, burst });
+    console.log('Finale shot', attempt + 1, { phase: current.phase, score: current.score, physicalBlock: live.duel.physicalBlock, outcome: current.players[0].finishOutcome, burst });
     await page.close();
   }
   assert.ok(scored, 'Expected a made inside-arc finale dunk and backboard fireworks');
