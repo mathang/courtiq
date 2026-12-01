@@ -5,9 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  rules:
+  models:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.assets.outputs.revision }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,9 +19,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run build:player
       - run: npm test
       - run: npm run build
+      - name: Save rebuilt player meshes to the QA branch
+        id: assets
+        run: |
+          git add public/assets/player/streetball-player.glb public/assets/player/athlete-sky.glb
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build CourtIQ player meshes with separately styled gear'
+            git push origin HEAD:refs/heads/qa/player-customisation
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   browser:
+    needs: models
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
@@ -26,6 +41,8 @@ jobs:
         suite: [player, finale, arcade, rewards, broadcast]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.models.outputs.revision }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

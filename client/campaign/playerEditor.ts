@@ -18,7 +18,7 @@ const fields = {
   shorts: { choices: KIT_COLOURS, base: 'Team shorts' },
   shoes: { choices: KIT_COLOURS, base: 'Original high-tops', slot: 'shoes' },
   headband: { choices: [['none', 'None'], ...KIT_COLOURS], base: 'Team headband' },
-  armSleeve: { choices: [['none', 'None'], ...KIT_COLOURS], base: 'Team sleeve' },
+  armSleeve: { choices: KIT_COLOURS, base: 'No sleeve' },
 } satisfies Record<string, { choices: ReadonlyArray<readonly [string, string]>; base: string; slot?: GearSlot }>;
 type Field = keyof typeof fields;
 

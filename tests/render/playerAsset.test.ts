@@ -130,6 +130,14 @@ describe("shipped streetball player: " + assetFile, () => {
     const zones = uniform!.userData.uniformZones as string[];
     const regionNames = new Set(Array.from({ length: uv.count }, (_, vertex) => zones[uv.getX(vertex)]));
     expect(regionNames).toEqual(new Set(['KitNavy', 'Shorts', 'ShortsAccent', 'Headband', 'ArmSleeve']));
+    const sleeve = zones.indexOf('ArmSleeve');
+    const position = geometry.getAttribute('position');
+    for (let vertex = 0; vertex < uv.count; vertex++) {
+      if (uv.getX(vertex) === sleeve) {
+        expect(position.getY(vertex)).toBeGreaterThan(1);
+        expect(Math.abs(position.getX(vertex))).toBeGreaterThan(.27 - 1e-5);
+      }
+    }
     expect(asset.scene.getObjectByName('Detail_Brow')).toBeInstanceOf(THREE.SkinnedMesh);
   });
   it("shares garment boundaries with the body through bent poses", () => {

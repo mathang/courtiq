@@ -102,7 +102,7 @@ export class PlayerCharacter3D {
           Shorts: this.look.shorts ? new THREE.Color(this.look.shorts) : kit,
           ShortsAccent: this.look.shorts ? kit : new THREE.Color(accent),
           Headband: accessory(this.look.headband, new THREE.Color(accent)),
-          ArmSleeve: accessory(this.look.armSleeve, kit),
+          ArmSleeve: accessory(this.look.armSleeve, skin),
         };
         avatar.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return;

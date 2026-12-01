@@ -202,7 +202,19 @@ const pantsField = ([x, y]) => Math.min(y - 0.65, 0.995 - y, 0.3 - Math.abs(x));
 const sockField = ([, y]) => Math.min(y - 0.105, 0.292 - y);
 const sockStripe = ([, y]) =>
   Math.max(Math.min(y - 0.254, 0.262 - y), Math.min(y - 0.277, 0.285 - y));
-const sleeveField = ([x, y]) => Math.min(x, y - 0.34, 0.65 - y);
+const legSleeveField = ([x, y]) => Math.min(x, y - 0.34, 0.65 - y);
+const bindPosition = name =>
+  original.worldToLocal(skeleton.getBoneByName(name).getWorldPosition(new THREE.Vector3()));
+const elbow = bindPosition("lowerarm_l");
+const wrist = bindPosition("hand_l");
+const forearm = wrist.clone().sub(elbow);
+const forearmLength = forearm.length();
+forearm.normalize();
+const forearmSide = Math.sign(elbow.x);
+function armSleeveField([x, y, z]) {
+  const distance = (x - elbow.x) * forearm.x + (y - elbow.y) * forearm.y + (z - elbow.z) * forearm.z;
+  return Math.min(forearmSide * x - .27, distance + forearmLength * .26, forearmLength * .89 - distance);
+}
 const headbandField = ([, y]) => Math.min(y - 1.742, 1.765 - y);
 let retainedTriangles = 0;
 for (let i = 0; i < source.index.count; i += 3) {
@@ -234,7 +246,9 @@ for (let i = 0; i < source.index.count; i += 3) {
     emit(stripe, "KitNavy");
     emit(white, "Ivory");
   }
-  [garment, poly] = split(poly, sleeveField);
+  [garment, poly] = split(poly, legSleeveField);
+  emit(garment, "KitNavy");
+  [garment, poly] = split(poly, armSleeveField);
   emit(garment, "ArmSleeve");
   [garment, poly] = split(poly, headbandField);
   emit(garment, "Headband");
