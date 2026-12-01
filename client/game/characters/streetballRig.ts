@@ -108,6 +108,18 @@ export class StreetballRig {
       });
     });
   }
+  public posePortrait(back: boolean): void {
+    for (const ref of this.refs.values()) ref.bone.quaternion.copy(ref.local);
+    if (!back) this.bone("Head").bone.rotateY(-.15);
+    this.body.updateWorldMatrix(true, true);
+    for (const side of [-1, 1]) {
+      const suffix = side > 0 ? "l" : "r";
+      const hand = this.body.localToWorld(v(side * .32, .98, .11));
+      const elbow = this.body.localToWorld(v(side * .62, 1.18, -.12));
+      this.solve(`upperarm_${suffix}`, `lowerarm_${suffix}`, `hand_${suffix}`, hand, elbow, .035);
+    }
+  }
+
   public poseDefeat(progress: number): void {
     const settle = smoothMotion(progress);
     this.body.position.y -= .59 * settle;

@@ -6,6 +6,7 @@
     <title>CourtIQ — 3D Basketball & Slow-Motion Question Duel</title>
     <link rel="stylesheet" href="/client/styles/main.css" />
     <link rel="stylesheet" href="/client/campaign/campaign.css" />
+    <link rel="stylesheet" href="/client/styles/playerEditor.css" />
   </head>
   <body>
     <div id="app-root">
@@ -139,6 +140,7 @@
             <div class="character-choices">
               <button type="button" data-character="0" aria-pressed="true" title="River · cropped hair"><img src="/assets/player/portrait-river.png" alt="" width="32" height="32" />River</button>
               <button type="button" data-character="1" aria-pressed="false" title="Sky · tied-back hair"><img src="/assets/player/portrait-sky.png" alt="" width="32" height="32" />Sky</button>
+              <button type="button" id="btn-customise-player" class="customise-entry" aria-haspopup="dialog">Customise</button>
             </div>
           </fieldset>
 
@@ -198,13 +200,6 @@
                     <option value="beginner">Easy</option>
                     <option value="intermediate" selected>Normal</option>
                     <option value="advanced">Hard</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="select-appearance">Player style</label>
-                  <select id="select-appearance">
-                    <option value="0">Style A</option><option value="1">Style B</option>
-                    <option value="2">Style C</option><option value="3">Style D</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -389,6 +384,14 @@
           <section id="campaign-result" class="campaign-result hidden" aria-label="Campaign result">
             <div><p class="campaign-kicker" id="campaign-result-week"></p><h2 id="campaign-result-title"></h2>
               <p id="campaign-result-detail"></p></div>
+            <div id="campaign-earned-reward" class="campaign-earned-reward" hidden>
+              <span id="campaign-reward-swatch" class="campaign-swatch" aria-hidden="true"></span>
+              <strong id="campaign-reward-message" aria-live="polite"></strong>
+              <div id="campaign-reward-actions">
+                <button id="btn-equip-reward" class="campaign-action" type="button">Equip it</button>
+                <button id="btn-keep-look" class="campaign-close" type="button">Keep current look</button>
+              </div>
+            </div>
             <button id="btn-result-campaign" class="campaign-action" type="button">Campaign map</button>
           </section>
           <div class="results-summary-grid">
@@ -485,18 +488,79 @@
               </figure>
             </div>
             <footer class="matchup-actions">
-              <button id="btn-matchup-back" type="button" class="campaign-close">Back to map</button>
+              <div class="matchup-secondary">
+                <button id="btn-matchup-back" type="button" class="campaign-close">Back to map</button>
+                <button id="btn-matchup-customise" type="button" class="campaign-close" aria-haspopup="dialog">Customise</button>
+              </div>
               <button id="btn-matchup-play" type="button" class="campaign-action">Play match</button>
             </footer>
           </section>
           <section id="campaign-locker" class="hidden" aria-labelledby="campaign-locker-title">
-            <h3 id="campaign-locker-title">Your locker</h3>
-            <p id="campaign-locker-summary"></p>
+            <div class="campaign-locker-header">
+              <div><h3 id="campaign-locker-title">Your locker</h3><p id="campaign-locker-summary"></p></div>
+              <button id="btn-locker-customise" type="button" class="campaign-close" aria-haspopup="dialog">Customise player</button>
+            </div>
             <div id="campaign-locker-items"></div>
           </section>
           <p class="campaign-save-note">Progress and gear are saved in this browser.</p>
           <p id="campaign-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
         </div>
+      </dialog>
+
+      <dialog id="player-editor" aria-labelledby="player-editor-title">
+        <form id="player-editor-form">
+          <header class="player-editor-header">
+            <h2 id="player-editor-title">Customise player</h2>
+            <button id="btn-close-player-editor" class="campaign-close" type="button" aria-label="Close player editor">Close <span aria-hidden="true">×</span></button>
+          </header>
+          <div class="player-editor-body">
+            <section class="player-preview" aria-label="Player preview">
+              <div id="player-editor-stage" aria-hidden="true"></div>
+              <div class="player-preview-caption">
+                <div><span id="player-editor-number" class="player-preview-number"></span><strong id="player-editor-name"></strong></div>
+                <button id="btn-turn-player" class="campaign-close" type="button" aria-pressed="false">Show back</button>
+              </div>
+              <p class="player-preview-unavailable">Live preview needs 3D graphics.</p>
+            </section>
+            <div class="player-editor-controls">
+              <nav class="player-editor-panels" aria-label="Player editor sections">
+                <button type="button" aria-pressed="true" aria-controls="profile-panel-appearance" data-profile-panel="appearance">Appearance</button>
+                <button type="button" aria-pressed="false" aria-controls="profile-panel-uniform" data-profile-panel="uniform">Uniform</button>
+              </nav>
+              <fieldset id="profile-panel-appearance" class="player-editor-fields">
+                <legend class="visually-hidden">Appearance</legend>
+                <label>Athlete <select id="profile-athlete"><option value="0">River</option><option value="1">Sky</option></select></label>
+                <label>Skin tone
+                  <select id="select-appearance"><option value="0">Warm brown</option><option value="1">Golden tan</option><option value="2">Deep brown</option><option value="3">Light tan</option></select>
+                </label>
+                <label>Hair style <select id="profile-hairStyle"></select></label>
+                <label>Hair colour <select id="profile-hair"></select></label>
+                <div id="profile-earned-hair" class="profile-earned" hidden>
+                  <span id="profile-label-hair"></span><button id="profile-clear-hair" type="button">Use custom hair</button>
+                </div>
+                <label>Headband <select id="profile-headband"></select></label>
+              </fieldset>
+              <fieldset id="profile-panel-uniform" class="player-editor-fields" hidden>
+                <legend class="visually-hidden">Uniform</legend>
+                <label>Jersey colour <select id="profile-jersey"></select></label>
+                <label>Jersey number <input id="profile-number" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="9" /></label>
+                <div id="profile-earned-jersey" class="profile-earned" hidden>
+                  <span id="profile-label-jersey"></span><button id="profile-clear-jersey" type="button">Use custom jersey</button>
+                </div>
+                <label>Shorts <select id="profile-shorts"></select></label>
+                <label>High-tops <select id="profile-shoes"></select></label>
+                <div id="profile-earned-shoes" class="profile-earned" hidden>
+                  <span id="profile-label-shoes"></span><button id="profile-clear-shoes" type="button">Use custom shoes</button>
+                </div>
+                <label>Arm sleeve <select id="profile-armSleeve"></select></label>
+              </fieldset>
+            </div>
+          </div>
+          <footer class="player-editor-footer">
+            <button id="btn-cancel-player-editor" class="campaign-close" type="button">Cancel</button>
+            <button id="btn-save-player" class="campaign-action" type="submit">Save player</button>
+          </footer>
+        </form>
       </dialog>
 
       <section id="coach-defeat-overlay" class="coach-defeat hidden" aria-label="The final whistle">

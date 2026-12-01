@@ -55,6 +55,11 @@ for (const [name, color, roughness] of [
   ["TeamAccent", "#ffbd2d", 0.85],
   ["Ivory", "#f5f0e6", 0.82],
   ["Hair", "#211713", 0.96],
+  ["Brow", "#211713", 0.96],
+  ["Shorts", "#101e38", 0.94],
+  ["ShortsAccent", "#ffbd2d", 0.85],
+  ["Headband", "#ffbd2d", 0.85],
+  ["ArmSleeve", "#101e38", 0.94],
   ["Eyes", "#f5eee7", 0.4],
   ["Pupils", "#251d19", 0.5],
   ["Sole", "#c9c3b6", 0.85],
@@ -217,8 +222,8 @@ for (let i = 0; i < source.index.count; i += 3) {
         Math.abs(x) - (0.184 + 0.045 * smooth(0.65, 0.97, y)),
       ),
     );
-    emit(accent, "TeamAccent");
-    emit(navy, "KitNavy");
+    emit(accent, "ShortsAccent");
+    emit(navy, "Shorts");
   }
   [garment, poly] = split(poly, sockField);
   if (garment.length) {
@@ -227,9 +232,9 @@ for (let i = 0; i < source.index.count; i += 3) {
     emit(white, "Ivory");
   }
   [garment, poly] = split(poly, sleeveField);
-  emit(garment, "KitNavy");
+  emit(garment, "ArmSleeve");
   [garment, poly] = split(poly, headbandField);
-  emit(garment, "TeamAccent");
+  emit(garment, "Headband");
   emit(poly, "Skin");
 }
 function geometry(data) {
@@ -291,7 +296,7 @@ for (const [material, data] of bodyParts)
 original.removeFromParent();
 const eyeSurfaces = [];
 for (const [name, material] of [
-  ["Eyebrows", "Hair"],
+  ["Eyebrows", "Brow"],
   ["Eyes", "Eyes"],
 ]) {
   const o = scene.getObjectByName(name);

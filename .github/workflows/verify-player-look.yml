@@ -1,0 +1,107 @@
+name: Build and inspect the custom player
+on:
+  push:
+    branches: [qa/player-customisation]
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.assets.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:player
+      - run: npm test
+      - run: npm run build
+      - name: Save rebuilt player meshes to the QA branch
+        id: assets
+        run: |
+          git add public/assets/player/streetball-player.glb public/assets/player/athlete-sky.glb
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Build CourtIQ player meshes with separately styled gear'
+            git push origin HEAD:refs/heads/qa/player-customisation
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: models
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.models.outputs.revision }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1.52.0
+      - run: npx playwright install --with-deps chromium
+      - name: Capture the editor and matchup
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/courtiq-player.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          mkdir -p output/player-preview
+          node --input-type module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try {
+            const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+            page.on('pageerror', error => console.log(error.stack));
+            await page.goto('http://127.0.0.1:4173/');
+            await page.locator('#btn-customise-player').click();
+            await page.locator('#player-editor-stage[data-rendered="player"] canvas').waitFor();
+            await page.screenshot({path:'output/player-preview/editor.png'});
+            await page.selectOption('#profile-hair', '#e777a6');
+            await page.selectOption('#profile-hairStyle','high');
+            await page.locator('[data-profile-panel="uniform"]').click();
+            await page.selectOption('#profile-jersey','#23acaf');
+            await page.locator('#profile-number').fill('27');
+            await page.locator('#btn-save-player').click();
+            await page.locator('#btn-open-campaign').click();
+            await page.locator('#campaign-opponents button:enabled').first().click();
+            await page.locator('#campaign-portrait-student[data-rendered="player"] canvas').waitFor();
+            await page.screenshot({path:'output/player-preview/matchup.png'});
+          } finally {
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: player-customisation-preview
+          path: output/player-preview
+          if-no-files-found: ignore
+      - name: Show the captured previews
+        if: always()
+        run: |
+          python -m pip install Pillow==11.0.0
+          python - <<'PY'
+          from PIL import Image, ImageOps
+          from pathlib import Path
+          import io, base64
+          files = sorted(Path("output/player-preview").glob("*.png"))
+          if files:
+              sheet = Image.new("RGB", (680, 470*len(files)), '#0f1828')
+              for i, file in enumerate(files):
+                  tile = ImageOps.contain(Image.open(file).convert('RGB'), (680, 462))
+                  sheet.paste(tile, ((680-tile.width)//2, 470*i))
+              buf = io.BytesIO()
+              sheet.save(buf, format="JPEG", quality=80)
+              s = base64.b64encode(buf.getvalue()).decode()
+              for i in range(0, len(s), 1000):
+                  print("VIEW_CAPTURE="+s[i:i+1000])
+          PY

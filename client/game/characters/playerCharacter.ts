@@ -9,7 +9,7 @@ import {
   LegacyPlayerCharacter3D,
 } from "./legacyPlayerCharacter";
 import { poseCampaignBody, type CampaignStunt } from '../animation/campaignDunk';
-import { addHairStyle, addRosterHair, type CampaignLook } from './campaignLook';
+import { addRewardHair, addRosterHair, type CampaignLook } from './campaignLook';
 import { StreetballRig } from "./streetballRig";
 import { smoothMotion } from "../../../shared/rules/motionCurves";
 import { characterForAppearance, normaliseAppearancePreset, paletteForAppearance } from "../../../shared/config/appearance";
@@ -89,6 +89,11 @@ export class PlayerCharacter3D {
         avatar.scale.setScalar(1.05 * (this.look.heightScale ?? 1));
         const preset =
           APPEARANCE_PRESETS[paletteForAppearance(this.presetId)];
+        const skin = this.look.skin ? new THREE.Color(this.look.skin)
+          : new THREE.Color(preset.skinHex).lerp(new THREE.Color(0xbc815b), 0.18);
+        const accent = this.look.trim ?? this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de);
+        const kit = new THREE.Color(this.look.trim ?? this.look.jersey ?? '#101e38');
+        if (this.look.jersey && !this.look.trim) kit.multiplyScalar(.30);
         avatar.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return;
           o.castShadow = true;
@@ -98,20 +103,41 @@ export class PlayerCharacter3D {
           const m = source.clone();
           this.ownedMaterials.push(m);
           o.material = m;
-          if (m.name === "Skin") {
-            if (this.look.skin) m.color.set(this.look.skin);
-            else m.color.setHex(preset.skinHex).lerp(new THREE.Color(0xbc815b), 0.18);
-          }
-          if (m.name === "Hair") {
-            m.color.set(this.look.hair ?? preset.hairHex);
-            if (this.look.hairStyle && o.name.startsWith('Detail_Hair')) o.visible = false;
-          }
-          if (this.look.jersey && m.name === "KitNavy") {
-            m.color.set(this.look.trim ?? this.look.jersey).multiplyScalar(this.look.trim ? 1 : .30);
-          }
-          if (m.name === "TeamAccent") {
-            m.color.set(this.look.trim ?? this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de));
-            this.accentMaterial = m;
+          switch (m.name) {
+            case "Skin":
+              m.color.copy(skin);
+              break;
+            case "Hair":
+              m.color.set(this.look.hair ?? preset.hairHex);
+              if (this.look.hairStyle) o.visible = false;
+              break;
+            case "Brow":
+              m.color.setHex(preset.hairHex);
+              break;
+            case "Shorts":
+              m.color.set(this.look.shorts ?? kit);
+              break;
+            case "KitNavy":
+              m.color.copy(kit);
+              break;
+            case "Headband":
+            case "ArmSleeve": {
+              const colour = m.name === "Headband" ? this.look.headband : this.look.armSleeve;
+              if (colour === 'none') {
+                m.color.copy(skin);
+                m.roughness = .68;
+              } else {
+                m.color.set(colour ?? (m.name === "Headband" ? accent : kit));
+              }
+              break;
+            }
+            case "ShortsAccent":
+              m.color.set(this.look.shorts ? kit : accent);
+              break;
+            case "TeamAccent":
+              m.color.set(accent);
+              this.accentMaterial = m;
+              break;
           }
           if (this.look.shoes && /^Shoe_(Upper|Accent|Sole)/i.test(o.name)) {
             m.color.set(this.look.shoes);
@@ -126,10 +152,10 @@ export class PlayerCharacter3D {
         this.body.add(avatar);
         this.root.add(this.body);
         this.rig = new StreetballRig(avatar, this.body, gltf.animations);
-        if (this.look.hairStyle && this.look.hair) {
-          this.campaignHair = addRosterHair(avatar, this.look.hair, this.look.hairStyle);
-        } else if (this.look.hair) {
-          this.campaignHair = addHairStyle(avatar, this.look.hair);
+        if (this.look.rewardHair && this.look.hair) {
+          this.campaignHair = addRewardHair(avatar, this.look.hair, this.look.rewardHair);
+        } else if (this.look.hairStyle) {
+          this.campaignHair = addRosterHair(avatar, this.look.hair ?? '#' + new THREE.Color(preset.hairHex).getHexString(), this.look.hairStyle);
         }
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 64;
@@ -328,6 +354,14 @@ export class PlayerCharacter3D {
       this.shadow.material.opacity = 0.34 / (1 + Math.max(0, air.y) * 1.2);
     }
   }
+  public posePortrait(name: string, turn: number, back: boolean): void {
+    this.printName(name);
+    this.body.rotation.y = turn;
+    this.rig?.posePortrait(back);
+    this.ring.visible = this.contest.visible = this.fireRing.visible = false;
+    if (this.shadow) this.shadow.visible = false;
+  }
+
   /** A world-space contact point for asset verification, never used to decide game outcomes. */
   public getPalmPosition(): THREE.Vector3 | null {
     return this.rig?.palm.clone() ?? null;
