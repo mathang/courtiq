@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { COSMETICS, type CampaignProgress, type RewardHair } from '../../../shared/campaign/progression';
-import type { PlayerProfile } from '../../../shared/config/playerProfile';
+import type { JerseyPattern, PlayerProfile } from '../../../shared/config/playerProfile';
 import type { RivalHair } from '../../../shared/config/rivalAppearance';
 
 export interface CampaignLook {
   shoes?: string;
   jersey?: string;
+  jerseyPattern?: JerseyPattern;
   hair?: string;
   hairStyle?: RivalHair;
   rewardHair?: RewardHair;
@@ -19,7 +20,7 @@ export interface CampaignLook {
 }
 
 export function sameLook(a: CampaignLook, b: CampaignLook): boolean {
-  return a.shoes === b.shoes && a.jersey === b.jersey && a.hair === b.hair
+  return a.shoes === b.shoes && a.jersey === b.jersey && a.jerseyPattern === b.jerseyPattern && a.hair === b.hair
     && a.hairStyle === b.hairStyle && a.rewardHair === b.rewardHair
     && a.shorts === b.shorts && a.headband === b.headband && a.armSleeve === b.armSleeve
     && a.skin === b.skin && a.trim === b.trim
@@ -29,11 +30,13 @@ export function sameLook(a: CampaignLook, b: CampaignLook): boolean {
 export function playerLook(profile: PlayerProfile, equipped: CampaignProgress['equipped']): CampaignLook {
   const gear = (slot: keyof CampaignProgress['equipped']) => COSMETICS.find(item => item.id === equipped[slot]);
   const hair = gear('hair');
+  const jersey = gear('jersey');
   return {
     hair: hair?.colour ?? (profile.hair || undefined),
     hairStyle: hair ? undefined : profile.hairStyle || undefined,
     rewardHair: hair?.rewardHair,
-    jersey: gear('jersey')?.colour ?? (profile.jersey || undefined),
+    jersey: jersey?.colour ?? (profile.jersey || undefined),
+    jerseyPattern: jersey ? undefined : profile.jerseyPattern || undefined,
     shorts: profile.shorts || undefined,
     shoes: gear('shoes')?.colour ?? (profile.shoes || undefined),
     headband: profile.headband || undefined,

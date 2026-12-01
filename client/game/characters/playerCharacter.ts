@@ -247,7 +247,16 @@ export class PlayerCharacter3D {
         ctx.arc(center, 570, 220, .18 * Math.PI, .82 * Math.PI);
         ctx.stroke();
       }
-    } else if (this.look.jersey) {
+    } else if (this.look.jerseyPattern === 'pinstripe') {
+      ctx.fillStyle = "rgba(255,255,255,.28)";
+      for (let x = 0; x < 1024; x += 40) ctx.fillRect(x, 0, 5, 1024);
+    } else if (this.look.jerseyPattern === 'panel') {
+      ctx.fillStyle = "rgba(9,22,41,.26)";
+      for (const center of [256, 768]) {
+        ctx.fillRect(center - 252, 0, 137, 1024);
+        ctx.fillRect(center + 115, 0, 137, 1024);
+      }
+    } else if (this.look.jerseyPattern === 'diagonal' || (!this.look.jerseyPattern && this.look.jersey)) {
       ctx.fillStyle = "rgba(255,255,255,.17)";
       for (let y = 75; y < 1024; y += 180) {
         ctx.beginPath();

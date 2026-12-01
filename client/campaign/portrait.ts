@@ -50,6 +50,7 @@ export function clearPlayerPortrait(plate: HTMLElement): void {
   latest.delete(plate);
   plate.replaceChildren();
   delete plate.dataset.rendered;
+  delete plate.dataset.framing;
 }
 
 /** Render the same mesh, rig and materials used on court, with a studio pose and camera. */
@@ -62,8 +63,14 @@ export async function renderPlayerPortrait(
   const request = {};
   latest.set(plate, request);
   const view = getStudio();
-  if (!view || view.renderer.getContext().isContextLost()) {
+  const fallback = () => {
+    plate.replaceChildren();
+    drawPortrait(plate, 'players', 2, characterForAppearance(subject.appearancePreset).id);
     plate.dataset.rendered = 'fallback';
+    delete plate.dataset.framing;
+  };
+  if (!view || view.renderer.getContext().isContextLost()) {
+    fallback();
     return;
   }
   const player = new PlayerCharacter3D(0, subject.appearancePreset, subject.look);
@@ -71,7 +78,7 @@ export async function renderPlayerPortrait(
     await player.ready;
     if (latest.get(plate) !== request) return;
     if (player.assetState !== 'ready' || view.renderer.getContext().isContextLost()) {
-      plate.dataset.rendered = 'fallback';
+      fallback();
       return;
     }
     const full = framing !== 'matchup';
@@ -97,9 +104,9 @@ export async function renderPlayerPortrait(
     plate.replaceChildren(canvas);
     plate.dataset.portrait = `players-${characterForAppearance(subject.appearancePreset).id}`;
     plate.dataset.rendered = 'player';
-    // The athlete identity remains even if the player switches to a different colour or number.
+    plate.dataset.framing = framing;
   } catch {
-    if (latest.get(plate) === request) plate.dataset.rendered = 'fallback';
+    if (latest.get(plate) === request) fallback();
   } finally {
     view.scene.remove(player.root);
     player.dispose();

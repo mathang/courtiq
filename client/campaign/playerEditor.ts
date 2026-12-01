@@ -2,7 +2,7 @@ import {
   appearanceFor, characterForAppearance, paletteForAppearance,
 } from '../../shared/config/appearance';
 import {
-  HAIR_COLOURS, HAIR_STYLES, KIT_COLOURS, normalisePlayerProfile, type PlayerProfile,
+  HAIR_COLOURS, HAIR_STYLES, JERSEY_PATTERNS, KIT_COLOURS, normalisePlayerProfile, type PlayerProfile,
 } from '../../shared/config/playerProfile';
 import { COSMETICS, type CampaignProgress, type GearSlot } from '../../shared/campaign/progression';
 import { playerLook } from '../game/characters/campaignLook';
@@ -14,6 +14,7 @@ const fields = {
   hairStyle: { choices: HAIR_STYLES, base: 'Original cut', slot: 'hair' },
   hair: { choices: HAIR_COLOURS, base: 'Natural colour', slot: 'hair' },
   jersey: { choices: KIT_COLOURS, base: 'Team gold', slot: 'jersey' },
+  jerseyPattern: { choices: JERSEY_PATTERNS, base: 'Team design', slot: 'jersey' },
   shorts: { choices: KIT_COLOURS, base: 'Team shorts' },
   shoes: { choices: KIT_COLOURS, base: 'Original high-tops', slot: 'shoes' },
   headband: { choices: [['none', 'None'], ...KIT_COLOURS], base: 'Team headband' },
@@ -47,7 +48,9 @@ export class PlayerEditor {
     for (const id of ['btn-close-player-editor', 'btn-cancel-player-editor']) {
       el(id).addEventListener('click', () => this.dialog.close());
     }
-    this.dialog.addEventListener('close', () => clearPlayerPortrait(this.stage));
+    this.dialog.addEventListener('close', () => {
+      if (!this.dialog.open) clearPlayerPortrait(this.stage);
+    });
 
     for (const button of this.form.querySelectorAll<HTMLButtonElement>('[data-profile-panel]')) {
       button.addEventListener('click', () => this.showPanel(button.dataset.profilePanel ?? 'appearance'));

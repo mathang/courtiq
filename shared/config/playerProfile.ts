@@ -20,12 +20,19 @@ export const KIT_COLOURS = [
   ['#83d8b2', 'Mint'], ['#8659c0', 'Violet'], ['#f7f3e8', 'Ivory'], ['#272a32', 'Black'],
 ] as const;
 
+export const JERSEY_PATTERNS = [
+  ['solid', 'Classic solid'], ['pinstripe', 'Pinstripe'], ['diagonal', 'Diagonal stripes'],
+  ['panel', 'Side panels'],
+] as const;
+export type JerseyPattern = (typeof JERSEY_PATTERNS)[number][0];
+
 export interface PlayerProfile {
   version: 1;
   appearancePreset: number;
   hairStyle: RivalHair | '';
   hair: string;
   jersey: string;
+  jerseyPattern: JerseyPattern | '';
   shorts: string;
   shoes: string;
   headband: string;
@@ -46,6 +53,7 @@ export function normalisePlayerProfile(value?: unknown): PlayerProfile {
     hairStyle: option(valid?.hairStyle, HAIR_STYLES) as PlayerProfile['hairStyle'],
     hair: option(valid?.hair, HAIR_COLOURS),
     jersey: option(valid?.jersey, KIT_COLOURS),
+    jerseyPattern: option(valid?.jerseyPattern, JERSEY_PATTERNS) as PlayerProfile['jerseyPattern'],
     shorts: option(valid?.shorts, KIT_COLOURS),
     shoes: option(valid?.shoes, KIT_COLOURS),
     headband: valid?.headband === 'none' ? 'none' : option(valid?.headband, KIT_COLOURS),
