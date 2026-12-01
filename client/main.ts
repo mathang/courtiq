@@ -52,6 +52,7 @@ import {
   KeyBindingsConfig,
 } from './game/input/controls';
 
+import { VenueViewer } from './game/presentation/venueViewer';
 import { CoachFilm } from './game/presentation/coachFilm';
 import { CampaignUI } from './campaign/campaignUI';
 import { PlayerEditor } from './campaign/playerEditor';
@@ -79,6 +80,7 @@ class CourtIqApp {
   private matchPack: QuestionPack | null = null;
 
   private renderer: CourtIqRenderer;
+  private venueViewer: VenueViewer;
   private sound = new SoundEngine();
   private commentary = new ArcadeCommentary(document.getElementById('arcade-commentary')!, this.sound);
   private commentaryAttempt: string | null = null;
@@ -123,6 +125,7 @@ class CourtIqApp {
   constructor() {
     const viewport = document.getElementById('viewport-container')!;
     this.renderer = new CourtIqRenderer(viewport);
+    this.venueViewer = new VenueViewer(this.renderer, () => this.startSoloMatch(false));
 
     const savedBindings = this.loadSavedBindings();
     this.input = new InputGuardController(savedBindings, {
@@ -533,6 +536,7 @@ class CourtIqApp {
       ?.addEventListener('change', (e) => {
         const mode = (e.target as HTMLSelectElement).value as RenderQualityMode;
         this.renderer.setQualityMode(mode);
+        this.venueViewer.sync();
         this.savePreferences();
       });
     document
@@ -682,6 +686,7 @@ class CourtIqApp {
     document.getElementById('venue-title')!.textContent = beach ? 'Alexandra Headland Blacktop' : 'Campus Arena';
     document.getElementById('venue-course')!.textContent = beach ? 'SPX100 · Physical activity & health' : 'SPX101 · Sport & exercise science';
     this.renderer.setCourse(this.selectedCourse);
+    this.venueViewer.sync();
     document.getElementById('viewport-container')?.setAttribute('aria-label', COURSE_INFO[this.selectedCourse].court);
   }
 
@@ -1622,7 +1627,7 @@ class CourtIqApp {
           0,
           (q.readingMs - params.elapsedRealMs) / 1000
         ).toFixed(1);
-        readingPill.textContent = `📖 Reading Period (${readRem}s)...`;
+        readingPill.textContent = `Read · ${readRem}s`;
         readingPill.classList.remove('hidden');
       } else {
         readingPill.classList.add('hidden');

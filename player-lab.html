@@ -35,9 +35,9 @@
         ></div>
         <div class="stage-foot">
           <span id="asset-status" role="status">Getting your player ready…</span
-          ><span>DRAG TO ROTATE <span aria-hidden="true">↔</span></span>
+          ><span data-webgl-only>DRAG TO ROTATE <span aria-hidden="true">↔</span></span>
         </div>
-        <div class="view-controls">
+        <div class="view-controls" data-webgl-only>
           <button id="view-front" type="button">Front</button
           ><button id="view-back" type="button">Jersey back</button
           ><button id="view-close" type="button">Close-up</button>
@@ -46,41 +46,43 @@
       <aside class="lab-controls">
         <div class="section-number">01 <span>YOUR PLAYER</span></div>
         <h2>Make it yours.</h2>
-        <label for="jersey-name">Jersey nickname</label>
-        <div class="name-row">
-          <input
-            id="jersey-name"
-            value="HOOPSTER"
-            aria-describedby="lab-nickname-privacy"
-            maxlength="18"
-            autocomplete="off"
-            spellcheck="false"
-          /><button
-            id="show-name"
-            type="button"
-            aria-label="Show name on jersey back"
-          >
-            ↻
-          </button>
-        </div>
-        <p id="lab-nickname-privacy" class="hint">Use a nickname. Don't use your full name or personal details.</p>
-        <label>Team colours</label>
-        <div class="team-options" role="group" aria-label="Team colours">
-          <button
-            class="team-button selected"
-            data-team="0"
-            type="button"
-            aria-pressed="true"
-          >
-            <i class="gold-dot"></i> Gold</button
-          ><button
-            class="team-button"
-            data-team="1"
-            type="button"
-            aria-pressed="false"
-          >
-            <i class="cyan-dot"></i> Cyan
-          </button>
+        <div data-webgl-only>
+          <label for="jersey-name">Jersey nickname</label>
+          <div class="name-row">
+            <input
+              id="jersey-name"
+              value="HOOPSTER"
+              aria-describedby="lab-nickname-privacy"
+              maxlength="18"
+              autocomplete="off"
+              spellcheck="false"
+            /><button
+              id="show-name"
+              type="button"
+              aria-label="Show name on jersey back"
+            >
+              ↻
+            </button>
+          </div>
+          <p id="lab-nickname-privacy" class="hint">Use a nickname. Don't use your full name or personal details.</p>
+          <label>Team colours</label>
+          <div class="team-options" role="group" aria-label="Team colours">
+            <button
+              class="team-button selected"
+              data-team="0"
+              type="button"
+              aria-pressed="true"
+            >
+              <i class="gold-dot"></i> Gold</button
+            ><button
+              class="team-button"
+              data-team="1"
+              type="button"
+              aria-pressed="false"
+            >
+              <i class="cyan-dot"></i> Cyan
+            </button>
+          </div>
         </div>
         <label for="player-character">Character</label>
         <select id="player-character">
@@ -94,54 +96,56 @@
           <option value="2">Deep brown · Dark hair</option>
           <option value="3">Light · Brown hair</option>
         </select>
-        <div class="control-divider"></div>
-        <div class="section-number">02 <span>SEE IT MOVE</span></div>
-        <h2>More than a pose.</h2>
-        <div class="motion-options" role="group" aria-label="Player animation">
-          <button
-            data-motion="dribble"
-            class="selected"
-            aria-pressed="true"
-            type="button"
-          >
-            Dribble</button
-          ><button data-motion="run" aria-pressed="false" type="button">
-            Run</button
-          ><button data-motion="defend" aria-pressed="false" type="button">
-            Defend</button
-          ><button data-motion="dunk" aria-pressed="false" type="button">
-            Dunk</button
-          ><button data-motion="block" aria-pressed="false" type="button">
-            Block</button
-          ><button data-motion="swipe" aria-pressed="false" type="button">
-            Steal swipe</button
-          ><button data-motion="flow" aria-pressed="false" type="button">
-            Full move sequence
-          </button>
+        <div data-webgl-only>
+          <div class="control-divider"></div>
+          <div class="section-number">02 <span>SEE IT MOVE</span></div>
+          <h2>More than a pose.</h2>
+          <div class="motion-options" role="group" aria-label="Player animation">
+            <button
+              data-motion="dribble"
+              class="selected"
+              aria-pressed="true"
+              type="button"
+            >
+              Dribble</button
+            ><button data-motion="run" aria-pressed="false" type="button">
+              Run</button
+            ><button data-motion="defend" aria-pressed="false" type="button">
+              Defend</button
+            ><button data-motion="dunk" aria-pressed="false" type="button">
+              Dunk</button
+            ><button data-motion="block" aria-pressed="false" type="button">
+              Block</button
+            ><button data-motion="swipe" aria-pressed="false" type="button">
+              Steal swipe</button
+            ><button data-motion="flow" aria-pressed="false" type="button">
+              Full move sequence
+            </button>
+          </div>
+          <div class="dunk-options" hidden>
+            <label for="dunk-style">Dunk style</label
+            ><select id="dunk-style">
+              <option value="tomahawk">Tomahawk</option>
+              <option value="windmill">Windmill</option>
+              <option value="360">360 slam</option>
+              <option value="reverse">Reverse</option>
+            </select>
+          </div>
+          <div class="playback-row">
+            <button id="toggle-animation" type="button" aria-pressed="false">
+              Pause motion</button
+            ><span id="motion-label">LIVE PREVIEW</span>
+          </div>
+          <p class="motion-note" id="motion-note">
+            A low stance, articulated hands and a ball-synced dribble.
+          </p>
         </div>
-        <div class="dunk-options" hidden>
-          <label for="dunk-style">Dunk style</label
-          ><select id="dunk-style">
-            <option value="tomahawk">Tomahawk</option>
-            <option value="windmill">Windmill</option>
-            <option value="360">360 slam</option>
-            <option value="reverse">Reverse</option>
-          </select>
-        </div>
-        <div class="playback-row">
-          <button id="toggle-animation" type="button" aria-pressed="false">
-            Pause motion</button
-          ><span id="motion-label">LIVE PREVIEW</span>
-        </div>
-        <p class="motion-note" id="motion-note">
-          A low stance, articulated hands and a ball-synced dribble.
-        </p>
         <a class="match-button" href="/"
           >Take it to the court <span aria-hidden="true">→</span></a
         >
         <p class="lab-caption">This player is also in the full game.</p>
       </aside>
     </main>
-    <script type="module" src="/client/playerLab.ts"></script>
+    <script type="module" src="/client/playerLabEntry.ts"></script>
   </body>
 </html>

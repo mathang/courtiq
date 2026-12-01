@@ -30,6 +30,20 @@ export class BallVisualController {
       roughness: 0.42,
       metalness: 0.04,
     });
+    const loader = new THREE.TextureLoader();
+    loader.load('/assets/equipment/streetball.webp', map => {
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      ballMat.map = map;
+      ballMat.needsUpdate = true;
+      ballTex.dispose();
+    });
+    loader.load('/assets/equipment/streetball-height.webp', map => {
+      map.anisotropy = 4;
+      ballMat.bumpMap = map;
+      ballMat.bumpScale = .0011;
+      ballMat.needsUpdate = true;
+    });
     this.ballMesh = new THREE.Mesh(ballGeo, ballMat);
     this.ballMesh.castShadow = true;
     this.group.add(this.ballMesh);
@@ -151,6 +165,7 @@ export class BallVisualController {
     deltaSec: number;
     onFire?: boolean;
     comboCount?: number;
+    heldForDunk?: boolean;
   }): void {
     const { pos, phase, reducedMotion, deltaSec } = params;
     const onFire = Boolean(params.onFire);
@@ -159,7 +174,7 @@ export class BallVisualController {
     this.ballMesh.position.set(pos.x, pos.y, pos.z);
     const spinRate =
       phase === 'QuestionReady' || phase === 'Duel' ? 2.4 : 8.5;
-    this.ballMesh.rotation.x -= deltaSec * spinRate;
+    if (!params.heldForDunk) this.ballMesh.rotation.x -= deltaSec * spinRate;
 
     const ballMat = this.ballMesh.material as THREE.MeshStandardMaterial;
     ballMat.emissive.setHex(onFire ? 0xff4d00 : comboCount >= 2 ? 0xf59e0b : 0x000000);

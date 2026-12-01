@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { campaignStunt, moveHeldBall, poseCampaignBody } from '../../client/game/animation/campaignDunk';
+import { campaignStunt, moveHeldBall, poseCampaignBody, poseSignatureAnkle } from '../../client/game/animation/campaignDunk';
 import { AuthoritativeMatchEngine } from '../../shared/rules/matchStateMachine';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
 import { DUNK_TAKEOFF_SEC } from '../../shared/rules/dunks';
@@ -32,6 +32,26 @@ describe('campaign dunk presentation', () => {
     }
     expect(travelled).toBeCloseTo(revolutions * 2 * Math.PI, 3);
     expect(campaignStunt(player, tier, 12, false)).toBeUndefined();
+  });
+
+  it('holds a distinct articulated stance through the question and extends it before landing', () => {
+    const p = finisher();
+    p.finishElapsedSec = DUNK_TAKEOFF_SEC;
+    p.finishResolutionSec = -1;
+    const ankle = (tier: number, side: number, reduced = false) => {
+      const resting = new THREE.Vector3(side * .16, .095, 0);
+      const stunt = campaignStunt(p, tier, 12, reduced);
+      if (stunt) poseSignatureAnkle(resting, side, 0, stunt.legwork);
+      return resting;
+    };
+    const twist = ankle(1, 1), flip = ankle(3, 1), barrel = ankle(8, 1);
+    expect(twist.distanceTo(flip)).toBeGreaterThan(.08);
+    expect(flip.distanceTo(barrel)).toBeGreaterThan(.16);
+    expect(ankle(8, -1).y - barrel.y).toBeGreaterThan(.30);
+    expect(ankle(3, -1).y).toBeGreaterThan(.5);
+    expect(ankle(3, -1, true).y).toBeLessThan(ankle(3, -1).y);
+    p.finishResolutionSec = .2999;
+    expect(ankle(3, 1).distanceTo(new THREE.Vector3(.16, .095, 0))).toBeLessThan(1e-5);
   });
 
   it('keeps the held ball attached through a flip, and the avatar visible once it lands', () => {

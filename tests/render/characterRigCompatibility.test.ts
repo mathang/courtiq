@@ -24,6 +24,15 @@ describe('Shared athletic rig and distinct authored characters',()=>{
     expect(sky.animations.map(a=>a.name).sort()).toEqual(river.animations.map(a=>a.name).sort());
   });
 
+  it.each([river, sky])('preserves independent haircut, brow and headband materials when optimised', asset => {
+    const material = (name: string) =>
+      (asset.scene.getObjectByName(name) as THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material;
+    expect(material('Detail_Hair').name).toBe('Hair');
+    expect(material('Detail_Brow').name).toBe('Brow');
+    expect(material('Sweatband').name).toBe('BandFabric');
+    const uniform = asset.scene.getObjectByName('Body_Uniform') as THREE.SkinnedMesh;
+    expect(uniform.geometry.getAttribute('uv1').count).toBe(uniform.geometry.getAttribute('position').count);
+  });
   it('ships distinct body and hair geometry while retaining jersey UVs on a continuous surface',()=>{
     for(const name of ['Body_Jersey','Detail_Hair']){
       const a=river.scene.getObjectByName(name) as THREE.SkinnedMesh,b=sky.scene.getObjectByName(name) as THREE.SkinnedMesh;

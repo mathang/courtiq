@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="courtiq-icon.png" type="image/png">
+  <meta name="theme-color" content="#0f1e24">
+  <title>Dunk film room · CourtIQ</title>
+  <style>
+    @font-face{font-family:Barlow Condensed;src:url(film-title.ttf) format("truetype");font-weight:800;font-style:italic;font-display:swap}
+    *{box-sizing:border-box}
+    :root{color-scheme:dark;--ink:#0c1b20;--panel:#14272e;--edge:#375057;--muted:#afc1bf;--text:#fff4dd;--gold:#ffcf77}
+    body{margin:0;background:var(--ink);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+    main{max-width:1540px;margin:auto;padding:clamp(16px,3.5vw,54px)}
+    header{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}
+    .wordmark{margin:0 0 5px;color:var(--gold);font-size:.73rem;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+    h1,h2,h3,p{margin:0}
+    h1,h2{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;font-weight:800;font-style:italic}
+    h1{font-size:clamp(2.4rem,5.6vw,5.6rem);line-height:.98}
+    h2{font-size:clamp(1.9rem,3.2vw,3.2rem);line-height:1.03}
+    a{color:var(--gold)}
+    .layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(258px,1fr);gap:clamp(16px,2.5vw,38px);align-items:start}
+    .screen{overflow:hidden;border-radius:8px;border:1px solid var(--edge);background:#050c0f}
+    video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#050c0f}
+    .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-top:1px solid var(--edge)}
+    .frame-steps,.speed{display:flex;align-items:center;gap:7px}
+    button,select,.download{font:inherit;color:var(--text)}
+    button,select{cursor:pointer;background:#20383e;border:1px solid var(--edge);border-radius:5px}
+    .tools button,select,.download{font-size:.84rem;font-weight:700;padding:7px 11px;min-height:38px}
+    button:hover,select:hover{border-color:#b5c9b8}
+    button:focus-visible,select:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+    .speed{font-size:.81rem;color:var(--muted)}
+    .detail{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 12px}
+    .meta{font-size:.78rem;color:var(--gold);margin-bottom:5px;font-weight:750}
+    .download{color:var(--gold);white-space:nowrap}
+    .method{color:var(--muted);max-width:78ch;font-size:.87rem}
+    nav{padding:14px 14px 8px;border:1px solid var(--edge);background:var(--panel);border-radius:8px;max-height:calc(100vh - 120px);overflow:auto}
+    h3{font-size:.75rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:4px 6px 8px}
+    nav section+section{margin-top:18px}
+    nav button{width:100%;border:1px solid transparent;background:transparent;display:flex;align-items:center;text-align:left;gap:12px;padding:8px 10px;min-height:38px;line-height:1.24}
+    nav button[aria-current=true]{background:#304240;border-color:#9f885c;color:var(--gold)}
+    nav button:hover{background:#243a40}
+    .week{font:600 .74rem ui-monospace,monospace;color:var(--muted);min-width:3em}
+    #load-error{margin-top:10px;color:#f7bf96}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}nav{max-height:none}header{margin-bottom:14px}main{padding:15px}.tools{padding:8px}.method{font-size:.82rem}nav button{min-height:44px}.tools button,select{min-height:44px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+  </style>
+</head>
+<body><main>
+<header><div><p class="wordmark">CourtIQ · Alexandra Headland</p><h1>Dunk film room</h1></div></header>
+<div class="layout">
+  <section aria-label="Dunk recording">
+    <div class="screen">
+      <video id="clip" controls playsinline preload="metadata" aria-label="Selected dunk"></video>
+      <div class="tools">
+        <div class="frame-steps" aria-label="Frame inspection">
+          <button id="back" type="button" aria-label="Previous frame">−1 frame</button>
+          <button id="forward" type="button" aria-label="Next frame">+1 frame</button>
+        </div>
+        <label class="speed">Speed <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
+      </div>
+    </div>
+    <div class="detail"><div><p id="meta" class="meta"></p><h2 id="title" aria-live="polite"></h2></div><a id="download" class="download" download>Download MP4</a></div>
+    <p class="method">Recorded from the SPX100 game renderer. Each clip uses a controlled made basket so you can compare the gather, rotation, ball release and landing. The question-reading interval is skipped.</p>
+    <p id="load-error" hidden>Please download the MP4 to play this recording in a local video player.</p>
+  </section>
+  <nav aria-label="Dunk library" id="library"></nav>
+</div>
+</main>
+<script src="recordings.js"></script>
+<script>
+  const library = document.getElementById('library'), video = document.getElementById('clip');
+  const speed = document.getElementById('speed'), download = document.getElementById('download');
+  const entries = window.dunkRecordings.clips;
+  let chosen;
+  function select(clip) {
+    chosen = clip;
+    document.getElementById('title').textContent = clip.name;
+    document.getElementById('meta').textContent = clip.group === 'campaign' ? 'Campaign · Week ' + clip.week : 'Standard dunk';
+    for (const button of library.querySelectorAll('button')) button.setAttribute('aria-current',String(button.dataset.slug === clip.slug));
+    const active = library.querySelector('[aria-current="true"]');
+    if (active && library.scrollHeight > library.clientHeight) {
+      const navRect = library.getBoundingClientRect(), rect = active.getBoundingClientRect();
+      if (rect.bottom > navRect.bottom-12) library.scrollTop += rect.bottom-navRect.bottom+18;
+      if (rect.top < navRect.top+6) library.scrollTop -= navRect.top-rect.top+12;
+    }
+    document.getElementById('load-error').hidden = true;
+    video.pause();
+    video.poster = 'posters/'+clip.slug+'.jpg';
+    video.src = 'clips/'+encodeURIComponent(clip.filename);
+    video.setAttribute('aria-label',clip.name+' recording');
+    video.playbackRate = Number(speed.value);
+    download.href = video.src;
+    download.download = clip.filename;
+  }
+  for (const [group,label] of [['base','Standard dunks'],['campaign','Campaign signatures']]) {
+    const groupEntries = entries.filter(item=>item.group === group);
+    const section=document.createElement('section'), title=document.createElement('h3');
+    title.textContent=label+' · '+groupEntries.length; section.append(title); library.append(section);
+    for (const clip of groupEntries) {
+      const b=document.createElement('button'); b.type='button';b.dataset.slug=clip.slug;
+      if(clip.week) {const badge=document.createElement('span');badge.className='week';badge.textContent='WK '+String(clip.week).padStart(2,'0');b.append(badge);}
+      b.append(document.createTextNode(clip.name));
+      b.addEventListener('click',()=>{select(clip);location.hash=clip.slug;void video.play().catch(()=>{});});
+      section.append(b);
+    }
+  }
+  function fromLocation(){const item=entries.find(c=>'#'+c.slug===location.hash)||entries[0];if(item!==chosen)select(item);}
+  window.addEventListener('hashchange',fromLocation);
+  speed.addEventListener('change',()=>video.playbackRate=Number(speed.value));
+  video.addEventListener('loadedmetadata',()=>video.playbackRate=Number(speed.value));
+  video.addEventListener('error',()=>{document.getElementById('load-error').hidden=false;});
+  function stepFrame(direction) {
+    if(!Number.isFinite(video.duration))return;
+    video.pause();
+    const fps=window.dunkRecordings.fps;
+    video.currentTime=Math.max(0,Math.min(video.duration-.5/fps,(Math.round(video.currentTime*fps)+direction)/fps));
+  }
+  document.getElementById('back').addEventListener('click',()=>stepFrame(-1));
+  document.getElementById('forward').addEventListener('click',()=>stepFrame(1));
+  fromLocation();
+</script></body>
+</html>

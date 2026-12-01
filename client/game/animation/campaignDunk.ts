@@ -9,6 +9,7 @@ export interface CampaignStunt {
   pivotHeight: number;
   lift: number;
   fireball: number;
+  legwork: SignatureLegwork;
 }
 
 const locations = new THREE.Vector3();
@@ -37,7 +38,42 @@ export function campaignStunt(p: PlayerSimState, tier: number, finale: number, r
     turn, pivotHeight: getAirPose(p).y + .95,
     lift: reducedMotion ? 0 : arc * (.07 + .038 * tier),
     fireball,
+    legwork: {
+      shape: rolls && !twists ? 'barrel' : twists && flips ? 'twistingFlip' : flips ? 'flip' : 'twist',
+      weight: smoothMotion((p.finishElapsedSec - .15) / .24) * (1 - finish) * (reducedMotion ? .45 : 1),
+      spot: smoothMotion((p.finishElapsedSec - .39) / .45),
+      extraFold: Math.min(3, twists + flips + rolls) * .018,
+    },
   };
+}
+
+type LegShape = 'twist' | 'flip' | 'twistingFlip' | 'barrel';
+
+interface SignatureLegwork {
+  shape: LegShape;
+  weight: number;
+  spot: number;
+  extraFold: number;
+}
+
+// Ankle positions relative to the body, in metres. A straight flip brings
+// both heels close; an axial twist draws up the lead knee and trails the other.
+type Ankle = readonly [width: number, lift: number, depth: number];
+const ANKLES: Record<LegShape, readonly [lead: Ankle, trail: Ankle]> = {
+  twist: [[.135, .47, .18], [.15, .32, -.30]],
+  flip: [[.16, .56, .13], [.17, .51, -.03]],
+  twistingFlip: [[.11, .54, .16], [.155, .39, -.25]],
+  barrel: [[.23, .37, .14], [.12, .56, -.19]],
+};
+
+export function poseSignatureAnkle(target: THREE.Vector3, side: number, airHeight: number, legs: SignatureLegwork): void {
+  const lead = side > 0;
+  const [width, lift, depth] = ANKLES[legs.shape][lead ? 0 : 1];
+  // Open the first leg while spotting the rim; the trailing heel stays drawn in.
+  const extend = lead ? legs.spot * .16 : -legs.spot * .025;
+  target.x += (side * width - target.x) * legs.weight;
+  target.y += (airHeight + .095 + lift + legs.extraFold - extend - target.y) * legs.weight;
+  target.z += (depth + extend * .58 - target.z) * legs.weight;
 }
 
 // Full revolutions about the upright, lateral and forward axes for each signature.

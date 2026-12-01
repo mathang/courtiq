@@ -109,6 +109,7 @@ try {
     const rounds = [];
     let attacked = 0;
     let defended = 0;
+    let swipeChecked = false;
     let stepbackDistance;
     while ((await state()).phase !== 'MatchEnd' && rounds.length < 28) {
       let current = await state();
@@ -161,10 +162,22 @@ try {
         }
       } else {
         defended++;
-        if (defended === 1) {
-          await secondary();
-          await step(20);
-          assert.equal((await state()).players[0].defenseAction, 'swipe');
+        if (!swipeChecked) {
+          // A live-ball steal leaves the former attacker off balance for 300 ms.
+          const recovery = current.players[0].wrongFootSec;
+          if (recovery > .05) {
+            await secondary();
+            await step(20);
+            assert.equal((await state()).players[0].defenseAction, null);
+          }
+          if (recovery > 0) await step(recovery * 1000 + 30);
+          const ready = await state();
+          if (ready.phase === 'Possession' && ready.attacker === 1 && ready.players[0].wrongFootSec <= 0) {
+            await secondary();
+            await step(20);
+            assert.equal((await state()).players[0].defenseAction, 'swipe');
+            swipeChecked = true;
+          }
         }
         for (let i = 0; i < 35 && (await state()).phase === 'Possession' && (await state()).attacker === 1; i++) await step(240);
         if ((await state()).phase === 'QuestionReady') {
@@ -218,7 +231,7 @@ try {
     }
     const end = await state();
     assert.equal(end.phase, 'MatchEnd');
-    assert.ok(attacked && defended && rounds.some(round => round.status === 'correct'));
+    assert.ok(attacked && defended && swipeChecked && rounds.some(round => round.status === 'correct'));
     assert.deepEqual(errors, []);
     assert.deepEqual(roomRequests, []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 function texture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   const map = new THREE.CanvasTexture(canvas);
@@ -65,4 +66,40 @@ export function makeChainNet(): THREE.CanvasTexture {
     }
   }
   return texture(canvas);
+}
+
+
+/** One draw for the interlocking steel net. The top links stay anchored to the rim. */
+export function makeSteelNet(radius: number) {
+  const link = new THREE.TorusGeometry(1, .18, 5, 14);
+  const parts: THREE.BufferGeometry[] = [];
+  for (let column = 0; column < 12; column++) {
+    for (let row = 0; row < 11; row++) {
+      const depth = row / 10;
+      const angle = column * Math.PI / 6 + (column % 2 === 0 ? 1 : -1) * Math.sin(depth * Math.PI * 2) * .19;
+      const ringRadius = radius * (1 - .46 * Math.sin(depth * 1.62));
+      const piece = link.clone();
+      piece.scale(.0145,.031,.015);
+      piece.rotateZ((column % 2 === 0 ? 1 : -1) * Math.cos(depth * Math.PI * 2) * .26);
+      piece.rotateY(angle + (row % 2 === 0 ? 0 : 1.10));
+      piece.translate(Math.sin(angle)*ringRadius, -.017-.044*row, Math.cos(angle)*ringRadius);
+      parts.push(piece);
+    }
+  }
+  const geometry = mergeGeometries(parts);
+  parts.forEach(piece => piece.dispose());
+  link.dispose();
+  const pulse = {value:0};
+  const mat = new THREE.MeshStandardMaterial({color:0xc6d4d4,metalness:.50,roughness:.34,emissive:0x33484e,emissiveIntensity:.24});
+  mat.onBeforeCompile = shader => {
+    shader.uniforms.chainPulse = pulse;
+    shader.vertexShader = 'uniform float chainPulse;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      `#include <begin_vertex>
+       float depth=clamp(-position.y/.48,0.,1.);
+       float wave=sin((1.-chainPulse)*17.-depth*4.)*chainPulse*depth;
+       transformed.xz*=1.+.45*wave;
+       transformed.y+=.073*max(0.,wave);
+       transformed.x+=.051*wave*depth;`);
+  };
+  return {mesh:new THREE.Mesh(geometry,mat),pulse};
 }

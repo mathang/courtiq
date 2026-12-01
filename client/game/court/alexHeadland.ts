@@ -1,16 +1,22 @@
 import * as THREE from 'three';
 import { CoastalModel } from './coastalModels';
 import { buildPointBreak } from './pointBreak';
+import { coastalPines, coastalGround, sandstoneHeadland } from './foreshoreTerrain';
 
 function sunriseSky() {
+  const ready = { value: 0 };
+  const panorama = new THREE.TextureLoader().load('/assets/courts/blacktop/dawn-sky.webp', () => { ready.value = 1; });
+  panorama.colorSpace = THREE.SRGBColorSpace;
+  panorama.wrapS = THREE.MirroredRepeatWrapping;
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(89, 32, 16),
     new THREE.ShaderMaterial({
+      uniforms: { panorama: { value: panorama }, ready },
       side: THREE.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `
-      varying vec3 ray;
+      uniform sampler2D panorama; uniform float ready; varying vec3 ray;
       float hash(vec2 p){return fract(sin(dot(p,vec2(12.17,73.51)))*976.54);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);}
       void main(){
@@ -22,6 +28,13 @@ function sunriseSky() {
         c=mix(c,vec3(.98,.94,.81),smoothstep(.49,.68,clouds)*smoothstep(-.02,.09,d.y)*.77);
         float sun=max(0.,dot(d,normalize(vec3(-.51,.18,-.84))));
         c+=vec3(.28,.18,.076)*pow(sun,12.)+vec3(.8,.72,.47)*smoothstep(.9992,.9997,sun);
+        // Cylindrical projection keeps the photographed horizon level on camera cuts.
+        float bearing=atan(d.x,-d.z);
+        float height=asin(clamp(d.y,-1.,1.));
+        // Two mirrored half-turns meet at the exact same texel at +/- pi.
+        vec2 atlas=vec2(.5+bearing/3.14159265, .138+(height+.048)*1.56);
+        vec3 daylight=texture2D(panorama,atlas).rgb;
+        c=mix(c,daylight,ready*(1.-smoothstep(.51,.68,height)));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -129,11 +142,11 @@ export function buildAlexHeadland(lowQuality: boolean) {
   group.name = 'Alex Headland foreshore';
   let seed = 9124;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
-  const water = buildPointBreak(lowQuality);
-  group.add(sunriseSky(), water.group);
+  const sky = sunriseSky();
+  const water = buildPointBreak(lowQuality, { panorama:sky.material.uniforms.panorama,ready:sky.material.uniforms.ready });
+  group.add(sky, water.group);
   const props = new CoastalModel();
-  props.block(0x7b8250, [0, -0.16, 2.4], [61, 0.16, 27]);
-  props.block(0xb5a185, [0, -0.062, 0.05], [22, 0.095, 18.8]);
+  group.add(coastalGround(),sandstoneHeadland());
 
   // Sun-worn timber rail, with shadows painted into the verge at broadcast distance.
   props.block(0x77734e, [0, -0.067, -9.55], [38, 0.008, 0.16]);
@@ -164,10 +177,10 @@ export function buildAlexHeadland(lowQuality: boolean) {
   for (let i = 0; i < 52; i++) {
     const x = 12 + i * 0.4 + rand() * 2.4,
       z = -15.5 - i * 0.37 - rand() * 2;
-    const size = 0.45 + rand() * 1.85;
+    const size = 0.41 + rand() * 1.44;
     props.part(
       rockShape,
-      [0x8a7c68, 0xab9374, 0x796c60, 0x9d866c][i % 4],
+      [0x756953, 0x987d60, 0x6e6653, 0x88785f][i % 4],
       [x, -0.52 + rand() * 0.18, z],
       [size * 1.6, size * 0.64, size * 1.2],
       [rand() * 0.4, rand() * 3, rand() * 0.25],
@@ -181,55 +194,13 @@ export function buildAlexHeadland(lowQuality: boolean) {
       rockShape,
       0x698174,
       [x + 12, rand() * 0.45 - 0.5, z],
-      [2.5, 1 + rand() * 1.8, 2.9],
+      [2.15, .60 + rand() * 1.05, 2.6],
       [0.03, rand() * 6, 0.07],
     );
   }
   rockShape.dispose();
 
-  // Norfolk Island pines have tiered horizontal whorls and tapered clumps of needles.
-  const canopy = [0x315744, 0x3b654c, 0x4c7153, 0x637e56];
-  for (const [x, z, h] of [
-    [-13.8, -6.3, 8.7],
-    [-10.65, -11.8, 7.7],
-    [-18.8, -9.5, 9.5],
-    [13.4, -8.4, 8.4],
-    [19.8, -13.3, 7.5],
-    [23, -13.4, 8.1],
-  ]) {
-    props.rod(0x77664f, [x, -0.23, z], [x, h, z], 0.12);
-    for (let tier = 0; tier < 11; tier++) {
-      const y = h * (0.25 + tier * 0.071),
-        spread = h * (0.24 - tier * 0.019);
-      for (let k = 0; k < 12; k++) {
-        const a = (k * 2 * Math.PI) / 12 + tier * 0.69 + 0.16 * rand(),
-          length = spread * (0.76 + 0.34 * rand());
-        const dx = Math.cos(a),
-          dz = Math.sin(a);
-        const point = (along: number, side: number, rise: number): [number, number, number] => [
-          x + dx * length * along - dz * length * side,
-          y + length * (0.48 * (1 - along) * (1 - along) - 0.12 * along + 0.19 * along * along + rise),
-          z + dz * length * along + dx * length * side,
-        ];
-        const green = canopy[Math.floor(rand() * 3)];
-        // Layered sprays of needles split to each side of the central stem.
-        for (const side of [-1, 1]) {
-          for (let j = 0; j < 6; j++) {
-            const f = j * 0.135,
-              width = (0.155 + 0.105 * Math.sin(f * 3)) * (1 - f * 0.7);
-            const stem = point(f, 0, 0.055),
-              next = point(f + 0.24, 0, 0);
-            const shoulder = point(f + 0.09, width * side * 0.63, -0.008);
-            const tip = point(f + 0.265, width * side, -0.03 + rand() * 0.105);
-            props.face(green, stem, shoulder, next);
-            props.face(canopy[(k + j) % 4], shoulder, tip, next);
-            props.face(green, point(f + 0.015, 0, -0.055), tip, shoulder);
-          }
-          props.face(green, point(0.7, 0, 0.05), point(0.85, 0.095 * side, -0.025), point(1, 0, 0.015));
-        }
-      }
-    }
-  }
+  group.add(coastalPines());
 
   // Small drifts of dune grass keep the open sand and patrol flags visible.
   for (let i = 0; i < 90; i++) {
@@ -286,6 +257,7 @@ export function buildAlexHeadland(lowQuality: boolean) {
   return {
     group,
     setLowQuality: water.setLowQuality,
+    setCameraFocus: water.setCameraFocus,
     update(delta: number, quiet: boolean) {
       water.update(delta, quiet);
       if (quiet) return;

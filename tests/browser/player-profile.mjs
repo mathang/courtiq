@@ -108,6 +108,20 @@ try {
   assert.equal(fallback.jerseyNumber, 32);
   assert.equal(fallback.hair, '#7452ad');
   console.log('2D fallback accepts and stores the same profile');
+
+  const labErrors = [];
+  page.on('pageerror', error => labErrors.push(error.message));
+  await page.goto(new URL('/player-lab.html', url).href);
+  const portrait = page.locator('#player-stage img');
+  await portrait.waitFor();
+  await page.selectOption('#player-character', '1');
+  await page.selectOption('#player-look', '2');
+  await portrait.evaluate(image => image.decode());
+  assert.match(await portrait.getAttribute('src'), /portrait-sky-2[.]png$/);
+  assert.equal(await portrait.evaluate(image => image.naturalWidth), 128);
+  assert.ok(await page.locator('[data-motion="run"]').isHidden());
+  assert.deepEqual(labErrors, []);
+  console.log('Player Lab uses the selected portrait without WebGL');
 } finally {
   await browser.close();
 }

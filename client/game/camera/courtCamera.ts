@@ -25,6 +25,7 @@ export class CourtCameraController {
   private width = 1280;
   private height = 720;
   private viewCenter = 0.5;
+  private horizontalCenter = .5;
   private mode = "broadcast";
   private shotSide = 1;
   private wasFinishing = false;
@@ -48,11 +49,11 @@ export class CourtCameraController {
   public triggerImpact(kind: "basket" | "block" | "miss"): void {
     this.impact = kind === "basket" ? 0.65 : kind === "block" ? 0.45 : 0.22;
   }
-  private compose(camera: THREE.PerspectiveCamera, center: number): void {
+  private compose(camera: THREE.PerspectiveCamera, center: number, horizontal = .5): void {
     camera.setViewOffset(
       this.width,
       this.height,
-      0,
+      (.5 - horizontal) * this.width,
       (0.5 - center) * this.height,
       this.width,
       this.height,
@@ -80,9 +81,10 @@ export class CourtCameraController {
     const approach =
       phase === "Possession" &&
       Math.hypot(attacker.x, attacker.z - COURT_GEOMETRY.hoopZ) < 4.1;
+    const splitDuel = Boolean(params.coastalCourt) && (duel || phase === "Resolution" || phase === "Feedback") && this.width >= 560 && isShortLandscapeViewport(this.width,this.height);
     this.safeRect = {
       top: params.safeTop ?? 0.12,
-      bottom: duel ? (params.safeBottom ?? 0.55) : 0.9,
+      bottom: splitDuel ? .91 : duel ? (params.safeBottom ?? 0.55) : params.coastalCourt ? 0.855 : 0.9,
     };
     if (shot && !this.wasFinishing) {
       const end = getAirPose({
@@ -98,6 +100,7 @@ export class CourtCameraController {
       this.mode = "steady";
       this.impact = 0;
       this.viewCenter = 0.5;
+      this.horizontalCenter = .5;
       this.currentPos.set(0, 8.8, 11.6);
       this.currentLookAt.set(0, 1.35, -1.7);
       this.camera.clearViewOffset();
@@ -119,6 +122,10 @@ export class CourtCameraController {
       params.coastalCourt ? 5.3 : 7.6,
       Math.max(9.2, midZ + 9.0),
     );
+    if (params.coastalCourt) {
+      look.set(midX * .72, 1.3, midZ * .70 + COURT_GEOMETRY.hoopZ * .30);
+      position.set(2.95 + midX * .58, 4.08, midZ + 7.35);
+    }
     this.mode = approach ? "drive" : "broadcast";
     if (approach) {
       const comboEnergy = attacker.onFire
@@ -133,8 +140,8 @@ export class CourtCameraController {
       );
       position.set(
         2.8 + attacker.x * 0.34,
-        (params.coastalCourt ? 5.2 : 6.9) - comboEnergy * 0.55,
-        8.5 - comboEnergy * 0.45,
+        (params.coastalCourt ? 4.15 : 6.9) - comboEnergy * 0.55,
+        (params.coastalCourt ? 6.55 : 8.5) - comboEnergy * 0.45,
       );
     }
     if (shot && (duel || phase === "Resolution")) {
@@ -168,7 +175,7 @@ export class CourtCameraController {
     points.push(
       new THREE.Vector3(COURT_GEOMETRY.hoopX, 3.45, COURT_GEOMETRY.hoopZ),
     );
-    if (shot)
+    if (shot || (params.coastalCourt && phase === 'Possession'))
       points.push(new THREE.Vector3(ballPos.x, ballPos.y + 0.16, ballPos.z));
     this.subjects = points;
     const center = duel
@@ -180,26 +187,31 @@ export class CourtCameraController {
     const test = this.fittingCamera;
     test.aspect = this.camera.aspect;
     test.fov = baseFov;
-    this.compose(test, center);
+    const horizontal = splitDuel ? .235 : .5;
+    this.compose(test, center, horizontal);
     const shortLandscape = isShortLandscapeViewport(this.width, this.height);
     // Phone landscape keeps both thumbs' controls in the lower corners, so athletes
     // are framed inside the central band instead of across the full width.
-    const sideMargin = shortLandscape && !duel ? SHORT_LANDSCAPE_SIDE_MARGIN : 0.065;
-    const fits = (d: number) => {
-      test.position.copy(look).addScaledVector(direction, d);
-      test.lookAt(look);
+    const sideMargin = shortLandscape && !duel && !splitDuel ? SHORT_LANDSCAPE_SIDE_MARGIN : params.coastalCourt && this.camera.aspect < 1 ? .13 : 0.065;
+    const projected = new THREE.Vector3();
+    const framed = () => {
       test.updateMatrixWorld(true);
       return points.every((p) => {
-        const n = p.clone().project(test);
+        const n = projected.copy(p).project(test);
         const x = (n.x + 1) * 0.5,
           y = (1 - n.y) * 0.5;
         return (
           x > sideMargin &&
-          x < 1 - sideMargin &&
+          x < (splitDuel ? .475 - sideMargin : 1 - sideMargin) &&
           y > this.safeRect.top + 0.015 &&
           y < this.safeRect.bottom - 0.015
         );
       });
+    };
+    const fits = (d: number) => {
+      test.position.copy(look).addScaledVector(direction, d);
+      test.lookAt(look);
+      return framed();
     };
     for (let i = 0; i < 18; i++) {
       if (fits(distance)) break;
@@ -218,6 +230,30 @@ export class CourtCameraController {
     this.currentPos.lerp(position, alpha);
     this.currentLookAt.lerp(look, alpha);
     this.viewCenter = THREE.MathUtils.damp(this.viewCenter, center, 8, dt);
+    this.horizontalCenter = THREE.MathUtils.damp(this.horizontalCenter, horizontal, 9, dt);
+    // The destination fits both athletes, but damping alone can leave the ball
+    // carrier outside the actual frame after an explosive change of direction.
+    if (params.coastalCourt && phase === 'Possession' && dt > 0) {
+      const candidateLook = new THREE.Vector3();
+      const fitsBlend = (amount: number) => {
+        test.position.lerpVectors(this.currentPos, position, amount);
+        test.lookAt(candidateLook.lerpVectors(this.currentLookAt, look, amount));
+        this.compose(test, THREE.MathUtils.lerp(this.viewCenter, center, amount), THREE.MathUtils.lerp(this.horizontalCenter, horizontal, amount));
+        return framed();
+      };
+      if (!fitsBlend(0) && fitsBlend(1)) {
+        let low = 0, high = 1;
+        for (let i = 0; i < 6; i++) {
+          const mid = (low + high) / 2;
+          if (fitsBlend(mid)) high = mid;
+          else low = mid;
+        }
+        this.currentPos.lerp(position, high);
+        this.currentLookAt.lerp(look, high);
+        this.viewCenter = THREE.MathUtils.lerp(this.viewCenter, center, high);
+        this.horizontalCenter = THREE.MathUtils.lerp(this.horizontalCenter,horizontal,high);
+      }
+    }
     this.impact = THREE.MathUtils.damp(this.impact, 0, 15, dt);
     this.camera.fov = THREE.MathUtils.damp(
       this.camera.fov,
@@ -227,7 +263,7 @@ export class CourtCameraController {
     );
     this.camera.position.copy(this.currentPos);
     this.camera.lookAt(this.currentLookAt);
-    this.compose(this.camera, this.viewCenter);
+    this.compose(this.camera, this.viewCenter, this.horizontalCenter);
     this.camera.updateMatrixWorld(true);
   }
   public snapshot() {

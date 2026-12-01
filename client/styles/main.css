@@ -1432,3 +1432,7 @@ body:has(> #nl-badge-frame) .touch-controls {
   .player-meta { gap:3px; }
   .role-pill { font-size:.5rem; padding:1px 3px; }
 }
+
+/* The question panel carries its own play-by-play; a caption behind it is unreadable. */
+#app-root:has(#question-overlay:not(.hidden)) #arcade-commentary,
+#app-root:has(#feedback-overlay:not(.hidden)) #arcade-commentary { visibility: hidden; }

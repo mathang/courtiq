@@ -3,6 +3,7 @@ import type { PlayerSimState } from "../../../shared/rules/matchStateMachine";
 import { dunkRig } from "../../../shared/rules/dunks";
 import { STREET_MOVES } from "../../../shared/rules/streetMoves";
 import { smoothMotion, unit } from "../../../shared/rules/motionCurves";
+import { poseSignatureAnkle, type CampaignStunt } from "../animation/campaignDunk";
 import { BasketballAnimator } from "./basketballAnimator";
 
 const Y = new THREE.Vector3(0, 1, 0);
@@ -248,7 +249,7 @@ export class StreetballRig {
     isAttacker: boolean,
     dt: number,
     ball?: { x: number; y: number; z: number },
-    options: { inPlace?: boolean } = {},
+    options: { inPlace?: boolean; stunt?: CampaignStunt } = {},
   ): void {
     const step = Math.max(0, Math.min(0.1, dt));
     for (const ref of this.refs.values()) ref.bone.quaternion.copy(ref.local);
@@ -503,8 +504,8 @@ export class StreetballRig {
 
       if (airborne) {
         const tuck = dunk
-          ? Math.sin(unit(p.finishElapsedSec / 0.84) * Math.PI) *
-            (1 - smoothMotion((r - 0.3) / 0.4))
+          ? Math.sin(unit(p.finishElapsedSec / 0.84) * Math.PI * 0.86) *
+            (1 - smoothMotion((r - 0.04) / 0.38))
           : jump
             ? Math.sin(unit(p.defenseElapsedSec / 0.88) * Math.PI)
             : shot
@@ -536,6 +537,14 @@ export class StreetballRig {
             ? (side > 0 ? 0.12 : 0.05) * (p.lastTrick === "stepback" ? 1.4 : 1) * tuck
             : (side > 0 ? -0.27 : 0.19) * tuck;
         local = v(airWidth, airY + 0.095 + airLift, airSweepZ);
+        if (dunk && r > .24) {
+          // Reach down with the first foot. The trailing knee stays soft until
+          // the final approach to court level; both soles settle for contact.
+          const recovery = Math.sin(Math.PI * unit((r - .24) / .54));
+          local.y += (side > 0 ? .035 : .145) * recovery;
+          local.z += side * .095 * recovery;
+        }
+        if (options.stunt) poseSignatureAnkle(local, side, airY, options.stunt.legwork);
         target = this.floorPoint(local.clone());
         if (dunk && p.finishElapsedSec < 0.22) {
           // Carry the running feet into a short two-foot gather. Keep the soles
@@ -708,7 +717,7 @@ export class StreetballRig {
       }
 
       const toe = airborne
-        ? -0.12 *
+        ? (-0.12 - (options.stunt?.legwork.weight ?? 0) * (side > 0 ? .08 : .27)) *
           (dunk
             ? smoothMotion((p.finishElapsedSec - 0.12) / 0.1) *
               (r >= 0.3 ? smoothMotion(Math.max(0, airY) / 0.12) : 1)

@@ -12,7 +12,7 @@ The continuous humanoid mesh and 65-bone armature are Quaternius's **Superhero M
 
 The singlet artwork is one opaque runtime canvas texture mapped directly onto its surface; there is no separate name/number plane. Appearance colours and back names remain independent for each player. `Body_*` meshes carry the `continuous-body` surface marker for geometry and deformation checks.
 
-The shipping GLB has 65 bones, 22,174 triangles, 12 mesh groups and 17 keyframed animation clips, and is 1,286,024 bytes. glTF Transform 4.5.1 deduplicates and prunes with `--keep-attributes true` to retain the runtime jersey UVs. The unused-UV informational notices are expected for a material map applied at runtime. There are no validator errors or warnings.
+River’s current GLB has 65 bones, 30,450 triangles, 12 mesh groups and 17 keyframed animation clips, and is 1,666,980 bytes. Sky uses the same joint and clip contracts, has 30,782 triangles in 12 groups, and is 1,728,772 bytes. glTF Transform 4.5.1 deduplicates and prunes with `--keep-attributes true` to retain the runtime jersey UVs. The unused-UV informational notices are expected for a material map applied at runtime. There are no validator errors or warnings.
 
 The GLB remains importable in Blender via **File → Import → glTF 2.0**. No `.blend` source or bespoke sports motion capture is claimed. The import has a plain jersey until its dynamic artwork is applied by the game. The source base remains separate from the shipping asset for reproducibility.
 
@@ -65,7 +65,7 @@ Sky uses Quaternius's authored **Superhero Female** base from the free **Univers
 
 https://github.com/NafisRayan/Animate-Rigged-Humanoid-No-Blender/tree/5821923af517ac5fdc82505faa92a0d575fc1b1a/Universal%20Base%20Characters%5BStandard%5D/Universal%20Base%20Characters%5BStandard%5D/Base%20Characters/Godot%20-%20UE
 
-`scripts/character-source.mjs` embeds the source buffer for reproducible loading without its original texture dependencies, and rebinds body/eyes/brows onto River's rest joints by bone name and weighted bind transforms. `build-player.mjs` adds the original continuous CourtIQ kit, fitted trainers and tied-back hair. Cloth front shaping bridges the jersey surface. Both assets use the same 17 animation contracts. Iris surfaces are now fitted to each source eye instead of using protruding black spheres.
+`scripts/character-source.mjs` embeds the source buffer for reproducible loading without its original texture dependencies, and rebinds body/eyes/brows onto River's rest joints by bone name and weighted bind transforms. `build-player.mjs` adds the original continuous CourtIQ kit, fitted trainers and tied-back hair. Cloth front shaping bridges the jersey surface. Both assets use the same 17 animation contracts. The original iris map follows each source eye’s UV coordinates.
 
 `npm run build:player` rebuilds both via `build-characters.mjs`. The original asset URL remains River; Sky ships as `public/assets/player/athlete-sky.glb`. Normal production builds use the checked-in GLBs. No paid assets, purchases or AI generation services were used.
 
@@ -77,3 +77,13 @@ adedf28000a0716f689b009a70314506fc62f827498f77ba852acb5610f3f3f4  Superhero_Fema
 ```
 
 The eight small `portrait-*.png` chooser images are local renders of the shipping GLBs, captured from Player Lab and cropped to the face. They follow the selected colour palette and add no rendering loop or external image/generation dependency to the lobby.
+
+## Athlete materials and tailoring
+
+The skin colour, tangent-space normal and iris textures come from the same CC0 Universal Base Characters pack and pinned mirror above. Run `python3 scripts/build-athlete-textures.py "/path/to/Base Characters/Godot - UE"` with Pillow to regenerate the five WebP maps. The colour conversion keeps regional differences in lips, cheeks, ears and muscles while allowing the in-game complexion picker to tint both athletes. The maps load once per browser session.
+
+The asset builder shapes River’s jaw, Sky’s cheekbones, shirt drape, side seams, calves and shoe lasts. `scripts/athlete-sculpt.mjs` builds fitted hair, the removable sweatband and shoe detailing. The shorts’ inner rise shares a portion of the pelvis weight for crouched defensive poses. All uniform and skin geometry uses the shared animation rig. The eight transparent 128 × 128 chooser portraits were rendered from these assets at the four selectable palettes.
+
+### Streetball material
+
+The match ball uses two original texture maps baked by `scripts/build-ball-material.py`. The colour map includes eight leather panels, moulded channels and a CourtIQ stamp. The height map carries the seam depth and pebble relief into the game lighting. Rebuild with Python and Pillow from the repository root.

@@ -106,6 +106,27 @@ describe("possession presentation", () => {
           expect(camera.snapshot().mode).toBe("hang");
         }
   });
+  it("keeps both athletes inside the portrait frame during a hard cut to either wing", () => {
+    const engine = match(), camera = new CourtCameraController(390 / 844);
+    camera.resize(390, 844);
+    function tick() {
+      camera.update({ phase: "Possession", players: engine.players, ballPos: engine.getBallPosition3D(),
+        reducedMotion: false, coastalCourt: true, deltaSec: 1/60 });
+    }
+    for (let i = 0; i < 90; i++) tick();
+    for (const wing of [1,-1]) {
+      engine.players[0].x = wing * 4.4;
+      engine.players[0].z = -2.1;
+      engine.players[1].x = -wing * .6;
+      tick();
+      const subjects = camera.snapshot().subjects;
+      expect(subjects).toHaveLength(6);
+      for (const point of subjects) {
+        expect(point.x).toBeGreaterThan(.12);
+        expect(point.x).toBeLessThan(.88);
+      }
+    }
+  });
   it("keeps reduced-motion framing steady through a dunk, swat and impact", () => {
     const engine = match(),
       camera = new CourtCameraController(16 / 9);

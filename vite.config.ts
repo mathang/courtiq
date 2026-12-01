@@ -3,6 +3,20 @@ import path from 'node:path';
 
 export default defineConfig({
   root: '.',
+  plugins: [{
+    name: 'dunk-film-directory-index',
+    configureServer(server) {
+      // Vite's SPA fallback intercepts directory indexes in public during development.
+      server.middlewares.use((request, response, next) => {
+        if (request.url === '/dunks') {
+          response.writeHead(301, { Location: '/dunks/' }).end();
+          return;
+        }
+        if (request.url?.split('?')[0] === '/dunks/') request.url = request.url.replace('/dunks/', '/dunks/index.html');
+        next();
+      });
+    },
+  }],
   resolve: {
     alias: {
       '@shared': path.resolve(__dirname, 'shared'),

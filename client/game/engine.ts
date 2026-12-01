@@ -11,6 +11,7 @@ import { getAirPose } from '../../shared/rules/streetMoves';
 import { BallVisualController } from './animation/ballTrajectory';
 import { PlantMarks } from './animation/plantMarks';
 import { drawBlacktopPaint } from './court/blacktopPaint';
+import { VenueCameras, portraitTurn, type VenueView } from './camera/venueCameras';
 import { CourtCameraController } from './camera/courtCamera';
 import { PlayerCharacter3D } from './characters/playerCharacter';
 import { CourtIqArena3D } from './court/arena';
@@ -40,6 +41,7 @@ export class CourtIqRenderer {
   private scene: THREE.Scene | null = null;
   private keyLight: THREE.DirectionalLight | null = null;
   private cameraCtrl: CourtCameraController | null = null;
+  private readonly venueCameras = new VenueCameras();
   private arena: CourtIqArena3D | null = null;
   private plantMarks: PlantMarks | null = null;
   private tacticalBlacktop: HTMLCanvasElement | null = null;
@@ -171,37 +173,34 @@ export class CourtIqRenderer {
   }
 
   private initFallback2D(): void {
-    this.container.innerHTML = '';
-    const canvas = document.createElement('canvas');
+    const canvas = this.fallbackCanvas ?? document.createElement('canvas');
+    this.container.replaceChildren(canvas);
     canvas.width = this.container.clientWidth || window.innerWidth;
     canvas.height = this.container.clientHeight || window.innerHeight;
     canvas.style.width = '100%';
     canvas.style.height = '100%';
-    this.container.appendChild(canvas);
     this.fallbackCanvas = canvas;
     this.fallbackCtx = canvas.getContext('2d');
   }
 
   public setQualityMode(mode: RenderQualityMode): void {
-    if (mode === this.qualityMode) return;
-    this.qualityMode = mode;
-
-    if (mode === 'fallback2d' || !this.webglAvailable) {
-      if (this.renderer) {
-        this.forecastDecal?.dispose();
-        this.forecastDecal = null;
-        this.renderer.dispose();
-        this.renderer = null;
-      }
+    const availableMode = this.webglAvailable ? mode : 'fallback2d';
+    if (availableMode === this.qualityMode) return;
+    this.qualityMode = availableMode;
+    if (availableMode === 'fallback2d') {
       this.initFallback2D();
       return;
     }
-
     if (!this.renderer) {
       this.initWebGLOrFallback();
       return;
     }
-
+    // Switching between the two views should keep the loaded characters, court
+    // and observing callbacks alive exactly once, including during a possession.
+    if (this.renderer.domElement.parentElement !== this.container) {
+      this.container.replaceChildren(this.renderer.domElement);
+      this.handleResize();
+    }
     this.renderer.setPixelRatio(
       mode === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     );
@@ -210,6 +209,14 @@ export class CourtIqRenderer {
       this.keyLight.castShadow = mode === 'high';
     }
     this.arena?.setQualityMode(mode === 'low');
+  }
+
+  public get canViewCourtside(): boolean {
+    return this.course === 'SPX100' && this.qualityMode !== 'fallback2d' && !!this.renderer && this.webglAvailable;
+  }
+  public setVenueView(view: VenueView | null): void {
+    this.venueCameras.select(view, this.scene);
+    this.arena?.setCameraFocus(view === 'surf' || view === 'dolphins' ? view : null);
   }
 
   public setCourse(course: CourseCode): void {
@@ -292,6 +299,7 @@ export class CourtIqRenderer {
     return {
       campaign: { looks: this.campaignLooks, dunkTier: this.dunkTier, activeSignature: this.activeSignature, meteor: this.meteorScale, fireworks: this.fireworkTime > 0, coachSlump: this.coachSlump, victoryFireworks: this.victoryFireworks },
       camera: this.cameraCtrl?.snapshot(),
+      courtsideView: this.venueCameras.view,
       rendering: {
         mode: this.qualityMode,
         drawCalls: this.renderer?.info.render.calls ?? 0,
@@ -441,6 +449,7 @@ export class CourtIqRenderer {
       deltaSec: realDeltaSec,
       onFire: attacker.onFire || this.meteorScale > .01,
       comboCount: attacker.trickCombo,
+      heldForDunk: attacker.finishKind === 'dunk' && attacker.finishResolutionSec < .30,
     });
 
     this.plantMarks?.update(state.players, realDeltaSec, this.course === 'SPX100' && state.phase === 'Possession' && !state.reducedMotion);
@@ -457,10 +466,20 @@ export class CourtIqRenderer {
       safeBottom: this.overlayBounds.bottom,
     });
 
+    const venueCamera = this.venueCameras.view && state.phase === 'Lobby' && this.canViewCourtside;
+    const portrait = venueCamera && (this.venueCameras.view==='player' || this.venueCameras.view==='rival') ? this.venueCameras.view : null;
+    this.ballCtrl.group.visible = !portrait;
+    if (portrait) {
+      this.chars[0].poseCourtside(portraitTurn.player, state.reducedMotion ? 0 : Math.sin(nowSec * 1.3));
+      this.chars[1].poseCourtside(portraitTurn.rival, state.reducedMotion ? 0 : Math.sin(nowSec * 1.2 + 1.6));
+    }
+    if (venueCamera) {
+      this.venueCameras.update(state.players, this.cameraCtrl.camera.aspect, realDeltaSec, state.reducedMotion);
+    }
     if (draw) {
       this.forecastDecal?.update(attacker, state.players[state.attackerSlot === 0 ? 1 : 0],
         this.currentForecast, this.cameraCtrl.camera);
-      this.renderer.render(this.scene, this.cameraCtrl.camera);
+      this.renderer.render(this.scene, venueCamera ? this.venueCameras.camera : this.cameraCtrl.camera);
     }
   }
 

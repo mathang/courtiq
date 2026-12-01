@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { createBasketballAnimations } from './player-animations.mjs';
+import { buildAthleteHair, tailorShoe } from './athlete-sculpt.mjs';
 import { loadSkySource, geometryOnSharedRig } from './character-source.mjs';
 
 const character = process.argv.includes('--character=sky') ? 'sky' : 'river';
@@ -54,13 +55,14 @@ for (const [name, color, roughness] of [
   ["KitNavy", "#101e38", 0.94],
   ["TeamAccent", "#ffbd2d", 0.85],
   ["Ivory", "#f5f0e6", 0.82],
-  ["Hair", "#211713", 0.96],
+  ["Hair", "#251c19", 0.78],
   ["Brow", "#211713", 0.96],
   ["Shorts", "#101e38", 0.94],
   ["ShortsAccent", "#ffbd2d", 0.85],
   ["Headband", "#ffbd2d", 0.85],
   ["ArmSleeve", "#101e38", 0.94],
   ["Uniform", "#ffffff", 0.86],
+  ["BandFabric", "#edbc46", 0.93],
   ["Eyes", "#f5eee7", 0.4],
   ["Pupils", "#251d19", 0.5],
   ["Sole", "#c9c3b6", 0.85],
@@ -69,7 +71,7 @@ for (const [name, color, roughness] of [
     name,
     new THREE.MeshStandardMaterial({ name, color, roughness }),
   );
-materials.get("Uniform").vertexColors = true;
+for (const name of ['Uniform','Hair','BandFabric']) materials.get(name).vertexColors = true;
 const uniformZones = ["KitNavy", "Shorts", "ShortsAccent", "Headband", "ArmSleeve"];
 const clamp = THREE.MathUtils.clamp;
 const smooth = (a, b, x) => {
@@ -96,22 +98,72 @@ for (let i = 0; i < positions.count; i++) {
         fabric * (character === 'sky' ? 0.82 : 0.45) * smooth(0.015, 0.07, z),
       );
   }
-  if (y > 0.625 && y < 1.025) {
-    const fabric = smooth(0.625, 0.7, y) * (1 - smooth(0.94, 1.025, y));
-    const hip = Math.sign(x) * 0.114;
-    nx += ((x - hip) * 0.3 + Math.sign(x) * 0.008) * fabric;
-    nz += (z + 0.035) * 0.25 * fabric;
+  const ax = Math.abs(x);
+  // A singlet bridges the waist and falls away from the abdomen. The underlying
+  // single surface keeps the hem attached to the shorts through a hard cut.
+  if (ax < .265 && y >= .98 && y <= 1.52) {
+    const cloth = smooth(.98,1.03,y) * (1-smooth(1.37,1.52,y));
+    const sideWeight = smooth(.06,.17,ax);
+    const ripple = .004*Math.sin(38*x+19*y) + .003*Math.sin(56*x-25*y);
+    nx += Math.sign(x) * cloth * sideWeight * (character === 'sky' ? .023 : .018);
+    nz += Math.sign(z+.012) * cloth * (.009 + ripple);
+  }
+  if (ax < .31 && y >= .60 && y < 1.03) {
+    const thigh = smooth(.60,.69,y) * (1-smooth(.94,1.03,y));
+    const legAxis = Math.sign(x)*.103;
+    // Straight side seams and a lean seat allow the stance to read through the kit.
+    // Keep a little ease near the hem without adding radius at the hip crease.
+    const hem = smooth(.63,.66,y)*(1-smooth(.67,.78,y));
+    nx += (x-legAxis)*(-.12*thigh+.04*hem);
+    nz += (z+.030)*(-.19*thigh+.035*hem);
+    const outer = smooth(.13,.225,ax);
+    nx -= Math.sign(x)*outer*thigh*.010;
+  }
+  if (ax<.23 && y>.20 && y<.625) {
+    const calf=smooth(.20,.36,y)*(1-smooth(.45,.625,y));
+    nx += (x - Math.sign(x)*.105)*.12*calf;
+    nz += (z+.034)*.08*calf;
+  }
+  // Adjust the base sculpt in head-local bands, leaving sockets and the animated neck rooted.
+  if (y>1.585 && y<1.716 && ax<.102) {
+    const jaw = smooth(1.585,1.613,y)*(1-smooth(1.638,1.664,y));
+    const cheek = smooth(1.636,1.667,y)*(1-smooth(1.68,1.704,y));
+    const side = smooth(.028,.065,ax), front = smooth(-.017,.06,z);
+    nx += Math.sign(x)*side*front*(character === 'sky' ? -.0015*jaw+.0045*cheek : .006*jaw+.002*cheek);
+    nz += front*((1-side)*jaw*(character==='sky'?.001:.0045)+side*cheek*.003);
   }
   positions.setXYZ(i, nx, y, nz);
 }
+const originalNormals=source.attributes.normal.clone();
 source.computeVertexNormals();
+for(let i=0;i<positions.count;i++) {
+  const x=rest[i*3], y=rest[i*3+1];
+  if(y>1.52 || y<.625 || Math.abs(x)>.31)
+    source.attributes.normal.setXYZ(i,originalNormals.getX(i),originalNormals.getY(i),originalNormals.getZ(i));
+}
 const normals = source.attributes.normal,
   js = source.attributes.skinIndex,
   ws = source.attributes.skinWeight;
+// Blend the central rise into the pelvis. An inner thigh following one leg exclusively
+// can fold almost double when the two hips flex independently in a defensive crouch.
+const pelvis = skeleton.bones.findIndex(b=>b.name==='pelvis');
+for (let i=0;i<positions.count;i++) {
+  const x=rest[i*3], y=rest[i*3+1];
+  const strength=.40*smooth(.785,.905,y)*(1-smooth(.96,1.02,y))*(1-smooth(.036,.122,Math.abs(x)));
+  if (!strength) continue;
+  const weights=new Map([[pelvis,strength]]);
+  for(let k=0;k<4;k++) {
+    const b=js.getComponent(i,k), w=ws.getComponent(i,k)*(1-strength);
+    weights.set(b,(weights.get(b)??0)+w);
+  }
+  const sorted=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4), total=sorted.reduce((v,p)=>v+p[1],0);
+  for(let k=0;k<4;k++){js.setComponent(i,k,sorted[k]?.[0]??0);ws.setComponent(i,k,(sorted[k]?.[1]??0)/total);}
+}
 const lerpArray = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
 function sourceVertex(i) {
   return {
     p: [positions.getX(i), positions.getY(i), positions.getZ(i)],
+    tex: [source.attributes.uv.getX(i), source.attributes.uv.getY(i)],
     r: Array.from(rest.slice(i * 3, i * 3 + 3)),
     n: [normals.getX(i), normals.getY(i), normals.getZ(i)],
     j: Array.from(js.array.slice(i * 4, i * 4 + 4)),
@@ -133,6 +185,7 @@ function interpolate(a, b, t) {
   const n = new THREE.Vector3(...lerpArray(a.n, b.n, t)).normalize().toArray();
   return {
     p: lerpArray(a.p, b.p, t),
+    tex: a.tex && b.tex ? lerpArray(a.tex,b.tex,t) : undefined,
     r: lerpArray(a.r, b.r, t),
     n,
     j: pairs.map(([j]) => j),
@@ -179,10 +232,15 @@ function emit(poly, material, frontSide) {
     for (const v of [poly[0], poly[t], poly[t + 1]]) {
       dst.position.push(...v.p);
       dst.normal.push(...v.n);
+      if (uniformZones.includes(material)) (dst.uv1 ??= []).push(...v.tex);
       dst.skinIndex.push(...v.j);
       dst.skinWeight.push(...v.w);
       const front = frontSide ?? v.r[2] > -0.02;
       // Continuous body UVs put artwork directly on the singlet, with no floating decal surface.
+      if (material === 'Skin') {
+        dst.uv.push(...v.tex);
+        continue;
+      }
       dst.uv.push(
         (front ? 0.25 : 0.75) + ((front ? 1 : -1) * v.r[0]) / 1.04,
         clamp((1.54 - v.r[1]) / 0.55, 0, 1),
@@ -233,8 +291,8 @@ for (let i = 0; i < source.index.count; i += 3) {
   if (garment.length) {
     const [accent, navy] = split(garment, ([x, y]) =>
       Math.max(
-        0.663 - y,
-        Math.abs(x) - (0.184 + 0.045 * smooth(0.65, 0.97, y)),
+        0.675 + 0.025*smooth(.16,.25,Math.abs(x)) - y,
+        Math.abs(x) - (0.164 + 0.062 * smooth(0.65, 0.97, y)),
       ),
     );
     emit(accent, "ShortsAccent");
@@ -263,7 +321,7 @@ function geometry(data) {
         ? new THREE.Uint16BufferAttribute(array, 4)
         : new THREE.Float32BufferAttribute(
             array,
-            name === "uv" ? 2 : name === "skinWeight" ? 4 : 3,
+            name === "uv" || name === "uv1" ? 2 : name === "skinWeight" ? 4 : 3,
           ),
     );
   g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
@@ -271,7 +329,7 @@ function geometry(data) {
 }
 function add(g, name, material, bone) {
   for (const key of Object.keys(g.attributes))
-    if (!["position", "normal", "uv", "color", "skinIndex", "skinWeight"].includes(key))
+    if (!["position", "normal", "uv", "uv1", "color", "skinIndex", "skinWeight"].includes(key))
       g.deleteAttribute(key);
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!g.attributes.uv)
@@ -328,34 +386,27 @@ for (const [material, data] of bodyParts) {
   add(g, "Body_Uniform", "Uniform");
 }
 original.removeFromParent();
-const eyeSurfaces = [];
 for (const [name, material] of [
   ["Eyebrows", "Brow"],
   ["Eyes", "Eyes"],
 ]) {
   const o = scene.getObjectByName(name);
   const detail = o.geometry.clone();
-  if (name === 'Eyes') {
-    const p = detail.attributes.position;
-    for (const side of [-1, 1]) {
-      const bounds = new THREE.Box3();
-      for (let i = 0; i < p.count; i++) if (Math.sign(p.getX(i)) === side) bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(p, i));
-      const center = bounds.getCenter(new THREE.Vector3()), size = bounds.getSize(new THREE.Vector3());
-      eyeSurfaces.push({ x: center.x, y: center.y, z: bounds.max.z, rx: Math.min(0.009, size.x * 0.24), ry: Math.min(0.009, size.y * 0.27) });
+  if (name === 'Eyebrows') {
+    const p=detail.attributes.position;
+    for (const side of [-1,1]) {
+      const bounds=new THREE.Box3();
+      for(let i=0;i<p.count;i++) if(Math.sign(p.getX(i))===side) bounds.expandByPoint(new THREE.Vector3().fromBufferAttribute(p,i));
+      const mid=bounds.getCenter(new THREE.Vector3());
+      for(let i=0;i<p.count;i++) if(Math.sign(p.getX(i))===side) {
+        const x=p.getX(i),y=p.getY(i);
+        p.setXYZ(i,x,mid.y+(y-mid.y)*.69-.0007,p.getZ(i)-.0016);
+      }
     }
+    detail.computeVertexNormals();
   }
   add(detail, "Detail_" + material, material);
   o.removeFromParent();
-}
-function sphere(x, y, z, rx, ry, rz, name, material, bone, segments = 16) {
-  const g = new THREE.SphereGeometry(
-    1,
-    segments,
-    Math.min(12, Math.max(5, segments / 2)),
-  );
-  g.scale(rx, ry, rz);
-  g.translate(x, y, z);
-  add(g, name, material, bone);
 }
 function tube(points, radius, name, material, bone) {
   const curve = new THREE.CatmullRomCurve3(
@@ -378,7 +429,10 @@ function shoeLoft(rings, name, material, bone, cap = false, paint = false) {
     for (let i = 0; i <= s; i++) {
       const [y, rx, rz, x, z] = rings[r],
         a = (i / s) * Math.PI * 2;
-      p.push(x + Math.cos(a) * rx, y, z + Math.sin(a) * rz);
+      const forward = Math.sin(a), length = rz * (forward > 0 ? .94 : .97);
+      const lastWidth = 1 - .12 * Math.max(0,-forward);
+      const toeSpring = y < .097 ? smooth(.045,.157, z+forward*length)*.0085 : 0;
+      p.push(x + Math.cos(a) * rx * lastWidth, y+toeSpring, z+forward*length);
       uv.push(i / s, r / (rings.length - 1));
       if (r < rings.length - 1 && i < s) {
         const j = r * (s + 1) + i;
@@ -434,15 +488,15 @@ function shoeLoft(rings, name, material, bone, cap = false, paint = false) {
         j: [fixed, 0, 0, 0],
         w: [1, 0, 0, 0],
       }));
-    let [toe, rest] = split(poly, ([, y, z]) => Math.min(z - 0.07, 0.115 - y));
+    let [toe, rest] = split(poly, ([x, y, z]) => Math.min(z - (0.098 + 0.018 * Math.cos((x-center)*30)), 0.092 - y));
     collect(toe, "Ivory");
     let [accent, base] = split(rest, ([x, y, z]) =>
       Math.min(
         Math.abs(x - center) - 0.056,
-        y - 0.076,
-        0.129 - y,
-        0.035 - z,
-        z + 0.076,
+        y - (0.073 - .18*z),
+        (0.105 - .27*z) - y,
+        0.037 - z,
+        z + 0.091,
       ),
     );
     collect(accent, "TeamAccent");
@@ -517,91 +571,9 @@ for (const sign of [-1, 1]) {
       }
     return height;
   }
-  for (let k = 0; k < 4; k++) {
-    const z = -0.025 + k * 0.022;
-    tube(
-      [-0.031, -0.015, 0, 0.015, 0.031].map((dx) => [
-        x + dx,
-        upperHeight(dx, z) + 0.003,
-        z,
-      ]),
-      0.0026,
-      "Shoe_Ivory",
-      "Ivory",
-      bone,
-    );
-  }
+  tailorShoe({x,sign,bone,upperHeight,tube});
 }
-const cap = new THREE.SphereGeometry(
-  1,
-  32,
-  16,
-  0,
-  Math.PI * 2,
-  0,
-  Math.PI * 0.53,
-);
-cap.scale(character === 'sky' ? 0.109 : 0.116, character === 'sky' ? 0.087 : 0.095, character === 'sky' ? 0.102 : 0.107);
-cap.translate(0, character === 'sky' ? 1.767 : 1.759, -0.009);
-add(cap, "Detail_Hair", "Hair", "Head");
-if (character === 'sky') {
-  // A compact tied-back silhouette stays clear of the shoulders and jersey.
-  sphere(0, 1.78, -0.126, 0.051, 0.048, 0.048, 'Detail_Hair', 'Hair', 'Head', 24);
-  for (let i = 0; i < 7; i++) {
-    const t = i / 6;
-    sphere((i % 2 ? -1 : 1) * 0.008, 1.759 - t * 0.115, -0.155 - t * 0.033,
-      0.026 - t * 0.008, 0.026, 0.025 - t * 0.007, 'Detail_Hair', 'Hair', 'Head', 12);
-  }
-  for (const side of [-1, 1]) for (let strand = 0; strand < 4; strand++) {
-    tube([
-      [side * (0.018 + strand * 0.019), 1.839 - strand * 0.006, 0.015],
-      [side * (0.027 + strand * 0.018), 1.827 - strand * 0.008, -0.045],
-      [side * (0.02 + strand * 0.015), 1.797 - strand * 0.008, -0.098],
-    ], 0.003, 'Detail_Hair', 'Hair', 'Head');
-  }
-} else for (let r = 0; r < 4; r++)
-  for (let k = 0; k < 12; k++) {
-    const theta = (k / 12) * Math.PI * 2 + (r % 2) * 0.2,
-      a = ((r + 0.5) / 4) * 1.42;
-    sphere(
-      0.109 * Math.sin(a) * Math.cos(theta),
-      1.762 + 0.091 * Math.cos(a),
-      -0.009 + 0.101 * Math.sin(a) * Math.sin(theta),
-      0.018,
-      0.016,
-      0.018,
-      "Detail_Hair",
-      "Hair",
-      "Head",
-      8,
-    );
-  }
-for (const eye of eyeSurfaces) {
-  sphere(
-    eye.x,
-    eye.y,
-    eye.z - 0.002,
-    eye.rx,
-    eye.ry,
-    0.0025,
-    "Detail_Pupils",
-    "Pupils",
-    "Head",
-    12,
-  );
-  sphere(
-    eye.x - 0.002,
-    eye.y + 0.002,
-    eye.z + 0.0007,
-    0.0013,
-    0.0013,
-    0.0006,
-    "Shoe_Ivory",
-    "Ivory",
-    "Head",
-    8,
-  );
-}
+buildAthleteHair(character,add);
 let triangles = 0;
 for (const [name, { material, geometries }] of parts) {
   const merged = mergeGeometries(geometries, false);

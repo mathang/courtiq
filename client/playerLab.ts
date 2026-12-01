@@ -46,14 +46,13 @@ stage.position.set(
 );
 scene.add(stage);
 stage.add(character.root);
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ canvas: host.querySelector("canvas")!, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
-host.append(renderer.domElement);
 const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 60);
 camera.position.set(2.7, 1.85, 4.5);
 const orbit = new OrbitControls(camera, renderer.domElement);

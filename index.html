@@ -124,6 +124,10 @@
             <div class="venue-caption">
               <p id="venue-course">SPX101 · Sport &amp; exercise science</p>
               <h2 id="venue-title">Campus Arena</h2>
+              <button type="button" id="btn-venue-cameras" class="venue-camera-entry" aria-haspopup="dialog" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h5l2-3h4l2 3h5v13H3z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="3.8" stroke="currentColor" stroke-width="1.7"/></svg>
+                Courtside cameras
+              </button>
             </div>
           </header>
           <div class="lobby-card">
@@ -269,6 +273,7 @@
       <!-- Slow-Motion Question Duel Overlay (Lower Screen HTML over 3D Canvas) -->
       <section id="question-overlay" class="question-overlay hidden" aria-label="Slow-Motion Question Duel" aria-live="polite">
         <div class="question-panel" role="region" aria-label="Question and answer options">
+          <div class="question-scroll-body">
           <div class="question-top-bar">
             <div class="question-badges">
               <span id="q-course-badge" class="q-badge primary">SPX101 • Week 9</span>
@@ -278,7 +283,7 @@
             </div>
 
             <div class="question-timer-cluster">
-              <span id="q-reading-pill" class="reading-pill">📖 Reading Period...</span>
+              <span id="q-reading-pill" class="reading-pill">Read</span>
               <span id="q-timer-text" class="q-timer-text">12.0s</span>
             </div>
           </div>
@@ -314,6 +319,7 @@
             </button>
           </div>
 
+          </div>
           <div class="question-footer-status">
             <div id="q-your-status" class="duel-participant-status">
               ⏳ Select one option (<kbd>1</kbd>–<kbd>4</kbd> or tap)
@@ -581,6 +587,22 @@
         <p id="coach-defeat-line" class="hidden" role="status"></p>
         <button id="btn-skip-coach-defeat" type="button" class="campaign-action">View results</button>
       </section>
+
+      <dialog id="venue-viewer" class="venue-viewer" aria-labelledby="venue-viewer-title">
+        <header class="venue-view-head">
+          <div><p>Alexandra Headland</p><h2 id="venue-viewer-title">Courtside cameras</h2></div>
+          <button type="button" id="venue-back" aria-label="Return to lobby">← Lobby</button>
+        </header>
+        <footer class="venue-view-foot">
+          <div class="venue-view-selector" role="group" aria-label="Choose camera">
+            <button type="button" data-venue-view="player" aria-pressed="true" autofocus>Your player</button>
+            <button type="button" data-venue-view="rival" aria-pressed="false">Rival</button>
+            <button type="button" data-venue-view="surf" aria-pressed="false">Point break</button>
+            <button type="button" data-venue-view="dolphins" aria-pressed="false">Dolphin pod</button>
+          </div>
+          <button id="venue-play" type="button">Start practice <span aria-hidden="true">→</span></button>
+        </footer>
+      </dialog>
 
       <dialog id="coach-film" class="coach-film" aria-labelledby="film-title">
         <div class="film-head">

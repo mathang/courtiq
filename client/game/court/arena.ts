@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { COURT_GEOMETRY } from '../../../shared/config/balance';
-import { makeChainNet, makePostWrap } from './outdoorHoop';
+import { makeChainNet, makePostWrap, makeSteelNet } from './outdoorHoop';
 import { drawBlacktopPaint } from './blacktopPaint';
 import { buildAlexHeadland } from './alexHeadland';
 import type { CourseCode } from '../../../shared/content/courses';
@@ -22,6 +22,7 @@ export class CourtIqArena3D {
   private beachSurround: ReturnType<typeof buildAlexHeadland> | null = null;
   private lowDetailCoast = false;
   private readonly campusFloor: THREE.CanvasTexture;
+  private grain: THREE.Texture | null = null;
   private beachFloor: THREE.CanvasTexture | null = null;
   private readonly floorMaterial: THREE.MeshStandardMaterial;
 
@@ -30,6 +31,7 @@ export class CourtIqArena3D {
   private ledBorderMat: THREE.MeshStandardMaterial;
 
   private netMesh: THREE.Mesh;
+  private steelNet: ReturnType<typeof makeSteelNet> | null = null;
   private netWireMesh: THREE.Mesh;
   private readonly postPad: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
   private readonly indoorPad: THREE.MeshStandardMaterial;
@@ -366,13 +368,38 @@ export class CourtIqArena3D {
     this.buildArticulatedCrowd(lowQuality ? 18 : 52);
   }
 
+  public setCameraFocus(view: 'surf'|'dolphins'|null): void {
+    this.beachSurround?.setCameraFocus(view);
+  }
+
   public setCourse(course: CourseCode): void {
     const beach = course === 'SPX100';
     if (beach && !this.beachSurround) {
       this.beachSurround = buildAlexHeadland(this.lowDetailCoast);
       this.beachFloor = this.createCourtFloorTexture(true);
+      const beachFloor = this.beachFloor;
+      this.grain = new THREE.TextureLoader().load('/assets/courts/blacktop/aggregate.webp', (map) => {
+        // Bond the paint and pavement visually, including the lane and white lines.
+        const ctx = (beachFloor.image as HTMLCanvasElement).getContext('2d')!;
+        const pattern = ctx.createPattern(map.image, 'repeat');
+        if (!pattern) return;
+        ctx.save();
+        pattern.setTransform(new DOMMatrix().scale(.48));
+        ctx.globalCompositeOperation = 'soft-light';
+        ctx.globalAlpha = .53;
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.restore();
+        beachFloor.needsUpdate = true;
+      });
+      this.grain.wrapS = this.grain.wrapT = THREE.RepeatWrapping;
+      this.grain.repeat.set(18.4 / 2.2, 16.8 / 2.2);
+      this.grain.anisotropy = 4;
       this.outdoorPad = new THREE.MeshStandardMaterial({ map: makePostWrap(), roughness: .76 });
       this.chainTexture = makeChainNet();
+      this.steelNet = makeSteelNet(COURT_GEOMETRY.rimRadiusM * .98);
+      this.steelNet.mesh.position.z = this.netMesh.position.z;
+      this.rimPivot.add(this.steelNet.mesh);
       this.group.add(this.beachSurround.group);
     }
     this.campusSurround.visible = !beach;
@@ -380,9 +407,19 @@ export class CourtIqArena3D {
     this.postPad.material = beach ? this.outdoorPad! : this.indoorPad;
     (this.netMesh.material as THREE.MeshBasicMaterial).map = beach ? this.chainTexture : this.cordTexture;
     this.netWireMesh.visible = !beach;
+    this.setNetDetail(beach);
     this.floorMaterial.map = beach ? this.beachFloor : this.campusFloor;
+    this.floorMaterial.bumpMap = beach && !this.lowDetailCoast ? this.grain : null;
+    this.floorMaterial.bumpScale = .017;
+    this.floorMaterial.needsUpdate = true;
     this.floorMaterial.roughness = beach ? .96 : .24;
     this.floorMaterial.metalness = beach ? 0 : .08;
+  }
+
+  private setNetDetail(beach: boolean): void {
+    const linked = beach && !this.lowDetailCoast && this.steelNet !== null;
+    if (this.steelNet) this.steelNet.mesh.visible = linked;
+    this.netMesh.visible = !linked;
   }
 
   public setBackboardVisible(visible: boolean): void {
@@ -392,6 +429,9 @@ export class CourtIqArena3D {
   public setQualityMode(lowQuality: boolean): void {
     this.lowDetailCoast = lowQuality;
     this.beachSurround?.setLowQuality(lowQuality);
+    this.setNetDetail(Boolean(this.beachSurround?.group.visible));
+    this.floorMaterial.bumpMap = this.beachSurround?.group.visible && !lowQuality ? this.grain : null;
+    this.floorMaterial.needsUpdate = true;
     this.disposeCrowdMeshes();
     this.buildArticulatedCrowd(lowQuality ? 18 : 52);
   }
@@ -614,6 +654,8 @@ export class CourtIqArena3D {
       }
       posAttr.needsUpdate = true;
     }
+
+    if (this.steelNet) this.steelNet.pulse.value = reducedMotion ? 0 : Math.min(1, this.netSwishTimer / .75);
 
     if (this.crowdCheerTimer > 0) {
       this.crowdCheerTimer = Math.max(0, this.crowdCheerTimer - deltaSec);

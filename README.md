@@ -15,13 +15,15 @@
 
 ---
 
-## Alexandra Headland Blacktop preview
+## Alexandra Headland Blacktop
 
-Open the [Alexandra Headland preview](https://blacktop-lab--courtiq-spx101.netlify.app/?course=SPX100&difficulty=hard) and choose **Start practice match**. Surf rolls in behind the baseline. Two surfers ride the swell, crabs cross the sand and dolphins occasionally breach. High and Low graphics both show the foreshore. Reduced Motion holds the scene still.
+Choose **Start practice match** to play on Hard, or open **Courtside cameras** from the SPX100 lobby for close-ups of your athlete, the rival, the point break and the dolphin pod. Both 3D quality modes show the foreshore. Reduced Motion holds the scene still. [Play Alexandra Headland](https://courtiq-spx101.netlify.app/?course=SPX100&difficulty=hard)
+
+Review the four standard dunks and twelve campaign signatures in the film room. Each recording includes the normal game camera as an inset and a close inspection angle. Controls allow quarter speed and single-frame steps. [Open the dunk film room](https://courtiq-spx101.netlify.app/dunks/)
 
 **Try a coaching experiment.** Take the ball wide, then sprint back toward the rim. Open **Coach film** and use the observed trail to predict the next move. Reveal the attacker’s actual endpoint, the defender’s forecast and its intended guarding position. Try the same opening again, this time pulling up early. Which cue convinced the defender to commit? Choose **Compare five similar plays** to see how a second model trained on simulated plays handles the same cut. [Nori and movement-model experiment](docs/movement-forecast-benchmark.md)
 
-Hard reads movement with a 120 ms delay. Its adaptive model adjusts the weight it gives to continuing, braking and turning towards the rim. The defender also has to move into position and make contact. Nine attacking patterns were replayed at four update rates, and the wide drive and early pull-up were repeated with browser keyboard controls. [Defence playtest](docs/verification/2026-12-01-blacktop/defence-playtest.md)
+Hard reads movement with a 120 ms delay. Its adaptive model adjusts the weight it gives to continuing, braking and turning towards the rim. The defender also has to move into position and make contact. Nine attacking patterns were replayed at four update rates, and the wide drive and early pull-up were repeated with browser keyboard controls. [Defence playtest](docs/verification/2026-12-01-blacktop/defence-playtest.md) · [Five-round release playtest and film verification](docs/verification/2026-12-01-blacktop/production-playtests.md)
 
 ## Current release: play CourtBot
 

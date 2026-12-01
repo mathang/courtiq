@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COSMETICS, type CampaignProgress, type RewardHair } from '../../../shared/campaign/progression';
 import type { JerseyPattern, PlayerProfile } from '../../../shared/config/playerProfile';
 import type { RivalHair } from '../../../shared/config/rivalAppearance';
@@ -85,40 +86,40 @@ export function addRosterHair(avatar: THREE.Object3D, colour: string, style: Riv
 
   const curls = style === 'curl' || style === 'high';
   const tied = style === 'braid' || style === 'tied';
-  const joints = curls ? 28 : tied ? 12 : style === 'swept' ? 8 : 6;
-  const geometry = new THREE.SphereGeometry(1, 12, 8);
-  const hair = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({ color: colour, roughness: .92 }), joints);
-  const strand = new THREE.Object3D();
-  strand.position.set(0, 1.775, -.010);
-  strand.scale.set(.114, style === 'crop' ? .050 : .090, .104);
-  strand.updateMatrix();
-  hair.setMatrixAt(0, strand.matrix);
-
-  for (let i = 1; i < joints; i++) {
-    if (curls) {
-      const angle = i * 2.4;
-      const r = .025 + .065 * Math.sqrt(i / joints);
-      const lift = style === 'high' ? .04 : 0;
-      strand.position.set(Math.cos(angle) * r, 1.836 + lift - r * .22, -.013 + Math.sin(angle) * r);
-      strand.scale.set(.038, .037, .036);
-    } else if (tied) {
-      const braid = (i - 1) % 2 === 0 ? -1 : 1;
-      const step = Math.floor((i - 1) / 2);
-      strand.position.set(style === 'braid' ? braid * (.081 - .006 * step) : braid * .014, 1.752 - step * .028, -.102 - step * .012);
-      strand.scale.set(.023, .035, .026);
-    } else {
-      const sweep = style === 'swept';
-      const x = (i / joints - .5) * .162;
-      strand.position.set(x, 1.809 + .022 * Math.cos(x * 12), sweep ? -.018 : .004);
-      strand.rotation.z = sweep ? -.32 : -.15;
-      strand.scale.set(.031, sweep ? .044 : .025, .078 - .2 * Math.abs(x));
-    }
-    strand.updateMatrix();
-    hair.setMatrixAt(i, strand.matrix);
+  const parts: THREE.BufferGeometry[] = [];
+  const crown = new THREE.SphereGeometry(1,48,22,0,2*Math.PI,0,Math.PI/2);
+  const positions = crown.attributes.position;
+  const uv = crown.attributes.uv;
+  for (let i=0;i<positions.count;i++) {
+    const a=uv.getX(i)*2*Math.PI, t=1-uv.getY(i);
+    const front=Math.cos(a), side=Math.sin(a);
+    const polar=t*(1.27+.32*(1-front)+.12*Math.abs(side));
+    const fuzz=curls ? .0015*(Math.sin(a*18+3*t)+Math.sin(83*t+5*Math.cos(a*5))) : 0;
+    const lift=style==='high' ? .030 : style==='swept' ? .012+.013*front : 0;
+    positions.setXYZ(i,
+      side*Math.sin(polar)*(.090+fuzz)+(style==='swept' ? .014*(1-t) : 0),
+      1.725+Math.cos(polar)*(.102+fuzz+lift),
+      -.013+front*Math.sin(polar)*(.105+fuzz));
   }
-  hair.castShadow = true;
+  crown.computeVertexNormals(); parts.push(crown);
+  if (tied) {
+    const braids=style==='braid' ? [-1,1] : [0];
+    for(const group of braids) for(let lock=0;lock<3;lock++) {
+      const points=[];
+      for(let i=0;i<=18;i++) {
+        const t=i/18, a=t*11+lock*2*Math.PI/3, radius=.013*(1-.7*t);
+        points.push(new THREE.Vector3(group*(.057-.008*t)+Math.cos(a)*radius,
+          1.736-t*.135, -.095-.071*t+Math.sin(a)*radius));
+      }
+      parts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),20,.010,6,false));
+    }
+  }
+  const combined=mergeGeometries(parts)!;
+  parts.forEach(part=>part.dispose());
+  const hair=new THREE.Mesh(combined,new THREE.MeshStandardMaterial({color:colour,roughness:.86}));
+  hair.castShadow=true;
   avatar.add(hair);
-  avatar.updateWorldMatrix(true, true);
+  avatar.updateWorldMatrix(true,true);
   head.attach(hair);
   return hair;
 }

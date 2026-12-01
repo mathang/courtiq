@@ -458,3 +458,18 @@ select {
     scroll-behavior: auto;
   }
 }
+
+[data-webgl-only][hidden] {
+  display: none;
+}
+#player-stage.portrait-preview {
+  display: grid;
+  place-items: center;
+  touch-action: auto;
+}
+.portrait-preview img {
+  width: clamp(128px, 22vw, 224px);
+  aspect-ratio: 1;
+  margin-top: 60px;
+  object-fit: contain;
+}
