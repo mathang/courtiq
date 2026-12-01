@@ -60,14 +60,17 @@ export class BasketballAnimator {
     const idle = attacker ? "court_idle" : "court_defend";
     let time: number | null = null;
     if (p.finishKind === "dunk") {
-      const flight = dunkTiming(p.campaignDunkLevel);
+      const flight = dunkTiming(p.campaignDunkLevel,p.dunkStyle);
       if (p.finishResolutionSec >= flight.rimResolutionSec) {
         const landClipSec = flight.landingResolutionSec - flight.rimResolutionSec + .42;
         const sinceRim = p.finishResolutionSec - flight.rimResolutionSec;
         this.active = sinceRim < landClipSec ? "court_land" : idle;
         time = Math.min(1, sinceRim / landClipSec);
       } else {
-        this.active = "court_dunk_" + p.dunkStyle;
+        // The signature hand, knee and heel targets are layered over the closest authored gather.
+        const base = p.dunkStyle==='two-hand-tomahawk' ? 'tomahawk'
+          : p.dunkStyle==='between-the-legs'||p.dunkStyle==='backboard-self-oop' ? 'windmill' : p.dunkStyle;
+        this.active = "court_dunk_" + base;
         time = .16 * Math.min(1, p.finishElapsedSec / flight.gatherSec) + .84 * dunkFlightClock(p, flight) / flight.rimSec;
       }
     } else if (p.finishKind === "jump") {

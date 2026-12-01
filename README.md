@@ -17,7 +17,7 @@
 
 During a 3D match, choose **Camera** for Broadcast, Sideline or Baseline. Press **C** to cycle as you play. CourtIQ remembers your angle on this browser.
 
-The four standard dunks have a 1.84 m rise. Each campaign unlock adds one third of that height, up to Meteor at 9.20 m. The jump model uses gravity of 9.81 m/s². A higher dunk takes longer to play so its flips stay readable. Open **Dunk biomechanics** after a dunk to see the takeoff velocity, airtime and horizontal distance for that attempt.
+The seven standard dunks have a 1.84 m rise. Each campaign unlock adds one third of that height, up to Meteor at 9.20 m. The jump model uses gravity of 9.81 m/s². A higher dunk takes longer to play so its flips stay readable. Open **Dunk biomechanics** after a dunk to see the takeoff velocity, airtime and horizontal distance for that attempt.
 
 ## SPX101 Campus Arena
 
@@ -27,7 +27,7 @@ Choose **Start practice match** to play in the Sunshine Coast Fieldhouse. Select
 
 Choose **Start practice match** to play on Hard, or open **Courtside cameras** from the SPX100 lobby for close-ups of your athlete, the rival, the point break and the dolphin pod. Both 3D quality modes show the foreshore. Reduced Motion holds the scene still. [Play Alexandra Headland](https://courtiq-spx101.netlify.app/?course=SPX100&difficulty=hard)
 
-Review the four standard dunks and twelve campaign signatures in the film room. Each recording includes the normal game camera as an inset and a close inspection angle. Controls allow quarter speed and single-frame steps. [Open the dunk film room](https://courtiq-spx101.netlify.app/dunks/)
+Review the seven standard dunks and twelve campaign signatures in the film room. Each recording includes the normal game camera as an inset and a close inspection angle. Jump to the hand change, board contact, two-hand cock or Meteor transformation in the corresponding recording. Quarter speed and single-frame steps are available for every dunk. [Open the dunk film room](https://courtiq-spx101.netlify.app/dunks/)
 
 Hard reads movement with a 120 ms delay. Its adaptive model adjusts the weight it gives to continuing, braking and turning towards the rim. The defender also has to move into position and make contact. Nine attacking patterns were replayed at four update rates, and the wide drive and early pull-up were repeated with browser keyboard controls. [Movement-model benchmark](docs/movement-forecast-benchmark.md) · [Defence playtest](docs/verification/2026-12-01-blacktop/defence-playtest.md) · [Five-round release playtest and film verification](docs/verification/2026-12-01-blacktop/production-playtests.md)
 
@@ -90,7 +90,7 @@ The 65-bone Quaternius CC0 humanoid has original CourtIQ clothing, trainers, hai
 
 Tap the trick key in a fixed **500 ms window**: **1 crossover, 2 spin, 3 eurostep, 4+ stepback**. Holding does not add taps. A primary action during the window commits the selected trick and buffers the finish. Moves cost stamina and recharge; repeating a trick into a close defender can expose the ball.
 
-The primary action attempts a dunk when the player is **inside the visible blue paint and actually moving towards the hoop**. Standing, moving away or shooting outside the paint gives a jumper. Tomahawk, windmill, 360 and reverse finishes are chosen by the authoritative simulation, without immediate repeats. No style selection is needed.
+The primary action attempts a dunk when the player is **inside the visible blue paint and actually moving towards the hoop**. Standing, moving away or shooting outside the paint gives a jumper. Practice rotates through your unlocked finishes. To repeat a move, open **Options → Practice dunk** and choose a style, then start practice or select **Watch a possession**. Between the Legs, Backboard Self-Oop and Two-Hand Tomahawk are available from the first game. Career matches keep their unlock rotation.
 
 On defence, press or hold **J** during the dunk take-off. The jump faces the attacker automatically, with a **2.6 m** reach and a wider reaction window. Distance, court position, recovery and timing still matter. Both physical swats and question-based blocks override shooting boosts, while correct answers still earn learning credit.
 

@@ -1,4 +1,4 @@
-import { dunkTiming } from './dunkFlight';
+import { dunkFlight, dunkTiming } from './dunkFlight';
 import { FINAL_DUNK_LEVEL, getCampaignDunk } from '../campaign/progression';
 import { buildQuestionAnswerReview, buildStudentQuestionFeedback, QuestionAnswerReview, StudentQuestionFeedback } from './learningFeedback';
 import { adaptiveQuestionWindowMs, createAdaptiveQuestionTimingState, updateAdaptiveQuestionTiming, type TimingAdjustment } from './adaptiveQuestionTiming';
@@ -231,6 +231,7 @@ export interface MatchEngineOptions {
   /** All signature finishes up to this week join the solo player's rotation. */
   campaignDunkUnlocked?: number;
   campaignDunkDebut?: number;
+  practiceDunkStyle?: DunkStyle;
   onDunkDebut?: (week: number) => void;
   /** Questions already drawn in this week's current cycle. */
   priorQuestionIds?: readonly string[];
@@ -276,6 +277,7 @@ export class AuthoritativeMatchEngine {
   private readonly dunkRng: () => number;
   /** Separate stream so CourtBot steal rolls never shift question/option selection. */
   private readonly stealRng: () => number;
+  private readonly practiceDunkStyle?: DunkStyle;
   private lastDunkFinish: DunkFinish | null = null;
   private readonly onDunkDebut?: (week: number) => void;
   public readonly campaignRivalStyle?: CampaignRivalStyle;
@@ -340,6 +342,8 @@ export class AuthoritativeMatchEngine {
     this.movementClockRemainingMs = this.rules.movementClockMs;
 
     const localSolo = options.mode === 'solo' && options.player1.isAi;
+    this.practiceDunkStyle = localSolo && !options.campaignRivalStyle && isDunkStyle(options.practiceDunkStyle)
+      ? options.practiceDunkStyle : undefined;
     const unlocked = localSolo ? (getCampaignDunk(options.campaignDunkUnlocked ?? 0)?.week ?? 0) : 0;
     const debut = getCampaignDunk(options.campaignDunkDebut ?? 0)?.week ?? 0;
     this.onDunkDebut = localSolo ? options.onDunkDebut : undefined;
@@ -1019,17 +1023,22 @@ export class AuthoritativeMatchEngine {
     attacker.campaignDunkLevel = 0;
     if (useDunk) {
       const debut = attacker.campaignDunkDebut ?? 0;
-      const finish = chooseDunkFinish(
+      const requested = att === 0 && inPaintDrive ? this.practiceDunkStyle : undefined;
+      const finish = requested ? {style: requested, level: 0} : chooseDunkFinish(
         coachShot ? FINAL_DUNK_LEVEL : (attacker.campaignDunkUnlocked ?? 0),
         debut, meteorOnly, this.lastDunkFinish, this.dunkRng, coachShot,
       );
       attacker.dunkStyle = finish.style;
       attacker.campaignDunkLevel = finish.level;
       this.lastDunkFinish = finish;
-      if (debut) {
+      if (debut && finish.level === debut) {
         attacker.campaignDunkDebut = 0;
         this.onDunkDebut?.(debut);
       }
+    }
+    if(useDunk && attacker.dunkStyle==='backboard-self-oop') {
+      const launch=dunkFlight(attacker);
+      attacker.facingAngle=Math.atan2(COURT_GEOMETRY.hoopX-launch.launchX,COURT_GEOMETRY.hoopZ-launch.launchZ);
     }
     attacker.dunkBallStart = ballAtGather;
     attacker.finishElapsedSec = 0; attacker.finishResolutionSec = -1; attacker.finishOutcome = null;
@@ -1147,7 +1156,7 @@ export class AuthoritativeMatchEngine {
       this.activeDuel.readyClients[1];
 
     // The quiz freezes the projectile at its apex. Slow high-tier moves can outlast asset preload.
-    const holdMs = finisher.finishKind === 'dunk' ? dunkTiming(finisher.campaignDunkLevel).holdElapsedSec * 1000 : 320;
+    const holdMs = finisher.finishKind === 'dunk' ? dunkTiming(finisher.campaignDunkLevel,finisher.dunkStyle).holdElapsedSec * 1000 : 320;
     if (this.questionReadyTimerMs >= holdMs && (bothReady || this.questionReadyTimerMs >= 1200)) {
       this.phase = 'Duel';
     }
@@ -1342,7 +1351,7 @@ export class AuthoritativeMatchEngine {
     this.ballFlight = stepBallPostResolution(this.ballFlight, realDeltaSec);
 
     const finisher = this.players[this.scoreState.currentAttacker];
-    const landed = finisher.finishKind !== 'dunk' || finisher.finishResolutionSec >= dunkTiming(finisher.campaignDunkLevel).landingResolutionSec + .24;
+    const landed = finisher.finishKind !== 'dunk' || finisher.finishResolutionSec >= dunkTiming(finisher.campaignDunkLevel,finisher.dunkStyle).landingResolutionSec + .24;
     if (landed &&
       this.ballFlight.stage === 'recovery' &&
       this.ballFlight.recoveryElapsedSec >= 0.65
@@ -1647,7 +1656,7 @@ export class AuthoritativeMatchEngine {
       const pose = getAirPose(finisher);
       const r = finisher.finishResolutionSec;
       const outcome = this.activeDuel?.resolvedOutcome?.outcome;
-      if (r < dunkTiming(finisher.campaignDunkLevel).rimResolutionSec) {
+      if (r < dunkTiming(finisher.campaignDunkLevel,finisher.dunkStyle).rimResolutionSec) {
         return dunkBallPosition(finisher, pose);
       }
       return dunkReboundPosition(finisher, outcome);

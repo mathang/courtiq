@@ -82,7 +82,7 @@ describe("possession presentation", () => {
           p.facingAngle = Math.atan2(-p.x, -5.25 - p.z);
           p.finishKind = "dunk";
           p.dunkStyle = style;
-          p.finishElapsedSec = 0.84;
+          p.finishElapsedSec = dunkTiming(p.campaignDunkLevel,style).holdElapsedSec;
           engine.players[1].x = 0;
           engine.players[1].z = -4.2;
           const camera = new CourtCameraController(width / height);
@@ -250,9 +250,11 @@ describe("possession presentation", () => {
       "bounce",
       "gather",
       "flight",
+      "meteor",
       "slam",
       "net",
       "rim",
+      "backboard",
       "swat",
       "answer",
       "buzzer",

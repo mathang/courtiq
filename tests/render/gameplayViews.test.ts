@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
 import { AuthoritativeMatchEngine, type MatchPhase } from '../../shared/rules/matchStateMachine';
+import { MeteorFireball } from '../../client/game/animation/meteorFireball';
+import { campaignStunt, moveHeldBall } from '../../client/game/animation/campaignDunk';
 import { dunkFlight } from '../../shared/rules/dunkFlight';
 import { getAirPose } from '../../shared/rules/streetMoves';
 import { dunkBallPosition } from '../../shared/rules/dunks';
@@ -82,7 +84,8 @@ describe('live camera angles', () => {
       expect(p.y).toBeLessThan(.48);
     }
   });
-  it('shows the whole Meteor, ball and rim from takeoff to landing on each camera', () => {
+  it('shows the whole Meteor, flame wake and rim from takeoff to landing on each camera', () => {
+    const form = new MeteorFireball();
     for (const [width,height] of [[1280,720],[390,844],[844,390]]) {
       for (const angle of gameplayViews) for (const quiet of [false,true]) {
         for (const [x,z] of [[1.3,-1.92],[-5.9,-3.15],[4.6,-.65],[.25,-5.1]]) {
@@ -94,12 +97,16 @@ describe('live camera angles', () => {
           const flight = dunkFlight(p);
           for (const [phase,elapsed,resolution] of [
             ['QuestionReady',0,-1], ['QuestionReady',flight.holdElapsedSec*.6,-1],
-            ['Duel',flight.holdElapsedSec,-1], ['Resolution',flight.holdElapsedSec,flight.rimResolutionSec],
+            ['Duel',flight.holdElapsedSec,-1], ['Resolution',flight.holdElapsedSec,.42],
+            ['Resolution',flight.holdElapsedSec,flight.rimResolutionSec],
             ['Resolution',flight.holdElapsedSec,flight.landingResolutionSec],
           ] as const) {
             p.finishElapsedSec=elapsed; p.finishResolutionSec=resolution;
-            const ballPos = dunkBallPosition(p,getAirPose(p));
-            for (let frame=0;frame<20;frame++) camera.update({phase,players:pair,ballPos,
+            const pose=getAirPose(p), ballPos=new THREE.Vector3().copy(dunkBallPosition(p,pose));
+            const stunt=campaignStunt(p,12,12,quiet);
+            if (stunt) moveHeldBall(ballPos,stunt,new THREE.Vector3(pose.x,0,pose.z));
+            form.update(stunt,ballPos,quiet);
+            for (let frame=0;frame<20;frame++) camera.update({phase,players:pair,ballPos,meteorBounds:form.bounds,
               safeTop:.17,safeBottom:.46,reducedMotion:quiet,deltaSec:1/60,coastalCourt:false});
             const {subjects,safeRect} = camera.snapshot();
             const split = phase === 'Duel' && width === 844;

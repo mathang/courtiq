@@ -1,22 +1,28 @@
+import { isNewStandardDunk, standardCarryPoint, standardDunkProgress, selfOopBall } from './standardDunkMoves';
+export { dunkContact } from './standardDunkMoves';
 import { DUNK_FINISH_ANGLE, DUNK_RELEASE_HEIGHT_M, DUNK_GRAVITY_MPS2, dunkFlight, dunkFlightClock, dunkTiming } from './dunkFlight';
 export { DUNK_FINISH_ANGLE, DUNK_FINISH_HAND } from './dunkFlight';
 import type { PlayerSimState } from "./matchStateMachine";
 import { smoothMotion } from "./motionCurves";
 import { COURT_GEOMETRY } from "../config/balance";
-export const DUNK_STYLES = ["tomahawk", "windmill", "360", "reverse"] as const;
+export const CLASSIC_DUNK_STYLES = ["tomahawk", "windmill", "360", "reverse"] as const;
+export const DUNK_STYLES = [...CLASSIC_DUNK_STYLES, "between-the-legs", "backboard-self-oop", "two-hand-tomahawk"] as const;
 export type DunkStyle = (typeof DUNK_STYLES)[number];
 export const DUNK_LABELS: Record<DunkStyle, string> = {
   tomahawk: "TOMAHAWK",
   windmill: "WINDMILL",
   "360": "360 SLAM",
   reverse: "REVERSE",
+  "between-the-legs": "BETWEEN THE LEGS",
+  "backboard-self-oop": "BACKBOARD SELF-OOP",
+  "two-hand-tomahawk": "TWO-HAND TOMAHAWK",
 };
 export const DUNK_RANGE_M = 3.4;
 export function isDunkStyle(v: unknown): v is DunkStyle {
   return typeof v === "string" && DUNK_STYLES.includes(v as DunkStyle);
 }
 export function dunkRig(p: PlayerSimState) {
-  const flight = dunkTiming(p.campaignDunkLevel);
+  const flight = dunkTiming(p.campaignDunkLevel,p.dunkStyle);
   const s = smoothMotion(dunkFlightClock(p, flight) / flight.rimSec);
   const twist =
     p.dunkStyle === "360"
@@ -45,7 +51,7 @@ export function dunkRig(p: PlayerSimState) {
     twist,
     arm: visibleArm,
     guideArm: guide * lowering,
-    hand: {
+    hand: isNewStandardDunk(p.dunkStyle) ? standardCarryPoint(p,standardDunkProgress(p)) : {
       x: 0.28,
       y: 1.53 - radius * Math.cos(visibleArm),
       z: -radius * Math.sin(visibleArm),
@@ -56,6 +62,10 @@ export function dunkBallPosition(
   p: PlayerSimState,
   body: { x: number; y: number; z: number },
 ) {
+  if(p.dunkStyle==='backboard-self-oop'){
+    const free=selfOopBall(p);
+    if(free) return free;
+  }
   const rig = dunkRig(p),
     yaw = p.facingAngle + rig.twist;
   const hand = {

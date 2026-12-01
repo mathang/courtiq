@@ -38,6 +38,8 @@
     .flight dt{color:var(--muted);font-size:.78rem}
     .flight dd{margin:2px 0;font:700 clamp(1.1rem,2.6vw,1.6rem)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
     .marks{flex-wrap:wrap}
+    .mobile-library{display:none}
+    @media(max-width:800px){.mobile-library{display:flex;gap:8px;align-items:center;margin-bottom:10px;color:var(--muted)}.mobile-library select{flex:1;min-width:0}#library{display:none}}
     .marks button{padding-inline:9px}
     .method{color:var(--muted);max-width:78ch;font-size:.87rem}
     .trajectory{margin:12px 0 4px;padding:10px;background:#102127;border:1px solid var(--edge);border-radius:6px}
@@ -61,6 +63,7 @@
 <header><div><p class="wordmark">CourtIQ · Campus Arena</p><h1>Dunk film room</h1></div></header>
 <div class="layout">
   <section aria-label="Dunk recording">
+    <label class="mobile-library">Dunk <select id="film-choice"></select></label>
     <div class="screen">
       <video id="clip" controls playsinline preload="metadata" aria-label="Selected dunk"></video>
       <div class="tools">
@@ -68,12 +71,7 @@
           <button id="back" type="button" aria-label="Previous frame">−1 frame</button>
           <button id="forward" type="button" aria-label="Next frame">+1 frame</button>
         </div>
-        <div class="marks" role="group" aria-label="Jump to a moment">
-          <button type="button" data-mark="takeoff">Takeoff</button>
-          <button type="button" data-mark="apex">Apex</button>
-          <button type="button" data-mark="rim">Rim</button>
-          <button type="button" data-mark="landing">Landing</button>
-        </div>
+        <div class="marks" role="group" aria-label="Jump to a moment"></div>
         <label class="speed">Speed <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
       </div>
     </div>
@@ -86,8 +84,8 @@
     </dl>
     <p class="method" id="pace"></p>
     <details class="method"><summary>How the jump is measured</summary>
-      <figure class="trajectory"><canvas id="flight-plot" role="img" aria-label="Projectile trajectory from takeoff to landing, with a dot tracking the video"></canvas><figcaption id="flight-position"></figcaption></figure>
-      <p>The SPX101 game renderer follows a simulated projectile under gravity (9.81 m/s²). Rise is measured above takeoff. Airtime and horizontal distance run from takeoff to landing at the same height. The film skips the quiz pause.</p>
+      <figure class="trajectory"><canvas id="flight-plot" role="img" aria-label="Athlete trajectory from takeoff to landing, with a dot tracking the video"></canvas><figcaption id="flight-position"></figcaption></figure>
+      <p>The SPX101 game renderer models the athlete’s flight under gravity (9.81 m/s²). Rise is measured above takeoff. Airtime and horizontal distance run from takeoff to landing at the same height. The film skips the quiz pause.</p>
     </details>
     <p id="load-error" hidden>Please download the MP4 to play this recording in a local video player.</p>
   </section>
@@ -101,9 +99,29 @@
   const speed = document.getElementById('speed'), download = document.getElementById('download');
   const entries = window.dunkRecordings.clips;
   const selectFlight = bindDunkTrajectory(video, window.dunkRecordings);
+  const marks = document.querySelector('.marks');
+  const markLabels = {takeoff:'Takeoff', apex:'Apex', rim:'Rim', landing:'Landing',
+    toss:'Release', bank:'Glass', catch:'Catch', transfer:'Hand change', cock:'Two-hand cock',
+    merge:'Fuse', reform:'Reform'};
+  const mobileLibrary=document.getElementById('film-choice');
   let chosen;
+  function playClip(clip) {
+    select(clip);
+    location.hash=clip.slug;
+    void video.play().catch(()=>{});
+  }
+  mobileLibrary.addEventListener('change',()=>playClip(entries.find(c=>c.slug===mobileLibrary.value)));
+
   function select(clip) {
     chosen = clip;
+    mobileLibrary.value=clip.slug;
+    marks.replaceChildren();
+    const moments = Object.entries(clip.checkpoints).sort((a,b)=>a[1]-b[1]);
+    for(const [key] of moments) {
+      const button=document.createElement('button');
+      button.type='button';button.dataset.mark=key;button.textContent=markLabels[key];
+      marks.append(button);
+    }
     document.getElementById('title').textContent = clip.name;
     document.getElementById('meta').textContent = clip.group === 'campaign' ? 'Campaign · Week ' + clip.week : 'Standard dunk';
     const f=clip.flight;
@@ -133,12 +151,15 @@
   for (const [group,label] of [['base','Standard dunks'],['campaign','Campaign signatures']]) {
     const groupEntries = entries.filter(item=>item.group === group);
     const section=document.createElement('section'), title=document.createElement('h3');
+    const optGroup=document.createElement('optgroup');optGroup.label=label;mobileLibrary.append(optGroup);
     title.textContent=label+' · '+groupEntries.length; section.append(title); library.append(section);
     for (const clip of groupEntries) {
+      const option=document.createElement('option');option.value=clip.slug;
+      option.textContent=(clip.week?'Week '+clip.week+' · ':'')+clip.name;optGroup.append(option);
       const b=document.createElement('button'); b.type='button';b.dataset.slug=clip.slug;
       if(clip.week) {const badge=document.createElement('span');badge.className='week';badge.textContent='WK '+String(clip.week).padStart(2,'0');b.append(badge);}
       b.append(document.createTextNode(clip.name));
-      b.addEventListener('click',()=>{select(clip);location.hash=clip.slug;void video.play().catch(()=>{});});
+      b.addEventListener('click',()=>playClip(clip));
       section.append(b);
     }
   }
@@ -153,13 +174,12 @@
     const fps=window.dunkRecordings.fps;
     video.currentTime=Math.max(0,Math.min(video.duration-.5/fps,(Math.round(video.currentTime*fps)+direction)/fps));
   }
-  for(const button of document.querySelectorAll('[data-mark]')) {
-    button.addEventListener('click',()=>{
-      video.pause();
-      const frame=chosen.checkpoints[button.dataset.mark];
-      video.currentTime=(frame+.25)/window.dunkRecordings.fps;
-    });
-  }
+  marks.addEventListener('click',e=>{
+    const button=e.target.closest('[data-mark]');
+    if(!button)return;
+    video.pause();
+    video.currentTime=(chosen.checkpoints[button.dataset.mark]+.25)/window.dunkRecordings.fps;
+  });
   document.getElementById('back').addEventListener('click',()=>stepFrame(-1));
   document.getElementById('forward').addEventListener('click',()=>stepFrame(1));
   fromLocation();

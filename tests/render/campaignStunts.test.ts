@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { campaignStunt, moveHeldBall, poseCampaignBody, poseSignatureAnkle } from '../../client/game/animation/campaignDunk';
 import { AuthoritativeMatchEngine } from '../../shared/rules/matchStateMachine';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
+import { MeteorFireball, METEOR_RADIUS_M } from '../../client/game/animation/meteorFireball';
 import { dunkTiming } from '../../shared/rules/dunkFlight';
 
 function finisher() {
@@ -75,9 +76,51 @@ describe('campaign dunk presentation', () => {
     const finale = campaignStunt(p, 12, 12, false)!;
     expect(finale.fireball).toBeGreaterThan(.9);
     poseCampaignBody(body, finale);
-    expect(body.visible).toBe(true);
+    expect(body.visible).toBe(false);
     poseCampaignBody(body);
     expect(body.visible).toBe(true);
     expect(campaignStunt(p, 6, 12, true)!.turn.angleTo(new THREE.Quaternion())).toBeCloseTo(0);
   });
+  it('merges the final athlete and ball continuously, holds one sphere, then restores both before rim contact', () => {
+    const p=finisher();p.campaignDunkLevel=12;
+    const flight=dunkTiming(12), form=new MeteorFireball(), root=new THREE.Group(), body=new THREE.Group();
+    root.add(body);root.position.set(-1.1,0,-3.5);
+    let previous=0, maxChange=0, sawPartialRise=false, sawPartialReturn=false;
+    for (let frame=0; frame<Math.ceil((flight.holdElapsedSec+flight.rimResolutionSec)*60); frame++) {
+      const wall=frame/60;
+      p.finishElapsedSec=wall;p.finishResolutionSec=wall>=flight.holdElapsedSec?wall-flight.holdElapsedSec:-1;
+      const s=campaignStunt(p,12,12,false)!;
+      body.rotation.set(0,0,0);body.position.set(0,s.pivotHeight-.95,0);body.scale.setScalar(1);
+      const palm=new THREE.Vector3(.34,1.7,.2), ball=body.localToWorld(palm.clone());
+      poseCampaignBody(body,s);
+      moveHeldBall(ball,s,root.position);
+      form.update(s,ball,false);
+      expect(ball.distanceTo(body.localToWorld(palm.clone()))).toBeLessThan(.0011);
+      maxChange=Math.max(maxChange,Math.abs(previous-s.fireball));previous=s.fireball;
+      if (s.fireball>0 && s.fireball<1) {
+        if (p.finishResolutionSec<0) sawPartialRise=true;else sawPartialReturn=true;
+      }
+      if (s.fireball===1) {
+        expect(body.visible).toBe(false);expect(form.group.visible).toBe(true);
+        const core=form.group.getObjectByName('Meteor molten core') as THREE.Mesh<THREE.SphereGeometry>;
+        expect(core.geometry.parameters.radius).toBe(METEOR_RADIUS_M);
+        expect(form.bounds.containsPoint(ball)).toBe(true);
+      }
+      if(p.finishResolutionSec>=flight.rimResolutionSec-.65) {
+        expect(s.fireball).toBe(0);expect(body.visible).toBe(true);expect(form.group.visible).toBe(false);
+      }
+    }
+    expect(sawPartialRise && sawPartialReturn).toBe(true);
+    expect(maxChange).toBeLessThan(.05);
+    p.finishElapsedSec=flight.holdElapsedSec;p.finishResolutionSec=-1;
+    const held=campaignStunt(p,12,12,true)!;
+    expect(held.fireball).toBe(1);
+    expect(held.meteorWake!.seconds).toBe(0);
+    form.update(held,new THREE.Vector3(1,10,-3),true);
+    expect(form.group.children.find(o=>o.type==='Points')!.visible).toBe(false);
+    p.finishElapsedSec+=18;
+    expect(campaignStunt(p,12,12,false)!.meteorWake!.seconds).toBeCloseTo(flight.apexSec);
+    expect(campaignStunt(p,11,12,false)!.fireball).toBe(0);
+  });
+
 });

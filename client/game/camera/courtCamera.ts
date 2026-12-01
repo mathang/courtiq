@@ -85,6 +85,7 @@ export class CourtCameraController {
     phase: MatchPhase;
     players: [PlayerSimState, PlayerSimState];
     ballPos: Vector3D;
+    meteorBounds?: THREE.Box3;
     attackerSlot?: 0 | 1;
     reducedMotion: boolean;
     deltaSec: number;
@@ -97,7 +98,7 @@ export class CourtCameraController {
     const attacker = players[params.attackerSlot ?? 0],
       defender = players[(params.attackerSlot ?? 0) === 0 ? 1 : 0];
     const shot = Boolean(attacker.finishKind);
-    const flight = attacker.finishKind === "dunk" ? dunkTiming(attacker.campaignDunkLevel) : null;
+    const flight = attacker.finishKind === "dunk" ? dunkTiming(attacker.campaignDunkLevel, attacker.dunkStyle) : null;
     const duel = phase === "QuestionReady" || phase === "Duel";
     const attackPose = getAirPose(attacker),
       defendPose = getAirPose(defender);
@@ -197,6 +198,12 @@ export class CourtCameraController {
       // The clock housing extends above the backboard. Protect its top corners under the HUD.
       for (const x of [-.48, .48]) {
         points.push(new THREE.Vector3(COURT_GEOMETRY.hoopX + x, 4.59, COURT_GEOMETRY.backboardZ - .065));
+      }
+    }
+    const bounds=params.meteorBounds;
+    if (bounds && !bounds.isEmpty()) {
+      for (const x of [bounds.min.x,bounds.max.x]) for (const y of [bounds.min.y,bounds.max.y]) {
+        points.push(new THREE.Vector3(x,y,bounds.min.z),new THREE.Vector3(x,y,bounds.max.z));
       }
     }
     this.subjects = points;

@@ -92,7 +92,8 @@ try {
     assert.equal(live.presentation.campaign.activeSignature, 12);
     assert.equal(live.players[0].campaignDunkDebut, 0);
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).nextDunkWeek, save.key), 0);
-    assert.ok(live.presentation.campaign.meteor > 0.65, 'The held Meteor basketball should glow at the apex');
+    assert.ok(live.presentation.campaign.meteor > 0.65, 'The player and ball should glow as one Meteor at the apex');
+    assert.equal(live.audio.counts.meteor, 1, 'One ignition on takeoff');
     await page.screenshot({path: out + '/meteor.png'});
     const stem = (await page.locator('#q-stem-text').innerText()).trim();
     const q = bank.find(q => q.stem === stem);

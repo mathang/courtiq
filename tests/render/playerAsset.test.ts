@@ -1,4 +1,5 @@
 import { dunkTiming } from '../../shared/rules/dunkFlight';
+import { dunkContact, standardDunkProgress } from '../../shared/rules/standardDunkMoves';
 import { campaignStunt, poseCampaignBody, moveHeldBall } from '../../client/game/animation/campaignDunk';
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -9,6 +10,7 @@ import { StreetballRig } from "../../client/game/characters/streetballRig";
 import { AuthoritativeMatchEngine } from "../../shared/rules/matchStateMachine";
 import { BUNDLED_QUESTION_PACKS } from "../../content/packRegistry";
 import {
+  CLASSIC_DUNK_STYLES,
   DUNK_STYLES,
   dunkBallPosition,
   dunkReboundPosition,
@@ -64,7 +66,7 @@ describe("shipped streetball player: " + assetFile, () => {
       "court_land",
       "court_block",
       "court_swipe",
-      ...DUNK_STYLES.map((s) => "court_dunk_" + s),
+      ...CLASSIC_DUNK_STYLES.map((s) => "court_dunk_" + s),
     ])
       expect(asset.animations.some((c) => c.name === name)).toBe(true);
     for (const clip of asset.animations)
@@ -207,7 +209,7 @@ describe("shipped streetball player: " + assetFile, () => {
     );
   });
   it("keeps the dunking palm on the ball through every style and turn", () => {
-    for (const style of DUNK_STYLES)
+    for (const style of CLASSIC_DUNK_STYLES)
       for (const elapsed of [0.18, 0.3, 0.45, 0.62, 0.84]) {
         const a = actor(),
           p = player();
@@ -280,6 +282,59 @@ describe("shipped streetball player: " + assetFile, () => {
         }
       }
       expect(worst.gap, 'level '+level+' worst at '+worst.t+'s').toBeLessThan(.17);
+    }
+  });
+  it("carries each new standard with its owning hands and makes the distinctive leg and ball shapes", () => {
+    for(const style of ['between-the-legs','backboard-self-oop','two-hand-tomahawk'] as const) {
+      const a=actor(), p=player();
+      Object.assign(p,{x:.32,z:-2.22,facingAngle:Math.atan2(-.32,-3.03),finishKind:'dunk',dunkStyle:style});
+      const flight=dunkTiming(0,style);
+      let gap=0, airborneGap=0, kneeHeight=-1, clearance=-1, heelToHip=5, flex=0, behindHead=0, shinGap=5, shoeGap=5;
+      const fingers=(bone:string)=>a.model.getObjectByName(bone)!.localToWorld(new THREE.Vector3(0,.075,0));
+      const point=(bone:string)=>a.model.getObjectByName(bone)!.getWorldPosition(new THREE.Vector3());
+      for(let frame=0; frame<=(flight.holdElapsedSec+flight.rimResolutionSec)*120;frame++) {
+        p.finishElapsedSec=frame/120;
+        p.finishResolutionSec=p.finishElapsedSec<flight.holdElapsedSec?-1:p.finishElapsedSec-flight.holdElapsedSec;
+        const pose=getAirPose(p), centre=dunkBallPosition(p,pose), ball=new THREE.Vector3(centre.x,centre.y,centre.z);
+        a.root.position.set(pose.x,0,pose.z); a.body.position.set(0,pose.y,0); a.body.rotation.set(0,p.facingAngle,0);
+        a.rig.update(p,true,1/120,ball);
+        const owner=dunkContact(p),u=standardDunkProgress(p);
+        const left=fingers('hand_r'),right=fingers('hand_l');
+        if(p.finishElapsedSec<flight.gatherSec) continue;
+        if(owner.hands==='right'||owner.hands==='both')gap=Math.max(gap,right.distanceTo(ball));
+        if(owner.hands==='left'||owner.hands==='both')gap=Math.max(gap,left.distanceTo(ball));
+        if(owner.hands==='free')airborneGap=Math.max(airborneGap,Math.min(left.distanceTo(ball),right.distanceTo(ball)));
+        if(owner.phase==='transfer' && u>.52 && u<.55){
+          const knee=point('calf_l');
+          kneeHeight=Math.max(kneeHeight,knee.y-pose.y);
+          clearance=Math.max(clearance,knee.y-ball.y);
+        }
+        if(style==='between-the-legs' && u>.35 && u<.70){
+          const knee=point('calf_l'), ankle=point('foot_l'), toe=point('ball_l');
+          const gapTo=(start:THREE.Vector3,end:THREE.Vector3)=>new THREE.Line3(start,end)
+            .closestPointToPoint(ball,true,new THREE.Vector3()).distanceTo(ball);
+          shinGap=Math.min(shinGap,gapTo(knee,ankle));
+          shoeGap=Math.min(shoeGap,gapTo(ankle,toe));
+        }
+        if(owner.phase==='cock'){
+          const hip=point('thigh_l'),knee=point('calf_l'),ankle=point('foot_l');
+          heelToHip=Math.min(heelToHip,ankle.distanceTo(hip));
+          flex=Math.max(flex,180-THREE.MathUtils.radToDeg(hip.sub(knee).angleTo(ankle.sub(knee))));
+          behindHead=Math.max(behindHead,a.body.worldToLocal(point('Head')).z-a.body.worldToLocal(ball.clone()).z);
+        }
+      }
+      expect(gap,style+' maximum palm-to-ball-centre distance').toBeLessThan(.19);
+      if(style==='between-the-legs'){
+        expect(kneeHeight).toBeGreaterThan(1.08);
+        expect(clearance).toBeGreaterThan(.13);
+        expect(shinGap).toBeGreaterThan(.22); expect(shoeGap).toBeGreaterThan(.23);
+      }
+      if(style==='two-hand-tomahawk'){
+        expect(heelToHip).toBeLessThan(.35);
+        expect(flex).toBeGreaterThan(127); expect(flex).toBeLessThan(161);
+        expect(behindHead).toBeGreaterThan(.19);
+      }
+      if(style==='backboard-self-oop') expect(airborneGap).toBeGreaterThan(1.1);
     }
   });
   it("plants both feet in the idle and defensive stance", () => {

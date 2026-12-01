@@ -2,6 +2,7 @@ import type {
   MatchPhase,
   PlayerSimState,
 } from "../../../shared/rules/matchStateMachine";
+import { dunkContact } from "../../../shared/rules/dunks";
 import { dunkTiming } from "../../../shared/rules/dunkFlight";
 import type { Vector3D } from "../../../shared/rules/shot";
 export type PossessionCue =
@@ -10,6 +11,7 @@ export type PossessionCue =
   | "swipe"
   | "gather"
   | "takeoff"
+  | "backboard"
   | "basket"
   | "block"
   | "miss"
@@ -24,6 +26,7 @@ export class PossessionCueTracker {
   private swipe: string | null = null;
   private finishTime = -1;
   private takeoff = false;
+  private backboard = false;
   private impact = false;
   private landed = false;
   public reset() {
@@ -33,7 +36,7 @@ export class PossessionCueTracker {
     this.phase = "Lobby";
     this.move = this.swipe = null;
     this.finishTime = -1;
-    this.takeoff = this.impact = this.landed = false;
+    this.takeoff = this.backboard = this.impact = this.landed = false;
   }
   public update(
     phase: MatchPhase,
@@ -49,16 +52,19 @@ export class PossessionCueTracker {
       this.reset();
       return [];
     }
-    const flight = p.finishKind === "dunk" ? dunkTiming(p.campaignDunkLevel) : null;
+    const flight = p.finishKind === "dunk" ? dunkTiming(p.campaignDunkLevel, p.dunkStyle) : null;
     const takeoffSec = flight?.gatherSec ?? 0.16;
     const landingSec = flight?.landingResolutionSec ?? 0.78;
     const rimSec = flight?.rimResolutionSec ?? Infinity;
+    const contact = flight && p.dunkStyle === "backboard-self-oop" ? dunkContact(p).phase : null;
+    const hitGlass = contact === "bank" || contact === "catch" || contact === "released";
     if (paused) {
       this.lastY = null;
       this.velocity = 0;
       this.phase = phase;
       this.finishTime = p.finishKind ? p.finishElapsedSec : -1;
       this.takeoff = p.finishElapsedSec >= takeoffSec;
+      this.backboard = hitGlass;
       this.impact = p.finishResolutionSec >= rimSec;
       this.landed = p.finishResolutionSec >= landingSec;
       this.move = p.streetMove;
@@ -90,12 +96,16 @@ export class PossessionCueTracker {
     } else this.lastY = null;
     if (p.finishKind) {
       if (this.finishTime < 0 || p.finishElapsedSec < this.finishTime) {
-        this.takeoff = this.impact = this.landed = false;
+        this.takeoff = this.backboard = this.impact = this.landed = false;
         cues.push("gather");
       }
       if (!this.takeoff && p.finishElapsedSec >= takeoffSec) {
         this.takeoff = true;
         cues.push("takeoff");
+      }
+      if (hitGlass && !this.backboard) {
+        this.backboard = true;
+        cues.push("backboard");
       }
       if (
         p.finishKind === "dunk" &&
@@ -112,7 +122,7 @@ export class PossessionCueTracker {
       this.finishTime = p.finishElapsedSec;
     } else {
       this.finishTime = -1;
-      this.takeoff = this.impact = this.landed = false;
+      this.takeoff = this.backboard = this.impact = this.landed = false;
     }
     this.phase = phase;
     return cues;

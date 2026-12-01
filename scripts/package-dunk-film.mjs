@@ -20,7 +20,7 @@ for (const signature of CAMPAIGN_DUNKS) {
   assert.ok(signatures.some(c => c.week === signature.week && c.name === signature.name),signature.name);
 }
 const base = data.clips.filter(c => c.group === 'base');
-for (const style of DUNK_STYLES) assert.ok(base.some(c => (c.slug+' '+c.name).toLowerCase().includes(style)),style);
+for (const style of DUNK_STYLES) assert.ok(base.some(c => c.style===style),style);
 for (const directory of ['clips','posters']) await mkdir(path.join(dest,directory),{recursive:true});
 for (const clip of data.clips) {
   assert.match(clip.filename,/^[a-z0-9-]+\.mp4$/);
@@ -48,7 +48,9 @@ const clips=data.clips.map(({name,slug,filename,group,week,checkpoints,flight})=
   for(const n of Object.values(flightData)) assert.ok(Number.isFinite(n)&&n>0);
   const {takeoff,apex,rim,landing}=checkpoints;
   assert.ok(takeoff<apex && apex<rim && rim<landing);
-  return {name,slug,filename,group,week,checkpoints:{takeoff,apex,rim,landing},flight:flightData};
+  const marks=Object.fromEntries(Object.entries(checkpoints).filter(([key])=>key!=='gather'));
+  for(const frame of Object.values(marks)) assert.ok(Number.isInteger(frame)&&frame>=0&&frame<=landing);
+  return {name,slug,filename,group,week,checkpoints:marks,flight:flightData};
 });
 await writeFile(path.join(dest,'recordings.js'),'window.dunkRecordings = '+JSON.stringify({fps:data.fps,clips},null,2)+';\n');
 console.log('Packaged '+clips.length+' recordings and posters');

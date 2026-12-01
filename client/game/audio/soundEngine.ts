@@ -304,6 +304,10 @@ export class SoundEngine {
   public playShotRelease(): void {
     this.play("flight", "flight", 0.42);
   }
+  public playMeteorLaunch(pan: number): void {
+    this.play("flight", "flight", .55, pan);
+    this.play("meteor", "meteor", .70, pan, .20);
+  }
   public playAnswerLock(): void {
     this.play("answer", "answer", 0.5);
   }
@@ -315,6 +319,9 @@ export class SoundEngine {
   public playSwish(outdoor = false): void {
     this.play(outdoor ? "chain" : "net", outdoor ? "chain" : "net", 0.78);
     this.play("cheer", "net", 0.22, 0, 0.06);
+  }
+  public playBackboard(pan: number): void {
+    this.play("backboard", "backboard", .82, pan);
   }
   public playRimClank(): void {
     this.play("rim", "rim", 0.72);

@@ -1,8 +1,9 @@
+import { BOARD_BALL_Z, selfOopFlight } from '../../shared/rules/standardDunkMoves';
 import { describe, expect, it } from 'vitest';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
 import { CAMPAIGN_DUNKS } from '../../shared/campaign/progression';
 import { COURT_GEOMETRY } from '../../shared/config/balance';
-import { DUNK_STYLES, dunkBallPosition, dunkReboundPosition } from '../../shared/rules/dunks';
+import { DUNK_STYLES, dunkBallPosition, dunkReboundPosition, dunkContact } from '../../shared/rules/dunks';
 import { dunkTiming, dunkFlight, dunkFlightClock, DUNK_GRAVITY_MPS2, DUNK_RELEASE_HEIGHT_M } from '../../shared/rules/dunkFlight';
 import { AuthoritativeMatchEngine } from '../../shared/rules/matchStateMachine';
 import { getAirPose } from '../../shared/rules/streetMoves';
@@ -64,6 +65,49 @@ describe('dunk projectile motion', () => {
           expect(Math.hypot(held.x-released.x, held.y-released.y, held.z-released.z)).toBeLessThan(1e-8);
         }
       }
+    }
+  });
+  it('banks a genuinely free self-pass off the glass above the rim, with continuous release, impact and catch', () => {
+    const p=start(0).players[0];
+    p.dunkStyle='backboard-self-oop';
+    const board=COURT_GEOMETRY;
+    for (const [x,z] of [[0,-2.4],[0,-5.25],[.16,-6.15],[-2.45,-5.9],[2.4,-.8]]) {
+      p.x=x; p.z=z;
+      const f=dunkFlight(p);
+      p.facingAngle=Math.atan2(board.hoopX-f.launchX,board.hoopZ-f.launchZ);
+      const arc=selfOopFlight(p);
+      expect(f.launchZ).toBeGreaterThan(board.hoopZ+1.5);
+      expect(arc.releaseSec).toBeLessThan(arc.boardSec);
+      expect(arc.boardSec).toBeLessThan(arc.catchSec);
+      const sample=(t:number)=>{
+        p.finishResolutionSec=-1;
+        p.finishElapsedSec=f.gatherSec+t;
+        const pos=dunkBallPosition(p,getAirPose(p));
+        return {...pos,...dunkContact(p)};
+      };
+      const h=.00001;
+      const hit=sample(arc.boardSec);
+      expect(hit.z).toBeCloseTo(BOARD_BALL_Z,8);
+      expect(hit.y).toBeGreaterThan(3.30); expect(hit.y).toBeLessThan(3.78);
+      expect(Math.abs(hit.x-board.hoopX)).toBeLessThan(.77);
+      const inbound=(hit.z-sample(arc.boardSec-h).z)/h;
+      const outbound=(sample(arc.boardSec+h).z-hit.z)/h;
+      expect(inbound).toBeLessThan(0);
+      expect(outbound/-inbound).toBeCloseTo(.78,6);
+      for(const t of [arc.releaseSec,arc.boardSec,arc.catchSec]){
+        const a=sample(t-h),b=sample(t+h);
+        expect(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)).toBeLessThan(.001);
+      }
+      for(let t=arc.releaseSec+h;t<arc.catchSec;t+=.004){
+        const b=sample(t);
+        expect(b.hands).toBe('free');
+        expect(b.phase).toBe(t<arc.boardSec?'toss':'bank');
+        expect(b.z).toBeGreaterThanOrEqual(BOARD_BALL_Z-1e-6);
+        // Ball radius plus the rim tube. A bank pass cannot pass through the front iron.
+        const gap=Math.hypot(Math.hypot(b.x-board.hoopX,b.z-board.hoopZ)-board.rimRadiusM,b.y-board.hoopY);
+        expect(gap).toBeGreaterThan(.138);
+      }
+      expect(sample(arc.catchSec+h)).toMatchObject({hands:'right',phase:'catch'});
     }
   });
   it('waits for Meteor apex, stops the flight clock for the question and shows feedback after touchdown', () => {

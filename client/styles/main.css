@@ -1356,6 +1356,7 @@ body:has(> #nl-badge-frame) .touch-controls {
 .lobby-options[open] { grid-column:1/-1; }
 .lobby-options summary,.teacher-tools summary { cursor:pointer; min-height:44px; padding:12px 0; color:var(--text-muted); font-size:.86rem; font-weight:700; }
 .lobby-options summary::marker,.teacher-tools summary::marker { color:var(--gold); }
+.lobby-grid .practice-finish { grid-column: 1 / -1; }
 .lobby-options-body { padding-top:8px; }
 .lobby-extra-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .lobby-extra-actions .small-btn { min-height:44px; display:inline-flex; align-items:center; text-decoration:none; }

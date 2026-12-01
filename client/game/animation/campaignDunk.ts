@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
+import { DUNK_GRAVITY_MPS2, dunkFlight, dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
 import { smoothMotion } from '../../../shared/rules/motionCurves';
 import { getAirPose } from '../../../shared/rules/streetMoves';
 import type { PlayerSimState } from '../../../shared/rules/matchStateMachine';
@@ -8,6 +8,8 @@ export interface CampaignStunt {
   turn: THREE.Quaternion;
   pivotHeight: number;
   fireball: number;
+  /** Direction opposite the projectile's velocity and elapsed physical time for its wake. */
+  meteorWake?: { direction: THREE.Vector3; seconds: number };
   legwork: SignatureLegwork;
 }
 
@@ -20,9 +22,10 @@ const rotation = new THREE.Quaternion();
 // Turn about the athlete's centre while the shared projectile carries them to the ring.
 export function campaignStunt(p: PlayerSimState, tier: number, finale: number, reducedMotion: boolean): CampaignStunt | undefined {
   if (p.finishKind !== 'dunk' || !tier) return;
-  const flight = dunkTiming(tier);
+  const flight = dunkTiming(tier,p.dunkStyle);
   if (p.finishResolutionSec >= flight.rimResolutionSec) return;
-  const travel = dunkFlightClock(p, flight) / flight.rimSec;
+  const airborneSec = dunkFlightClock(p, flight);
+  const travel = airborneSec / flight.rimSec;
   // Use near-constant rotation through the middle so a triple flip can be counted.
   const easeWindow = .14;
   const ramp = (t: number) => t * t / (2 * easeWindow);
@@ -37,10 +40,22 @@ export function campaignStunt(p: PlayerSimState, tier: number, finale: number, r
   turn.multiply(rotation.setFromAxisAngle(lateralAxis, flips * spin));
   turn.multiply(rotation.setFromAxisAngle(forwardAxis, rolls * spin));
   const extend = smoothMotion((travel - .77) / .23);
-  const fireball = tier === finale ? smoothMotion(travel / .24) * (1 - extend) : 0;
+  // Compress the entire athlete into the carried ball, hold that form across the quiz,
+  // then restore the ballhandler in time for the last fifth of the approach to the rim.
+  const fireball = tier === finale
+    ? smoothMotion((travel - .085) / .24) * (1 - smoothMotion((travel - .56) / .23)) : 0;
+  let meteorWake: CampaignStunt['meteorWake'];
+  if (fireball > 0) {
+    const launch = dunkFlight(p);
+    const vy = launch.verticalTakeoffMps - DUNK_GRAVITY_MPS2 * airborneSec;
+    // Hot gas rises while the velocity wake points back along the flight path.
+    const direction = new THREE.Vector3(-launch.vx - .4*Math.sin(p.facingAngle),
+      .55 - vy, -launch.vz - .4*Math.cos(p.facingAngle)).normalize();
+    meteorWake = { direction, seconds: reducedMotion ? 0 : airborneSec };
+  }
   return {
     turn, pivotHeight: getAirPose(p).y + .95,
-    fireball,
+    fireball, meteorWake,
     legwork: {
       shape: rolls && !twists ? 'barrel' : twists && flips ? 'twistingFlip' : flips ? 'flip' : 'twist',
       weight: smoothMotion(travel / .25) * (1 - extend) * (reducedMotion ? .45 : 1),
@@ -85,15 +100,19 @@ const TURNS: readonly (readonly [number, number, number])[] = [
   [2,2,0], [0,2,2], [3,2,0], [1,3,1], [3,3,1], [2,3,1],
 ];
 
-export function poseCampaignBody(body: THREE.Group, stunt?: CampaignStunt): void {
+export function poseCampaignBody(body: THREE.Group, stunt?: CampaignStunt, baseScale = 1): void {
+  const scale = 1 - (stunt?.fireball ?? 0);
+  body.visible = scale > .001;
+  // Keep the skinned transform invertible even while concealed inside the opaque core.
+  body.scale.setScalar(baseScale * Math.max(.001,scale));
   if (!stunt) return;
   locations.set(0, stunt.pivotHeight, 0);
-  body.position.sub(locations).applyQuaternion(stunt.turn).add(locations);
+  body.position.sub(locations).applyQuaternion(stunt.turn).multiplyScalar(Math.max(.001,scale)).add(locations);
   body.quaternion.premultiply(stunt.turn);
 }
 
 export function moveHeldBall(pos: THREE.Vector3, stunt: CampaignStunt, root: THREE.Vector3): THREE.Vector3 {
   locations.set(root.x, stunt.pivotHeight, root.z);
-  pos.sub(locations).applyQuaternion(stunt.turn).add(locations);
+  pos.sub(locations).applyQuaternion(stunt.turn).multiplyScalar(1 - stunt.fireball).add(locations);
   return pos;
 }

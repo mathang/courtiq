@@ -1,3 +1,4 @@
+import { populateDunkOptions } from "./game/presentation/dunkOptions";
 import { dribbleBallPosition } from "../shared/rules/dribble";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -16,6 +17,8 @@ import { smoothMotion } from "../shared/rules/motionCurves";
 import { getAirPose } from "../shared/rules/streetMoves";
 import { appearanceFor, CHARACTERS, type CharacterId } from "../shared/config/appearance";
 
+const dunkSelect = document.querySelector<HTMLSelectElement>("#dunk-style")!;
+populateDunkOptions(dunkSelect);
 const host = document.getElementById("player-stage")!;
 const status = document.getElementById("asset-status")!;
 const engine = new AuthoritativeMatchEngine({
@@ -122,20 +125,33 @@ const goal = new THREE.Group();
 scene.add(goal);
 goal.visible = false;
 goal.position.set(DUNK_FINISH_HAND.x, 0, DUNK_FINISH_HAND.z);
+const glass = new THREE.Mesh(
+  new THREE.BoxGeometry(1.82, 1.08, .046),
+  new THREE.MeshStandardMaterial({ color: 0xa5e0e3, transparent: true, opacity: .19, depthWrite: false }),
+);
+glass.position.set(0, 3.38, COURT_GEOMETRY.backboardZ - COURT_GEOMETRY.hoopZ);
+glass.add(new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry), new THREE.LineBasicMaterial({color: 0x719394})));
+const square = new THREE.LineLoop(
+  new THREE.BufferGeometry().setFromPoints([[-.295,-.33],[.295,-.33],[.295,.12],[-.295,.12]].map(
+    ([x,y]) => new THREE.Vector3(x, y, .024))),
+  new THREE.LineBasicMaterial({color: 0xf7f2e8}),
+);
+glass.add(square);
+goal.add(glass);
 const hoop = new THREE.Mesh(
   new THREE.TorusGeometry(0.23, 0.018, 10, 48),
   new THREE.MeshStandardMaterial({ color: 0xc55e26 }),
 );
 hoop.rotation.x = Math.PI / 2;
-hoop.position.set(0, 3.17, 0);
+hoop.position.set(0, COURT_GEOMETRY.hoopY, 0);
 goal.add(hoop);
 for (let i = 0; i < 12; i++) {
   const a = (i / 12) * Math.PI * 2,
     pts = [
-      new THREE.Vector3(Math.cos(a) * 0.224, 3.16, Math.sin(a) * 0.224),
+      new THREE.Vector3(Math.cos(a) * 0.224, COURT_GEOMETRY.hoopY - .01, Math.sin(a) * 0.224),
       new THREE.Vector3(
         Math.cos(a + 0.2) * 0.15,
-        2.85,
+        COURT_GEOMETRY.hoopY - .32,
         Math.sin(a + 0.2) * 0.15,
       ),
     ];
@@ -299,7 +315,8 @@ host.addEventListener("keydown", (e) => {
   }
 });
 function render(dt: number) {
-  const flight = dunkTiming(sim.campaignDunkLevel);
+  sim.dunkStyle = dunkSelect.value as DunkStyle;
+  const flight = dunkTiming(sim.campaignDunkLevel, sim.dunkStyle);
   const resume = flight.holdElapsedSec + .28;
   const touchdown = resume + flight.landingResolutionSec;
   let t = time % Math.max(3.1,touchdown+.75);
@@ -312,23 +329,24 @@ function render(dt: number) {
     return;
   }
   let action = mode;
-  const flowTime = time % 8;
+  const flowLanding = Math.max(5.6, 3.6 + touchdown + .15);
+  const flowTime = time % (flowLanding + 2.4);
   if (mode === "flow") {
     action =
       flowTime < 0.7
         ? "dribble"
         : flowTime < 3.6
           ? "run"
-          : flowTime < 5.6
+          : flowTime < flowLanding
             ? "dunk"
-            : flowTime < 6.7
+            : flowTime < flowLanding + 1.1
               ? "defend"
               : "swipe";
     t =
       action === "dunk"
         ? flowTime - 3.6
         : action === "swipe"
-          ? flowTime - 6.7
+          ? flowTime - flowLanding - 1.1
           : flowTime;
   }
   displayedMotion = action;
@@ -346,9 +364,8 @@ function render(dt: number) {
   sim.finishResolutionSec = -1;
   sim.defenseAction = null;
   sim.defenseRecoverySec = 0;
-  sim.dunkStyle = (document.getElementById("dunk-style") as HTMLSelectElement)
-    .value as DunkStyle;
   goal.visible = action === "dunk" || action === "block";
+  glass.visible = action === "dunk" && sim.dunkStyle === "backboard-self-oop";
   const attacking =
     action !== "defend" && action !== "block" && action !== "swipe";
   let ballPos = dribbleBallPosition(sim, time);
@@ -371,6 +388,12 @@ function render(dt: number) {
     ball.visible = false;
   } else ball.visible = action !== "swipe" && action !== "block";
   if (action === "dunk") {
+    // Show the bank pass and catch from the court side of the glass.
+    if (sim.dunkStyle === "backboard-self-oop") {
+      sim.x = -.65;
+      sim.z = COURT_GEOMETRY.hoopZ + 1.8;
+      sim.facingAngle = Math.atan2(COURT_GEOMETRY.hoopX - sim.x, COURT_GEOMETRY.hoopZ - sim.z);
+    }
     sim.finishKind = "dunk";
     sim.animState = "shoot";
     sim.finishElapsedSec = Math.min(flight.holdElapsedSec, t);
@@ -425,6 +448,7 @@ hooks.render_game_to_text = () =>
   JSON.stringify({
     mode,
     motion: displayedMotion,
+    dunkStyle: sim.finishKind === "dunk" ? sim.dunkStyle : null,
     queuedMode,
     asset: character.assetState,
     name: sim.pseudonym,

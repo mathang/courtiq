@@ -515,6 +515,11 @@ export class PlayerCharacter3D {
     for (const {mesh} of this.footContacts) mesh.visible = false;
   }
 
+  /** The active mesh or loading proxy owns its interpolated floor position. */
+  public get courtPosition(): THREE.Vector3 {
+    return this.fallback?.root.position ?? this.root.position;
+  }
+
   /** A world-space contact point for asset verification, never used to decide game outcomes. */
   public getPalmPosition(): THREE.Vector3 | null {
     return this.rig?.palm.clone() ?? null;

@@ -4,10 +4,12 @@ export type DesignedSound =
   | "bounce"
   | "gather"
   | "flight"
+  | "meteor"
   | "slam"
   | "chain"
   | "net"
   | "rim"
+  | "backboard"
   | "swat"
   | "answer"
   | "buzzer"
@@ -21,6 +23,7 @@ export function createCourtSound(
   const duration =
     kind === "air"
       ? 3
+      : kind === "meteor" ? .95
       : kind === "slam"
         ? 0.62
         : kind === "fire"
@@ -58,6 +61,14 @@ export function createCourtSound(
           low * 0.55 * Math.exp(-t * 55) +
           high * 0.11 * Math.exp(-t * 110)) *
         attack;
+    } else if (kind === "backboard") {
+      // The ball's short thump excites the glass and its mounting frame.
+      value = attack * (
+        .47 * Math.sin(2 * Math.PI * 118 * t) * Math.exp(-29 * t) +
+        .19 * Math.sin(2 * Math.PI * 347 * t) * Math.exp(-20 * t) +
+        .11 * Math.sin(2 * Math.PI * 819 * t) * Math.exp(-33 * t) +
+        .13 * high * Math.exp(-86 * t)
+      );
     } else if (kind === "slam" || kind === "rim") {
       const spring = Math.sin(t * 2 * Math.PI * (286 + 18 * Math.sin(t * 36))) * 0.11 * Math.exp(-t * 9.5);
       value =
@@ -77,6 +88,11 @@ export function createCourtSound(
           high * 0.18 * Math.exp(-t * 26)) *
         Math.exp(-t * 12) *
         attack;
+    } else if (kind === "meteor") {
+      // A short rising rush for the transformation into the fireball.
+      phase += 2 * Math.PI * (56 + 94 * u) / rate;
+      const swell = Math.sin(Math.PI * u) ** 1.7;
+      value = swell * (.48 * low + .20 * Math.sin(phase) + .035 * high * (1 + Math.sin(83 * t)));
     } else if (kind === "fire") {
       value =
         (Math.sin(t * 2 * Math.PI * 220) * 0.24 +

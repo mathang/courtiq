@@ -82,6 +82,71 @@ window.dunkRecordings = {
       }
     },
     {
+      "name": "Between-the-Legs Dunk",
+      "slug": "between-the-legs",
+      "filename": "between-the-legs.mp4",
+      "group": "base",
+      "checkpoints": {
+        "takeoff": 55,
+        "apex": 92,
+        "rim": 115,
+        "landing": 129,
+        "transfer": 86
+      },
+      "flight": {
+        "heightMultiplier": 1,
+        "peakRiseM": 1.84,
+        "verticalTakeoffMps": 6.008394128217622,
+        "airtimeSec": 1.2249529313389647,
+        "distanceM": 3.9030008554329516,
+        "playbackRate": 1
+      }
+    },
+    {
+      "name": "Backboard Self-Oop",
+      "slug": "backboard-self-oop",
+      "filename": "backboard-self-oop.mp4",
+      "group": "base",
+      "checkpoints": {
+        "takeoff": 80,
+        "apex": 117,
+        "rim": 140,
+        "landing": 154,
+        "toss": 86,
+        "bank": 103,
+        "catch": 115
+      },
+      "flight": {
+        "heightMultiplier": 1,
+        "peakRiseM": 1.84,
+        "verticalTakeoffMps": 6.008394128217622,
+        "airtimeSec": 1.2249529313389647,
+        "distanceM": 3.9030008554329516,
+        "playbackRate": 1
+      }
+    },
+    {
+      "name": "Two-Hand Tomahawk",
+      "slug": "two-hand-tomahawk",
+      "filename": "two-hand-tomahawk.mp4",
+      "group": "base",
+      "checkpoints": {
+        "takeoff": 55,
+        "apex": 92,
+        "rim": 115,
+        "landing": 129,
+        "cock": 91
+      },
+      "flight": {
+        "heightMultiplier": 1,
+        "peakRiseM": 1.84,
+        "verticalTakeoffMps": 6.008394128217622,
+        "airtimeSec": 1.2249529313389647,
+        "distanceM": 3.8876124220523534,
+        "playbackRate": 1
+      }
+    },
+    {
       "name": "360 Windmill",
       "slug": "360-windmill",
       "filename": "360-windmill.mp4",
@@ -322,7 +387,9 @@ window.dunkRecordings = {
         "takeoff": 55,
         "apex": 239,
         "rim": 411,
-        "landing": 423
+        "landing": 423,
+        "merge": 167,
+        "reform": 328
       },
       "flight": {
         "heightMultiplier": 5,

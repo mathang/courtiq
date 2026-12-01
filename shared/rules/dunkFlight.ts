@@ -33,28 +33,34 @@ function timing(level: number) {
 
 const tiers = Array.from({length: FINAL_DUNK_LEVEL + 1}, (_, level) => timing(level));
 
-export function dunkTiming(level = 0) {
+const oopTiming={...tiers[0],gatherSec:.58,holdElapsedSec:.58+tiers[0].apexSec};
+
+export function dunkTiming(level = 0, style?: PlayerSimState['dunkStyle']) {
+  if (style==='backboard-self-oop' && !level) return oopTiming;
   return tiers[Math.max(0, Math.min(FINAL_DUNK_LEVEL, Math.trunc(level)))] ?? tiers[0];
 }
 
 export function dunkFlight(p: Launch) {
-  const flight = dunkTiming(p.campaignDunkLevel);
+  const flight = dunkTiming(p.campaignDunkLevel,p.dunkStyle);
   const yaw = p.facingAngle + (p.dunkStyle === 'reverse' ? Math.PI : 0);
   const rimX = COURT_GEOMETRY.hoopX, rimZ = COURT_GEOMETRY.hoopZ;
-  const handX = Math.cos(yaw) * DUNK_FINISH_HAND.x + Math.sin(yaw) * DUNK_FINISH_HAND.z;
-  const handZ = -Math.sin(yaw) * DUNK_FINISH_HAND.x + Math.cos(yaw) * DUNK_FINISH_HAND.z;
+  const finishX=p.dunkStyle==='two-hand-tomahawk'?0:DUNK_FINISH_HAND.x;
+  const handX = Math.cos(yaw) * finishX + Math.sin(yaw) * DUNK_FINISH_HAND.z;
+  const handZ = -Math.sin(yaw) * finishX + Math.cos(yaw) * DUNK_FINISH_HAND.z;
   const contactX = rimX - handX, contactZ = rimZ - handZ;
   // Under the basket the gather plants outside the ring before the body rises through its plane.
   const space = smoothMotion(1 - Math.hypot(rimX - p.x, rimZ - p.z) / .80);
-  const launchX = p.x + (contactX - .38 * handX - p.x) * space;
-  const launchZ = p.z + (contactZ - .38 * handZ - p.z) * space;
+  const oop=p.dunkStyle==='backboard-self-oop';
+  const clear = p.dunkStyle==='two-hand-tomahawk' ? .72 : .38;
+  const launchX = oop ? Math.max(-.92,Math.min(.92,p.x)) : p.x + (contactX - clear * handX - p.x) * space;
+  const launchZ = oop ? Math.max(p.z,rimZ+1.72) : p.z + (contactZ - clear * handZ - p.z) * space;
   const vx = (contactX - launchX) / flight.rimSec, vz = (contactZ - launchZ) / flight.rimSec;
   const horizontalTakeoffMps = Math.hypot(vx, vz);
   return { ...flight, launchX, launchZ, vx, vz, horizontalTakeoffMps, distanceM: horizontalTakeoffMps * flight.airtimeSec };
 }
 
 /** Model seconds since toe-off. Wall time spent reading the question is omitted. */
-export function dunkFlightClock(p: Finisher, flight = dunkTiming(p.campaignDunkLevel)): number {
+export function dunkFlightClock(p: Finisher, flight = dunkTiming(p.campaignDunkLevel,p.dunkStyle)): number {
   if (p.finishResolutionSec >= 0) return Math.min(flight.airtimeSec, flight.apexSec + p.finishResolutionSec * flight.playbackRate);
   return Math.min(flight.apexSec, Math.max(0, p.finishElapsedSec - flight.gatherSec) * flight.playbackRate);
 }
@@ -63,8 +69,8 @@ export function dunkAirPose(p: Finisher) {
   const f = dunkFlight(p);
   if (p.finishElapsedSec < f.gatherSec && p.finishResolutionSec < 0) {
     const plant = smoothMotion(p.finishElapsedSec / f.gatherSec);
-    const crouch = motionCurve(p.finishElapsedSec, [
-      [0, 0, 0], [.09, -.135, 0], [f.gatherSec, 0, f.verticalTakeoffMps * f.playbackRate],
+    const crouch = motionCurve(p.finishElapsedSec - (f.gatherSec-DUNK_GATHER_SEC), [
+      [0, 0, 0], [.09, -.135, 0], [DUNK_GATHER_SEC, 0, f.verticalTakeoffMps * f.playbackRate],
     ]);
     return { x: p.x + (f.launchX - p.x) * plant, z: p.z + (f.launchZ - p.z) * plant, y: crouch, progress: 0 };
   }

@@ -1,3 +1,4 @@
+import { dunkTiming } from '../../shared/rules/dunkFlight';
 import { describe, expect, it } from 'vitest';
 import { AuthoritativeMatchEngine, PlayerMoveInput } from '../../shared/rules/matchStateMachine';
 import { BUNDLED_QUESTION_PACKS } from '../../content/packRegistry';
@@ -35,13 +36,13 @@ describe('Arcade dunks and risk/reward defense',()=>{
     expect(e.players[0].finishKind).toBe('dunk');expect(DUNK_STYLES).toContain(e.players[0].dunkStyle);
     e.players[0].dunkStyle=style; // Exercise each rig after authoritative random selection.
     expect(e.getBallPosition3D()).toEqual(before);
-    step(e,800);expect(getAirPose(e.players[0]).y).toBeCloseTo(1.84, 6);
+    step(e, Math.ceil(dunkTiming(0,style).holdElapsedSec*1000)+10);expect(getAirPose(e.players[0]).y).toBeCloseTo(1.84, 6);
     const rig=dunkRig(e.players[0]);
     if(style==='360')expect(rig.twist).toBeGreaterThan(Math.PI);
     if(style==='windmill')expect(rig.arm).toBeGreaterThan(0); // Single clockwise sweep, rather than repeated revolutions.
     if(style==='reverse')expect(rig.twist).toBeGreaterThan(1.5);
     expect(e.getBallPosition3D()).toEqual(dunkBallPosition(e.players[0],getAirPose(e.players[0])));
-    step(e,400);expect(e.phase).toBe('Duel');expect(e.getBallPosition3D().y).toBeGreaterThan(3);
+    step(e,400);expect(e.phase).toBe('Duel');expect(e.getBallPosition3D().y).toBeGreaterThan(style==='between-the-legs'?2.7:3);
   });
   it('does not allow a dunk from outside the launch zone',()=>{
     const e=game();e.initiateShotAttempt({...N,dunk:true,dunkStyle:'360'});expect(e.players[0].finishKind).toBe('jump');

@@ -1,3 +1,4 @@
+import { dunkContact, isNewStandardDunk, standardAnkles, standardDunkProgress, standardPalmTargets } from '../../../shared/rules/standardDunkMoves';
 import { dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
 import * as THREE from "three";
 import type { PlayerSimState } from "../../../shared/rules/matchStateMachine";
@@ -252,6 +253,8 @@ export class StreetballRig {
     ball?: { x: number; y: number; z: number },
     options: { inPlace?: boolean; stunt?: CampaignStunt } = {},
   ): void {
+    // Solve limbs in their normal rig space before the optional Meteor compression.
+    this.body.scale.setScalar(1);
     const step = Math.max(0, Math.min(0.1, dt));
     for (const ref of this.refs.values()) ref.bone.quaternion.copy(ref.local);
     const speed = Math.hypot(p.vx, p.vz),
@@ -272,7 +275,10 @@ export class StreetballRig {
       shot = p.finishKind === "jump",
       jump = p.defenseAction === "jump";
     const r = p.finishResolutionSec;
-    const flight = dunkTiming(p.campaignDunkLevel);
+    const flight = dunkTiming(p.campaignDunkLevel,p.dunkStyle);
+    const special = dunk && isNewStandardDunk(p.dunkStyle);
+    const moveProgress = special ? standardDunkProgress(p) : 0;
+    const ownership = special ? dunkContact(p) : undefined;
     const rimTime = flight.rimResolutionSec;
     const landTime = flight.landingResolutionSec;
     const airProgress = dunk ? dunkFlightClock(p, flight) / flight.airtimeSec : 0;
@@ -548,6 +554,14 @@ export class StreetballRig {
           local.y += (side > 0 ? .035 : .145) * recovery;
           local.z += side * .095 * recovery;
         }
+        const ankle=special?standardAnkles(p.dunkStyle,moveProgress,side):undefined;
+        if(ankle) local.lerp(v(ankle.x,airY+ankle.y,ankle.z),ankle.weight);
+        if(p.dunkStyle==='backboard-self-oop' && dunk && p.finishElapsedSec<flight.gatherSec-.16){
+          const gatherU=p.finishElapsedSec/(flight.gatherSec-.16);
+          const stepPhase=unit(gatherU*2-(side>0?0:1));
+          local.y+=.16*Math.sin(Math.PI*stepPhase);
+          local.z+=.12*Math.sin(2*Math.PI*stepPhase);
+        }
         if (options.stunt) poseSignatureAnkle(local, side, airY, options.stunt.legwork);
         target = this.floorPoint(local.clone());
         if (dunk && p.finishElapsedSec < 0.22) {
@@ -738,7 +752,7 @@ export class StreetballRig {
         `calf_${suffix}`,
         `foot_${suffix}`,
         target,
-        this.floorPoint(v(side * 0.18, airY + 0.52, 0.8)),
+        this.floorPoint(v(side * 0.18, airY + (special ? standardAnkles(p.dunkStyle,moveProgress,side)?.poleY ?? .52 : .52), 0.8)),
       );
       const foot = this.bone(`foot_${suffix}`);
       const flatFrame = this.body
@@ -849,12 +863,6 @@ export class StreetballRig {
         airY,
         p.facingAngle + rig.twist,
       );
-      if (ball && r < rimTime) {
-        const point = v(ball.x, ball.y, ball.z),
-          space = this.body.parent!.parent;
-        if (space) space.localToWorld(point);
-        actionRight.copy(this.body.worldToLocal(point));
-      }
       const actionLeft = this.canonicalPoint(
         v(
           -0.28,
@@ -864,6 +872,23 @@ export class StreetballRig {
         airY,
         p.facingAngle + rig.twist,
       );
+      if(special){
+        // During the lob the palms follow their authored follow-through, independent of the free ball.
+        const localBall=v(rig.hand.x,rig.hand.y,rig.hand.z);
+        if(ball && ownership!.hands!=='free') {
+          const world=v(ball.x,ball.y,ball.z);
+          localBall.copy(this.body.parent!.worldToLocal(this.body.parent!.parent?.localToWorld(world) ?? world));
+          localBall.y-=airY;
+          localBall.applyAxisAngle(Y,-(p.facingAngle+rig.twist));
+        }
+        const hands=standardPalmTargets(p,localBall,moveProgress);
+        actionRight.copy(this.canonicalPoint(v(hands.right.x,hands.right.y,hands.right.z),airY,p.facingAngle));
+        actionLeft.copy(this.canonicalPoint(v(hands.left.x,hands.left.y,hands.left.z),airY,p.facingAngle));
+      } else if(ball && r<rimTime) {
+        const point=v(ball.x,ball.y,ball.z), space=this.body.parent!.parent;
+        if(space) space.localToWorld(point);
+        actionRight.copy(this.body.worldToLocal(point));
+      }
       if (
         ball &&
         r < 0 &&
@@ -924,8 +949,9 @@ export class StreetballRig {
         this.body.worldToLocal(point);
         const contestY = THREE.MathUtils.clamp(point.y, 1.45, 2.36);
         const contestZ = THREE.MathUtils.clamp(point.z, -0.1, 0.52);
-        const rightWeight = THREE.MathUtils.smoothstep(point.x, -0.18, 0.14);
-        const leftWeight = 1 - THREE.MathUtils.smoothstep(point.x, -0.14, 0.18);
+        // Share a cross-body contest between both arms across the shoulder width.
+        const rightWeight = THREE.MathUtils.smoothstep(point.x, -0.30, 0.26);
+        const leftWeight = 1 - THREE.MathUtils.smoothstep(point.x, -0.26, 0.30);
         const reachAmt = jumpArc ** 2;
         right.lerp(
           v(THREE.MathUtils.clamp(point.x, -0.04, 0.48), contestY, contestZ),
@@ -971,6 +997,7 @@ export class StreetballRig {
       armPole(-1, this.hands[0]),
       jump
         ? leftBlockGrip
+        : special ? (ownership!.hands==="left" || ownership!.hands==="both" ? contact : 0)
         : dunk && p.dunkStyle !== "windmill"
           ? contact
           : leftGrip,
@@ -979,7 +1006,7 @@ export class StreetballRig {
       1,
       this.hands[1],
       armPole(1, this.hands[1]),
-      jump ? rightBlockGrip : dunk ? contact : rightGrip,
+      jump ? rightBlockGrip : special ? (ownership!.hands==="right" || ownership!.hands==="both" ? contact : 0) : dunk ? contact : rightGrip,
     );
     this.body.updateWorldMatrix(true, true);
   }

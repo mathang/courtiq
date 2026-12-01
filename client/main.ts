@@ -2,7 +2,8 @@ import { canAutoDunk, hasMeteorRange } from '../shared/rules/finishing';
 import { MULTIPLAYER_ENABLED } from '../shared/config/features';
 import { appearanceFor, characterForAppearance, opponentAppearance, paletteForAppearance } from '../shared/config/appearance';
 import { loadPlayerProfile, savePlayerProfile, PLAYER_PROFILE_KEY, type PlayerProfile } from '../shared/config/playerProfile';
-import { DUNK_LABELS } from '../shared/rules/dunks';
+import { DUNK_LABELS, isDunkStyle } from '../shared/rules/dunks';
+import { populateDunkOptions } from './game/presentation/dunkOptions';
 import { dunkFlight } from '../shared/rules/dunkFlight';
 import { STREET_MOVES } from '../shared/rules/streetMoves';
 import { BUNDLED_QUESTION_PACKS, getCampaignWeekPack } from '../content/packRegistry';
@@ -62,7 +63,7 @@ import { playerLook } from './game/characters/campaignLook';
 import { readQuestionCycle, saveQuestionCycle } from './campaign/questionCycle';
 import {
   campaignStorageKey, loadCampaign, saveCampaign, campaignOpponent, canChallenge, equipItem,
-  clearDunkDebut, unlockedDunkWeek, getCampaignDunk, recordWin, unequipItem, bossLook, type CampaignBoss, type GearSlot,
+  clearDunkDebut, unlockedDunkWeek, FINAL_DUNK_LEVEL, getCampaignDunk, recordWin, unequipItem, bossLook, type CampaignBoss, type GearSlot,
   completionCode, COACH_CONCESSION, COACH_EMAIL,
 } from '../shared/campaign/progression';
 import { COURSE_CODES, COURSE_INFO, isCourseCode, type CourseCode } from '../shared/content/courses';
@@ -140,6 +141,13 @@ class CourtIqApp {
       () => this.input.reset(), () => !Object.values(this.input.bindings).includes('KeyC'));
     (document.getElementById('chk-reduced-motion') as HTMLInputElement).checked = this.reducedMotion;
     const entry = new URLSearchParams(window.location.search);
+    const practiceDunk = document.querySelector<HTMLSelectElement>('#select-practice-dunk')!;
+    populateDunkOptions(practiceDunk);
+    const linkedDunk = entry.get('dunk');
+    if (isDunkStyle(linkedDunk)) {
+      practiceDunk.value = linkedDunk;
+      document.querySelector<HTMLDetailsElement>('#lobby-options')!.open = true;
+    }
     const linkedCourse = entry.get('course');
     if (isCourseCode(linkedCourse)) this.selectedCourse = linkedCourse;
     const difficulty = entry.get('difficulty');
@@ -807,6 +815,7 @@ class CourtIqApp {
     this.lastAttackingMove = null;
     this.sound.stopSlowMoAtmosphere();
     this.showcase = previewPossession ? new ShowcasePossession() : null;
+    const practiceDunk = document.querySelector<HTMLSelectElement>('#select-practice-dunk')!.value;
 
     const cfg = this.getSelectedConfig();
     const activePack = overridePack ?? cfg.pack;
@@ -819,8 +828,10 @@ class CourtIqApp {
     this.soloEngine = new AuthoritativeMatchEngine({
       matchId: `solo-${Date.now()}`,
       mode: 'solo',
-      ...(previewPossession ? { seed: 42 } : {}),
+      // The selected-move demo gets a clean lane. The question still decides the outcome.
+      ...(previewPossession ? { seed: isDunkStyle(practiceDunk) ? 2 : 42 } : {}),
       pack: activePack,
+      practiceDunkStyle: !boss && isDunkStyle(practiceDunk) ? practiceDunk : undefined,
       campaignDunkUnlocked: previewPossession ? 0 : dunks.unlocked,
       campaignDunkDebut: previewPossession ? 0 : dunks.debut,
       onDunkDebut: week => this.consumeDunkDebut(week),
@@ -1104,7 +1115,11 @@ class CourtIqApp {
         this.sound.playGather(pan);
         this.dunkImpactPlayed = false;
       }
-      else if (cue === 'takeoff') this.sound.playShotRelease();
+      else if (cue === 'takeoff') {
+        if (players[attackerSlot].campaignDunkLevel === FINAL_DUNK_LEVEL) this.sound.playMeteorLaunch(pan);
+        else this.sound.playShotRelease();
+      }
+      else if (cue === 'backboard') this.sound.playBackboard(pan);
       else if (cue === 'land') this.sound.playLanding(pan);
       else {
         this.dunkImpactPlayed = true;

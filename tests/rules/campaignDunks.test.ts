@@ -8,9 +8,9 @@ import { resolveAuthoritativeShot } from '../../shared/rules/shot';
 import { canAutoDunk } from '../../shared/rules/finishing';
 import { AuthoritativeMatchEngine, type MatchEngineOptions } from '../../shared/rules/matchStateMachine';
 
-function createMatch(campaignDunkLevel: number, mode: MatchEngineOptions['mode'] = 'solo', priorQuestionIds: string[] = []) {
+function createMatch(campaignDunkLevel: number, mode: MatchEngineOptions['mode'] = 'solo', priorQuestionIds: string[] = [], selection?: Pick<MatchEngineOptions, 'practiceDunkStyle' | 'campaignRivalStyle'>) {
   const match = new AuthoritativeMatchEngine({
-    matchId: 'campaign-dunk', mode, campaignDunkUnlocked: campaignDunkLevel,
+    ...selection, matchId: 'campaign-dunk', mode, campaignDunkUnlocked: campaignDunkLevel,
     campaignDunkDebut: campaignDunkLevel, priorQuestionIds, seed: 33,
     pack: BUNDLED_QUESTION_PACKS[0], roomPresetId: 'standard', sessionLengthId: 'quick',
     player0: { id: 'home', pseudonym: 'Home' },
@@ -21,6 +21,17 @@ function createMatch(campaignDunkLevel: number, mode: MatchEngineOptions['mode']
 }
 
 describe('earned solo finishes', () => {
+  it('lets a solo player practise a standard dunk without consuming a pending career debut', () => {
+    const match = createMatch(6, 'solo', [], {practiceDunkStyle: 'two-hand-tomahawk'});
+    Object.assign(match.players[0], { x: .8, z: -2.8, vx: 0, vz: -3 });
+    match.initiateShotAttempt();
+    expect(match.players[0]).toMatchObject({dunkStyle: 'two-hand-tomahawk', campaignDunkLevel: 0, campaignDunkDebut: 6});
+    const career = createMatch(6, 'solo', [], {practiceDunkStyle: 'two-hand-tomahawk', campaignRivalStyle: 'driver'});
+    Object.assign(career.players[0], {x: .8, z: -2.8, vx: 0, vz: -3});
+    career.initiateShotAttempt();
+    expect(career.players[0]).toMatchObject({campaignDunkLevel: 6, campaignDunkDebut: 0});
+  });
+
   it.each([
     [0, 'jump'], [1, 'jump'], [6, 'jump'], [11, 'jump'], [12, 'dunk'],
     [13, 'jump'], [12.5, 'jump'],

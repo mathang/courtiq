@@ -3,16 +3,23 @@ import { chromium } from 'playwright';
 const url = new URL(process.env.COURTIQ_COURSE === 'SPX101' ? 'dunks/arena/' : 'dunks/',process.env.COURTIQ_URL ?? 'http://127.0.0.1:4871/');
 const browser=await chromium.launch({channel:process.env.PW_CHANNEL || undefined});
 try {
-  const page=await browser.newPage({viewport:{width:1280,height:800}});
+  const phone=process.env.REVIEW_DEVICE==='phone';
+  const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:800},isMobile:phone,hasTouch:phone});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url.href);
   const buttons=page.locator('#library button'), video=page.locator('#clip');
-  assert.equal(await buttons.count(),16);
+  const count=await buttons.count();
+  assert.equal(count,19);
+  let phaseSeeks=0;
   let standardRise, standardFrames, priorRise=0;
-  for (let i=0;i<16;i++) {
+  for (let i=0;i<count;i++) {
     const b=buttons.nth(i), slug=await b.getAttribute('data-slug');
-    await b.click();
+    if(phone) {
+      // Fire a selection even for the initial default, as tapping a different option would.
+      if(i===0) await page.locator('#film-choice').selectOption({index:1});
+      await page.locator('#film-choice').selectOption(slug);
+    } else await b.click();
     await page.waitForFunction(() => {
       const v=document.querySelector('video');
       return v.readyState>=2 && !v.paused && v.currentTime>0 && v.videoWidth>0;
@@ -36,7 +43,15 @@ try {
       assert.ok(Math.abs(flight.peakRiseM/standardRise-5)<.00001);
       assert.ok(Math.abs(flightFrames/standardFrames-5)<.12,'Meteor is visibly in flight for five times as many frames');
     }
-    for(const mark of ['takeoff','apex','rim','landing']) {
+    const extras={
+      'between-the-legs':['transfer'],'two-hand-tomahawk':['cock'],
+      'backboard-self-oop':['toss','bank','catch'],'meteor-dunk':['merge','reform'],
+    };
+    const expected=['takeoff','apex','rim','landing',...(extras[slug]??[])];
+    for(const mark of expected) assert.ok(Number.isInteger(marks[mark]),slug+' needs marker '+mark);
+    assert.equal((await page.locator('[data-mark]').count()),Object.keys(marks).length);
+    for(const mark of Object.keys(marks)) {
+      phaseSeeks++;
       await page.locator('[data-mark="'+mark+'"]').click();
       await page.waitForFunction(()=>{const v=document.querySelector('video');return v.paused&&!v.seeking;});
       assert.ok(Math.abs((await video.evaluate(v=>v.currentTime))*60-marks[mark])<.9,'Clip reaches '+mark);
@@ -64,6 +79,7 @@ try {
   assert.ok(Math.abs((await video.evaluate(v=>v.currentTime))-at-1/60)<.002);
   await page.reload();
   assert.equal(await page.locator('#title').innerText(),'Meteor Dunk');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Gallery overflows the screen');
   assert.deepEqual(errors,[]);
-  console.log('16 recordings played and decoded at 1280×720; 16 posters, 64 phase seeks, projectile metrics, deep-link reload, quarter speed and 1/60 s step verified.');
+  console.log(count+' films and posters, '+phaseSeeks+' phase seeks, projectile metrics, graph, reload, quarter speed and frame stepping passed at '+(phone?'phone':'desktop')+' size.');
 } finally {await browser.close();}

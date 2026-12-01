@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { MeteorFireball } from './meteorFireball';
+import type { CampaignStunt } from './campaignDunk';
 import { COURT_GEOMETRY } from '../../../shared/config/balance';
 
 const SPARKS = 144;
@@ -22,8 +24,9 @@ export class CampaignEffects {
   private readonly sparks: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
   private readonly velocities = new Float32Array(SPARKS * 3);
   private readonly origins = new Float32Array(SPARKS * 3);
-  private readonly meteor: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
-  private readonly halo: THREE.Sprite;
+  private readonly fireball = new MeteorFireball();
+  readonly meteorForm = this.fireball.group;
+  readonly meteorBounds = this.fireball.bounds;
 
   constructor() {
     const geometry = new THREE.BufferGeometry();
@@ -47,41 +50,6 @@ export class CampaignEffects {
     this.sparks.frustumCulled = false;
     this.sparks.visible = false;
 
-    const flame = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 } },
-      vertexShader: `
-        varying vec3 vLocal;
-        void main() {
-          vLocal = position;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }`,
-      fragmentShader: `
-        varying vec3 vLocal;
-        uniform float uTime;
-        void main() {
-          vec3 n = normalize(vLocal);
-          float stream = sin(8.0*n.y - 6.0*uTime + 3.0*sin(5.0*n.x+3.0*n.z+uTime));
-          float veins = smoothstep(-0.35,0.75,stream);
-          vec3 fire = mix(vec3(1.0,.12,.012),vec3(1.0,.82,.16),veins);
-          gl_FragColor = vec4(mix(fire,vec3(1.0,.97,.72),pow(veins,7.0)*.65),1.0);
-          #include <colorspace_fragment>
-        }`,
-    });
-    this.meteor = new THREE.Mesh(new THREE.SphereGeometry(.16, 28, 20), flame);
-    this.meteor.visible = false;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 64;
-    const ctx = canvas.getContext('2d')!;
-    const glow = ctx.createRadialGradient(32,32,3,32,32,32);
-    glow.addColorStop(0, 'rgba(255,231,110,.82)');
-    glow.addColorStop(.55, 'rgba(255,124,30,.56)');
-    glow.addColorStop(1, 'rgba(255,92,8,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0,0,64,64);
-    this.halo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    }));
-    this.halo.visible = false;
     const count = sparksPerBurst * victoryBursts.length;
     const victoryGeometry = new THREE.BufferGeometry();
     const victoryPositions = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
@@ -95,7 +63,7 @@ export class CampaignEffects {
     }));
     this.victory.visible = false;
     this.victory.frustumCulled = false;
-    this.group.add(this.sparks, this.meteor, this.halo, this.victory);
+    this.group.add(this.sparks, this.meteorForm, this.victory);
   }
 
   updateVictory(seconds: number): void {
@@ -122,7 +90,7 @@ export class CampaignEffects {
     this.victory.material.opacity = Math.min(1, (2.42 - time) * 3);
   }
 
-  update(fireworkTime: number, meteorScale: number, pos: THREE.Vector3Like, now: number): void {
+  update(fireworkTime: number, stunt: CampaignStunt | undefined, pos: THREE.Vector3Like, reduced: boolean): void {
     this.sparks.visible = fireworkTime > 0;
     if (this.sparks.visible) {
       const age = FIREWORKS_SECONDS - fireworkTime;
@@ -136,13 +104,6 @@ export class CampaignEffects {
       points.needsUpdate = true;
       this.sparks.material.opacity = Math.min(1, fireworkTime * 2);
     }
-    this.meteor.visible = this.halo.visible = meteorScale > .01;
-    if (this.meteor.visible) {
-      this.meteor.position.copy(pos);
-      this.halo.position.copy(pos);
-      this.meteor.scale.setScalar(meteorScale);
-      this.halo.scale.setScalar(.58 * meteorScale);
-      this.meteor.material.uniforms.uTime.value = now;
-    }
+    this.fireball.update(stunt,pos,reduced);
   }
 }

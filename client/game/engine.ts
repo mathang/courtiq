@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { COURT_GEOMETRY } from '../../shared/config/balance';
 import { MatchPhase, PlayerSimState } from '../../shared/rules/matchStateMachine';
 import { Vector3D } from '../../shared/rules/shot';
-import { campaignStunt, moveHeldBall } from './animation/campaignDunk';
+import { campaignStunt, moveHeldBall, type CampaignStunt } from './animation/campaignDunk';
+import { drawTacticalMeteor } from './animation/meteorFireball';
 import { CampaignEffects, FIREWORKS_SECONDS } from './animation/campaignEffects';
 import { sameLook, type CampaignLook } from './characters/campaignLook';
 export type { CampaignLook } from './characters/campaignLook';
 import { getAirPose } from '../../shared/rules/streetMoves';
-import { dunkTiming } from '../../shared/rules/dunkFlight';
+import { dunkContact } from '../../shared/rules/dunks';
 import { BallVisualController } from './animation/ballTrajectory';
 import { PlantMarks } from './animation/plantMarks';
 import { createIndoorHardwoodCanvas } from './court/indoorHardwood';
@@ -408,7 +409,7 @@ export class CourtIqRenderer {
         const air = getAirPose(attacker);
         moveHeldBall(this.displayedBall, stunt, new THREE.Vector3(air.x, 0, air.z));
       }
-      if (draw) this.renderFallback2D(state, stunt?.turn);
+      if (draw) this.renderFallback2D(state, stunt);
       return;
     }
 
@@ -459,10 +460,11 @@ export class CourtIqRenderer {
       ballPosition: state.ballPos,
     });
 
-    if (stunt) moveHeldBall(this.displayedBall, stunt, this.chars[state.attackerSlot].root.position);
+    if (stunt) moveHeldBall(this.displayedBall, stunt, this.chars[state.attackerSlot].courtPosition);
     this.arena.setBackboardVisible(this.fireworkTime <= .52);
     this.campaignEffects?.updateVictory(seconds);
-    this.campaignEffects?.update(this.fireworkTime, this.meteorScale, this.displayedBall, state.reducedMotion ? 0 : nowSec);
+    this.campaignEffects?.update(this.fireworkTime, stunt, this.displayedBall, state.reducedMotion);
+    const contact = dunkContact(attacker);
     this.ballCtrl.update({
       pos: this.displayedBall,
       phase: state.phase,
@@ -470,7 +472,8 @@ export class CourtIqRenderer {
       deltaSec: realDeltaSec,
       onFire: attacker.onFire || this.meteorScale > .01,
       comboCount: attacker.trickCombo,
-      heldForDunk: attacker.finishKind === 'dunk' && attacker.finishResolutionSec < dunkTiming(attacker.campaignDunkLevel).rimResolutionSec,
+      meteorMorph: this.meteorScale,
+      heldForDunk: contact.hands !== 'free' && contact.phase !== 'released',
     });
 
     this.plantMarks?.update(state.players, realDeltaSec, this.course === 'SPX100' && state.phase === 'Possession' && !state.reducedMotion);
@@ -480,6 +483,7 @@ export class CourtIqRenderer {
       players: state.players,
       attackerSlot: state.attackerSlot,
       ballPos: this.displayedBall,
+      meteorBounds: this.campaignEffects?.meteorBounds,
       reducedMotion: state.reducedMotion,
       deltaSec: realDeltaSec,
       coastalCourt: this.course === 'SPX100',
@@ -504,7 +508,7 @@ export class CourtIqRenderer {
     }
   }
 
-  private renderFallback2D(state: RenderFrameState, rotation?: THREE.Quaternion): void {
+  private renderFallback2D(state: RenderFrameState, stunt?: CampaignStunt): void {
     if (!this.fallbackCanvas || !this.fallbackCtx) return;
     const ctx = this.fallbackCtx;
     const w = this.fallbackCanvas.width;
@@ -525,12 +529,16 @@ export class CourtIqRenderer {
     const dunking = finisher.finishKind === 'dunk';
     const liftScale = dunking ? courtSize / 28 : 0;
     const floorOffset = (z: number) => ((z + 6.5) / 14) * (courtSize * .88);
+    const meteorRadiusPx = this.meteorScale * Math.max(18,Math.min(28,courtSize*.041));
     let oy = h * 0.1;
     if (dunking) {
       const air = getAirPose(finisher);
       const highest = Math.min(floorOffset(air.z) - (air.y + .95) * liftScale,
         floorOffset(this.displayedBall.z) - this.displayedBall.y * liftScale);
-      oy = Math.max(oy, h * this.overlayBounds.top + 16 - highest);
+      // Keep the merged core below the two single-line play callouts at takeoff.
+      const callouts = state.phase === 'QuestionReady' ? 38 * this.meteorScale : 0;
+      const padding = Math.max(16, 6 + 1.4 * meteorRadiusPx);
+      oy = Math.max(oy, h * this.overlayBounds.top + padding + callouts - highest);
     }
 
     const mx = courtSize / 15, mz = courtSize * .88 / 14;
@@ -570,6 +578,17 @@ export class CourtIqRenderer {
       );
       ctx.stroke();
 
+    }
+
+    // Show the glass in elevation so the self-pass has a visible point of contact.
+    if (dunking && finisher.dunkStyle === 'backboard-self-oop') {
+      const x = toX(COURT_GEOMETRY.hoopX), y = toY(COURT_GEOMETRY.backboardZ);
+      ctx.fillStyle = 'rgba(177,221,231,.35)';
+      ctx.strokeStyle = '#e7f8ff';
+      ctx.lineWidth = 2;
+      ctx.fillRect(x - .91 * mx, y - 3.92 * liftScale, 1.82 * mx, 1.08 * liftScale);
+      ctx.strokeRect(x - .91 * mx, y - 3.92 * liftScale, 1.82 * mx, 1.08 * liftScale);
+      ctx.strokeRect(x - .295 * mx, y - 3.5 * liftScale, .59 * mx, .45 * liftScale);
     }
 
     // Hoop
@@ -618,8 +637,14 @@ export class CourtIqRenderer {
         ctx.ellipse(px, floorY, 14, 5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      const morph = signature ? this.meteorScale : 0;
+      if (morph >= .999) continue;
       ctx.save();
-      if (signature && rotation) {
+      if (morph > 0) {
+        ctx.translate(px,py);ctx.scale(1-morph,1-morph);ctx.translate(-px,-py);
+      }
+      if (signature && stunt) {
+        const rotation = stunt.turn;
         // Project a rotating jersey into the top-down plane; names remain upright.
         const shoulder = new THREE.Vector3(1, 0, 0).applyQuaternion(rotation);
         const up = new THREE.Vector3(0, 1, 0).applyQuaternion(rotation);
@@ -662,6 +687,7 @@ export class CourtIqRenderer {
         ctx.fillRect(px + 3, py + 10, 9, 4);
       }
       ctx.restore();
+      if (morph > .18) continue;
       ctx.fillStyle = look.jersey && new THREE.Color(look.jersey).getHSL({ h: 0, s: 0, l: 0 }).l < .35
         ? '#ffffff' : '#091324';
       ctx.font = 'bold 12px system-ui, sans-serif';
@@ -669,24 +695,16 @@ export class CourtIqRenderer {
       ctx.fillText(look.jerseyNumber?.toString() ?? p.pseudonym.slice(0, 4), px, py + 4);
     }
 
-    // Ball
-    ctx.save();
-    if (this.meteorScale > 0) {
-      ctx.shadowColor = '#ff7526';
-      ctx.shadowBlur = 20 * this.meteorScale;
+    const bx=toX(this.displayedBall.x), by=toY(this.displayedBall.z) - this.displayedBall.y * liftScale;
+    if (this.meteorScale < .999) {
+      ctx.fillStyle='#ea580c';
+      ctx.beginPath(); ctx.arc(bx,by,dunking ? 6 : 8 + this.displayedBall.y * 1.5,0,Math.PI*2);ctx.fill();
     }
-    ctx.fillStyle = this.meteorScale > .3 ? '#ffd852' : '#ea580c';
-    ctx.beginPath();
-    ctx.arc(
-      toX(this.displayedBall.x),
-      toY(this.displayedBall.z) - this.displayedBall.y * liftScale,
-      dunking ? 6 + 2 * this.meteorScale : 8 + this.displayedBall.y * 1.5,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-
-    ctx.restore();
+    const wake=stunt?.meteorWake;
+    if (wake) {
+      drawTacticalMeteor(ctx,bx,by,meteorRadiusPx,
+        wake.direction.x*mx,wake.direction.z*mz-wake.direction.y*liftScale,wake.seconds,state.reducedMotion);
+    }
     if (this.victoryFireworks) {
       const time = (state.coachDefeatSeconds ?? 0) - 1.45;
       for (const [index, position] of [[-5, -4], [5, -4], [-4, 1], [4, 1], [0, -5]].entries()) {

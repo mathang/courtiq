@@ -166,12 +166,14 @@ export class BallVisualController {
     onFire?: boolean;
     comboCount?: number;
     heldForDunk?: boolean;
+    meteorMorph?: number;
   }): void {
     const { pos, phase, reducedMotion, deltaSec } = params;
     const onFire = Boolean(params.onFire);
     const comboCount = params.comboCount ?? 0;
 
     this.ballMesh.position.set(pos.x, pos.y, pos.z);
+    this.ballMesh.visible = (params.meteorMorph ?? 0) < .999;
     const spinRate =
       phase === 'QuestionReady' || phase === 'Duel' ? 2.4 : 8.5;
     if (!params.heldForDunk) this.ballMesh.rotation.x -= deltaSec * spinRate;
@@ -206,7 +208,7 @@ export class BallVisualController {
     const streetStreak =
       phase === 'Possession' && (onFire || comboCount >= 2);
     const showTrail =
-      !reducedMotion &&
+      (params.meteorMorph ?? 0) < .01 && !reducedMotion &&
       (streetStreak ||
         phase === 'QuestionReady' ||
         phase === 'Duel' ||

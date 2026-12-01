@@ -64,7 +64,7 @@ describe('Street basketball movement and finishes', () => {
     step(e, 45);
     expect(getAirPose(e.players[0]).y).toBeGreaterThan(0.9);
     const ball = e.getBallPosition3D();
-    expect(ball.y).toBeGreaterThan(3.0); expect(ball.z).toBeGreaterThan(COURT_GEOMETRY.hoopZ + 0.3);
+    expect(ball.y).toBeGreaterThan(e.players[0].dunkStyle==='between-the-legs'?2.7:3.0); expect(ball.z).toBeGreaterThan(COURT_GEOMETRY.hoopZ + 0.3);
     expect(e.scoreState.scores).toEqual([0, 0]);
     step(e, 140);
     const q = e.activeDuel!;

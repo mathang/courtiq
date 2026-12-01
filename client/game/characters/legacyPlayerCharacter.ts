@@ -1,3 +1,4 @@
+import { isNewStandardDunk, standardAnkles, standardDunkProgress, standardPalmTargets } from '../../../shared/rules/standardDunkMoves';
 import { dunkFlightClock, dunkTiming } from '../../../shared/rules/dunkFlight';
 import * as THREE from 'three';
 import { dunkRig } from '../../../shared/rules/dunks';
@@ -157,6 +158,21 @@ export class LegacyPlayerCharacter3D {
     this.ellipsoid(joint, shoes, 0, -0.44, 0.055, 0.085, 0.07, 0.16);
     return { pivot, joint };
   }
+  /** Two segments bend towards a local pole, preserving the original limb lengths on the fallback mesh. */
+  private poseLimb(limb:LimbRig, target:THREE.Vector3, pole:THREE.Vector3, lower:number) {
+    const origin=limb.pivot.position, line=target.clone().sub(origin);
+    const upper=-limb.joint.position.y;
+    const length=THREE.MathUtils.clamp(line.length(),Math.abs(upper-lower)+.005,upper+lower-.005);
+    line.normalize();
+    const along=(upper*upper-lower*lower+length*length)/(2*length);
+    const bend=pole.sub(origin);
+    bend.addScaledVector(line,-bend.dot(line)).normalize();
+    const toElbow=line.clone().multiplyScalar(along).addScaledVector(bend,Math.sqrt(Math.max(0,upper*upper-along*along)));
+    const forearm=line.clone().multiplyScalar(length).sub(toElbow).normalize();
+    const down=new THREE.Vector3(0,-1,0);
+    limb.pivot.quaternion.setFromUnitVectors(down,toElbow.normalize());
+    limb.joint.quaternion.setFromUnitVectors(down,forearm).premultiply(limb.pivot.quaternion.clone().invert());
+  }
   private numberTexture(n: string, colour: string): THREE.CanvasTexture {
     const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 160;
     const ctx = canvas.getContext('2d')!; ctx.fillStyle = colour; ctx.font = '900 140px system-ui';
@@ -242,12 +258,24 @@ export class LegacyPlayerCharacter3D {
       this.rightArm.joint.rotation.x = 0;
       this.leftArm.pivot.rotation.set(rig.guideArm, 0, p.dunkStyle === 'windmill' ? -0.7 : -0.05);
       this.leftArm.joint.rotation.x = 0;
-      const flight = dunkTiming(p.campaignDunkLevel);
+      const flight = dunkTiming(p.campaignDunkLevel,p.dunkStyle);
       const tuck = Math.sin(dunkFlightClock(p, flight) / flight.airtimeSec * Math.PI);
       this.leftLeg.pivot.rotation.x = -0.65 * tuck;
       this.rightLeg.pivot.rotation.x = 0.9 * tuck;
       this.leftLeg.joint.rotation.x = 1.2 * tuck;
       this.rightLeg.joint.rotation.x = 1.6 * tuck;
+      if (isNewStandardDunk(p.dunkStyle) && p.finishResolutionSec<flight.rimResolutionSec+.12) {
+        const u=standardDunkProgress(p), targets=standardPalmTargets(p,rig.hand,u);
+        for(const side of [-1,1]){
+          const hand=side>0?targets.right:targets.left;
+          this.poseLimb(side>0?this.rightArm:this.leftArm,
+            new THREE.Vector3(hand.x,hand.y,hand.z),new THREE.Vector3(side*.58,1.64,.22),.30);
+          const ankle=standardAnkles(p.dunkStyle,u,side);
+          if(ankle) this.poseLimb(side>0?this.rightLeg:this.leftLeg,
+            new THREE.Vector3(side*.13,.09,0).lerp(new THREE.Vector3(ankle.x,ankle.y,ankle.z),ankle.weight),
+            new THREE.Vector3(side*.17,ankle.poleY,.80),.44);
+        }
+      }
     }
     if (p.defenseAction === 'swipe') {
       const reach = Math.sin(Math.min(1, p.defenseElapsedSec / 0.32) * Math.PI);
@@ -268,7 +296,7 @@ export class LegacyPlayerCharacter3D {
     this.contest.visible = !isAttacker && showBlockEligibleRing;
     (this.ring.material as THREE.MeshBasicMaterial).opacity = isAttacker ? 0.85 : 0.4;
     this.ring.scale.setScalar(p.streetMove ? 1.25 : 1);
-    poseCampaignBody(this.body, params.stunt);
+    poseCampaignBody(this.body, params.stunt, this.look.heightScale ?? 1);
     // Rings track feet on the floor, even while the body is airborne.
   }
   public dispose(): void {
