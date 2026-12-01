@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { campaignOpponent, newCampaign, recordWin, saveCampaign } from '../../shared/campaign/progression.ts';
+import { campaignOpponent, campaignStorageKey, COSMETICS, newCampaign, recordWin, saveCampaign } from '../../shared/campaign/progression.ts';
 
 const url = process.env.COURTIQ_URL ?? 'http://127.0.0.1:4173';
 const out = 'output/two-courses';
@@ -15,7 +15,9 @@ for (const file of await readdir('content/approved-packs')) {
 let progress = newCampaign();
 for (let win = 0; win < 35; win++) {
   const boss = campaignOpponent(1 + Math.floor(win / 3), win % 3);
-  progress = recordWin(progress, boss, true, () => .31).progress;
+  const remaining = COSMETICS.filter(item => !progress.items.includes(item.id));
+  const otherPrize = remaining.findIndex(item => item.id !== 'hair-10');
+  progress = recordWin(progress, boss, true, () => (otherPrize + .1) / remaining.length).progress;
 }
 const save = {};
 for (const course of ['SPX101', 'SPX100']) saveCampaign(progress, { setItem: (key, value) => { save[key] = value; } }, course);
@@ -97,6 +99,7 @@ try {
     assert.equal(await page.locator('#campaign-matchup-character').innerText(), 'Sky');
     assert.equal(await page.locator('#campaign-portrait-rival').getAttribute('data-portrait'), 'players-2');
     assert.equal(await page.locator('#campaign-portrait-student').getAttribute('data-portrait'), 'players-1');
+    await page.locator('#campaign-portrait-student[data-rendered="player"] canvas').waitFor();
     await page.locator('#campaign-matchup').screenshot({ path: out + '/' + course + '-matchup.png' });
     await click('#btn-matchup-back');
     assert.equal(await page.locator('#campaign-opponents [data-boss-index="2"]').evaluate(button => button === document.activeElement), true);
@@ -154,6 +157,16 @@ try {
     assert.equal((await state()).presentation.campaign.victoryFireworks, false);
     assert.equal(await page.locator('#coach-completion-code').innerText(), course + 'MAXXED');
     assert.match(await page.locator('#coach-completion-email').getAttribute('href'), new RegExp('^mailto:rclark@usc.edu.au\\?subject=' + course + 'MAXXED'));
+    const currentProgress = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), campaignStorageKey(course));
+    const earned = await currentProgress();
+    assert.ok(earned.items.includes('hair-10'));
+    assert.equal(earned.equipped.hair, undefined, 'Reward stays in the locker until selected');
+    assert.match(await page.locator('#campaign-reward-message').innerText(), /You unlocked Rose twin puffs/);
+    await click(touch ? '#btn-equip-reward' : '#btn-keep-look');
+    assert.equal((await currentProgress()).equipped.hair, touch ? 'hair-10' : undefined);
+    assert.equal((await state()).presentation.campaign.looks[0].rewardHair, touch ? 'puffs' : undefined);
+    assert.match(await page.locator('#campaign-reward-message').innerText(), touch ? /equipped/ : /saved in your locker/);
+    await page.screenshot({ path: out + '/' + course + '-reward.png' });
     assert.deepEqual(errors, []);
     assert.ok(responses.some(([asset, status]) => asset.endsWith('players.webp') && [200, 304].includes(status)));
     console.log(course, 'played on', end.court, 'with two portraits, no repeated Week 2 draw, defeat, fireworks and', course + 'MAXXED', end.score);

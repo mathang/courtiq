@@ -68,6 +68,7 @@ export class PlayerCharacter3D {
   private readonly canvas = document.createElement("canvas");
   private readonly texture: THREE.CanvasTexture;
   private ownedMaterials: THREE.Material[] = [];
+  private uniformGeometry: THREE.BufferGeometry | null = null;
   constructor(
     private slot: PlayerSlot,
     private presetId = 0,
@@ -94,6 +95,15 @@ export class PlayerCharacter3D {
         const accent = this.look.trim ?? this.look.jersey ?? (slot === 0 ? 0xffbd2d : 0x29c6de);
         const kit = new THREE.Color(this.look.trim ?? this.look.jersey ?? '#101e38');
         if (this.look.jersey && !this.look.trim) kit.multiplyScalar(.30);
+        const accessory = (colour: string | undefined, fallback: THREE.Color) =>
+          colour === 'none' ? skin : colour ? new THREE.Color(colour) : fallback;
+        const uniformColours: Record<string, THREE.Color> = {
+          KitNavy: kit,
+          Shorts: this.look.shorts ? new THREE.Color(this.look.shorts) : kit,
+          ShortsAccent: this.look.shorts ? kit : new THREE.Color(accent),
+          Headband: accessory(this.look.headband, new THREE.Color(accent)),
+          ArmSleeve: accessory(this.look.armSleeve, kit),
+        };
         avatar.traverse((o) => {
           if (!(o instanceof THREE.Mesh)) return;
           o.castShadow = true;
@@ -114,25 +124,11 @@ export class PlayerCharacter3D {
             case "Brow":
               m.color.setHex(preset.hairHex);
               break;
-            case "Shorts":
-              m.color.set(this.look.shorts ?? kit);
-              break;
             case "KitNavy":
               m.color.copy(kit);
               break;
-            case "Headband":
-            case "ArmSleeve": {
-              const colour = m.name === "Headband" ? this.look.headband : this.look.armSleeve;
-              if (colour === 'none') {
-                m.color.copy(skin);
-                m.roughness = .68;
-              } else {
-                m.color.set(colour ?? (m.name === "Headband" ? accent : kit));
-              }
-              break;
-            }
-            case "ShortsAccent":
-              m.color.set(this.look.shorts ? kit : accent);
+            case "Uniform":
+              this.colourUniform(o, uniformColours);
               break;
             case "TeamAccent":
               m.color.set(accent);
@@ -196,6 +192,19 @@ export class PlayerCharacter3D {
         this.assetState = "fallback";
       });
   }
+  private colourUniform(mesh: THREE.Mesh, tints: Readonly<Record<string, THREE.Color>>): void {
+    const zones = mesh.userData.uniformZones as string[] | undefined;
+    const regions = mesh.geometry.getAttribute('uv');
+    if (!zones || !regions || !mesh.geometry.hasAttribute('color')) return;
+    const geometry = mesh.geometry.clone();
+    const colours = geometry.getAttribute('color');
+    for (let vertex = 0; vertex < regions.count; vertex++) {
+      const tint = tints[zones[Math.round(regions.getX(vertex))]];
+      if (tint) colours.setXYZ(vertex, tint.r, tint.g, tint.b);
+    }
+    mesh.geometry = this.uniformGeometry = geometry;
+  }
+
   private floorRing(inner: number, outer: number, color: number) {
     const mesh = new THREE.Mesh(
       new THREE.RingGeometry(inner, outer, 48),
@@ -381,6 +390,7 @@ export class PlayerCharacter3D {
     this.fallback?.dispose();
     this.campaignHair?.geometry.dispose();
     if (this.campaignHair) (this.campaignHair.material as THREE.Material).dispose();
+    this.uniformGeometry?.dispose();
     this.ownedMaterials.forEach((m) => m.dispose());
     this.texture.dispose();
     for (const ring of [this.ring, this.contest, this.fireRing]) {

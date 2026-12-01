@@ -10,6 +10,7 @@ describe('campaign rewards',()=>{
       expect(recordWin(state,boss,false).progress).toBe(state);
       const next=recordWin(state,boss,true,()=>.63);
       expect(next.cosmetic).toBeDefined();expect(next.dunk?.week).toBe(boss.index===2?boss.week:undefined);
+      expect(next.progress.equipped).toEqual(state.equipped);
       state=next.progress;expect(recordWin(state,boss,true).progress).toBe(state);
     }
     expect(new Set(state.items).size).toBe(36);
@@ -21,7 +22,11 @@ describe('campaign rewards',()=>{
   it('restricts equipment and safely restores valid locally earned progress',()=>{
     let state=newCampaign();
     expect(equipItem(state,COSMETICS[3].id)).toBe(state);
-    state=recordWin(state,CAMPAIGN_OPPONENTS[0],true).progress;
+    const win=recordWin(state,CAMPAIGN_OPPONENTS[0],true,()=>.9);
+    expect(win.cosmetic).toMatchObject({ id: 'hair-10', name: 'Rose twin puffs', rewardHair: 'puffs' });
+    expect(win.progress.equipped).toEqual({});
+    state=equipItem(win.progress,win.cosmetic!.id);
+    expect(state.equipped.hair).toBe('hair-10');
     let raw='';saveCampaign(state,{setItem:(_key,value)=>{raw=value;}});
     expect(loadCampaign({getItem:()=>raw})).toEqual(state);
     expect(loadCampaign({getItem:()=>'{'})).toEqual(newCampaign());

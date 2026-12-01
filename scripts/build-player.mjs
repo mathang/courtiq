@@ -60,6 +60,7 @@ for (const [name, color, roughness] of [
   ["ShortsAccent", "#ffbd2d", 0.85],
   ["Headband", "#ffbd2d", 0.85],
   ["ArmSleeve", "#101e38", 0.94],
+  ["Uniform", "#ffffff", 0.86],
   ["Eyes", "#f5eee7", 0.4],
   ["Pupils", "#251d19", 0.5],
   ["Sole", "#c9c3b6", 0.85],
@@ -68,6 +69,8 @@ for (const [name, color, roughness] of [
     name,
     new THREE.MeshStandardMaterial({ name, color, roughness }),
   );
+materials.get("Uniform").vertexColors = true;
+const uniformZones = ["KitNavy", "Shorts", "ShortsAccent", "Headband", "ArmSleeve"];
 const clamp = THREE.MathUtils.clamp;
 const smooth = (a, b, x) => {
   const t = clamp((x - a) / (b - a), 0, 1);
@@ -254,7 +257,7 @@ function geometry(data) {
 }
 function add(g, name, material, bone) {
   for (const key of Object.keys(g.attributes))
-    if (!["position", "normal", "uv", "skinIndex", "skinWeight"].includes(key))
+    if (!["position", "normal", "uv", "color", "skinIndex", "skinWeight"].includes(key))
       g.deleteAttribute(key);
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!g.attributes.uv)
@@ -291,8 +294,25 @@ function add(g, name, material, bone) {
   if (!parts.has(name)) parts.set(name, { material, geometries: [] });
   parts.get(name).geometries.push(g);
 }
-for (const [material, data] of bodyParts)
-  add(geometry(data), "Body_" + material, material);
+for (const [material, data] of bodyParts) {
+  const g = geometry(data);
+  const zone = uniformZones.indexOf(material);
+  if (zone < 0) {
+    add(g, "Body_" + material, material);
+    continue;
+  }
+  // Use vertex colours for these untextured areas so independent gear still draws in one call.
+  // The unused texture coordinates carry a region index through glTF optimisation.
+  const tint = materials.get(material).color;
+  const uv = g.attributes.uv;
+  const colours = new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3), 3);
+  for (let vertex = 0; vertex < uv.count; vertex++) {
+    uv.setXY(vertex, zone, 0);
+    colours.setXYZ(vertex, tint.r, tint.g, tint.b);
+  }
+  g.setAttribute("color", colours);
+  add(g, "Body_Uniform", "Uniform");
+}
 original.removeFromParent();
 const eyeSurfaces = [];
 for (const [name, material] of [
@@ -579,6 +599,7 @@ for (const [name, { material, geometries }] of parts) {
   m.userData = {
     surface: name.startsWith("Body_") ? "continuous-body" : "attached-detail",
   };
+  if (material === "Uniform") m.userData.uniformZones = uniformZones;
   scene.add(m);
   m.bind(skeleton, original.bindMatrix);
   m.normalizeSkinWeights();
