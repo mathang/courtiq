@@ -56,6 +56,11 @@
     #load-error{margin-top:10px;color:#f7bf96}
     @media(max-width:800px){.layout{grid-template-columns:1fr}nav{max-height:none}header{margin-bottom:14px}main{padding:15px}.tools{padding:8px}.method{font-size:.82rem}nav button{min-height:44px}.tools button,select{min-height:44px}}
     @media(max-width:560px){.flight{grid-template-columns:repeat(2,minmax(0,1fr))}.marks{order:3;width:100%}.marks button{flex:1}}
+    @media(max-width:800px){
+      .method summary{width:fit-content;min-height:44px;align-content:center;cursor:pointer}
+      html:has(#nl-badge-frame){scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+      body:has(#nl-badge-frame) main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+    }
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
   </style>
 </head>
